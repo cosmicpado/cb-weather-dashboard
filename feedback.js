@@ -55,11 +55,12 @@
 
     var who = el('input', 'width:100%;box-sizing:border-box;border:1px solid #c9d1de;border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1b2333;background:#fff;outline:none;');
     /* 이름은 기억하지 않는다(2026-11-10) — 상황실처럼 여러 사람이 쓰는 PC에서 앞사람 이름이 다음 의견에 붙었다 */
-    who.maxLength = 40; who.placeholder = '부서·이름 (비워 두면 익명)'; who.value = '';
+    who.maxLength = 80; who.placeholder = '이름·메일 (답을 받고 싶을 때만)'; who.value = '';
     card.appendChild(who);
+    /* 의견은 모두 익명이 기본 — 적은 이름·메일은 회신에만 쓴다(개인정보는 최소로) */
+    card.appendChild(el('div', 'font-size:13px;color:#5f6d85;margin-top:-6px;', '비워 두면 익명으로 보냅니다. 적은 이름·메일은 답을 드리는 데에만 씁니다.'));
 
-    /* 새 사이트 제안 — 구체적으로 받으려고 항목 양식을 채워 주고, 부서·이름은 꼭 받는다(되물어 볼 수 있게).
-       같은 규칙을 서버(tools/feedback.py)도 다시 확인한다. */
+    /* 새 사이트 제안 — 구체적으로 받으려고 항목 양식을 채워 준다. 같은 규칙을 서버(tools/feedback.py)도 다시 확인한다. */
     var SITE_FORM = '① 어떤 사이트가 필요한가요? \n\n② 누가, 언제 쓰나요?\n\n③ 지금은 어떻게 하고 있고, 무엇이 불편한가요?\n\n④ 꼭 있어야 할 화면·자료는?\n(무엇을 보여 주거나 처리하고 싶은지 구체적으로 작성)\n';
     var PH = ta.placeholder;
     function siteMode(on) {
@@ -67,8 +68,6 @@
       if (!on && ta.value === SITE_FORM) ta.value = '';
       ta.style.minHeight = on ? '230px' : '140px';
       ta.placeholder = on ? '위 네 가지를 구체적으로 적어 주세요' : PH;
-      who.placeholder = on ? '부서·이름 (필수)' : '부서·이름 (비워 두면 익명)';
-      who.style.borderColor = on ? '#2563eb' : '#c9d1de';
       ta.oninput();
     }
     function answerLen(t) { return t.split('\n').filter(function (l) { return !/^\s*[①②③④]/.test(l); }).join('').replace(/\s/g, '').length; }
@@ -84,7 +83,6 @@
       if (!kind) { msg.style.color = '#c0392b'; msg.textContent = '구분(오류·기능 제안·새 사이트 제안·기타)을 골라 주세요'; return; }
       if (text.length < 2) { msg.style.color = '#c0392b'; msg.textContent = '내용을 적어 주세요'; ta.focus(); return; }
       if (kind === '새 사이트 제안') {
-        if (!who.value.trim()) { msg.style.color = '#c0392b'; msg.textContent = '새 사이트 제안은 부서·이름을 꼭 적어 주세요'; who.focus(); return; }
         if (answerLen(text) < 30) { msg.style.color = '#c0392b'; msg.textContent = '조금 더 구체적으로 적어 주세요 (항목별 답 30자 이상)'; ta.focus(); return; }
       }
       send.disabled = true; send.style.opacity = '.6'; msg.style.color = '#5a6578'; msg.textContent = '보내는 중…';

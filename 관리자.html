@@ -221,7 +221,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <section id="pane-fb">
   <div class="bar">
     <select id="kind"><option value="">모든 구분</option><option>오류</option><option>기능 제안</option><option>새 사이트 제안</option><option>기타</option></select>
-    <input id="q" type="search" placeholder="내용·부서·이름·처리 내용 검색" style="flex:1;min-width:180px">
+    <input id="q" type="search" placeholder="내용·이름·연락처·처리 내용 검색" style="flex:1;min-width:180px">
     <button id="reload">새로고침</button>
     <button id="csv">CSV 받기</button>
     <span class="n" id="count"></span>
@@ -387,7 +387,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   }
   function csv(){
     var cell=function(v){ v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };   /* 엑셀 수식 실행 방지 */
-    var rows=[['시각','구분','화면','관서','부서·이름','내용','처리 상태','처리 내용','처리 시각']].concat(filtered().map(function(x){
+    var rows=[['시각','구분','화면','관서','이름·연락처','내용','처리 상태','처리 내용','처리 시각']].concat(filtered().map(function(x){
       return [x.ts,x.kind||'기타',x.page,x.station,x.who||'익명',x.text,x.status||'대기',x.note||'',x.statusAt||'']; }));
     var b=new Blob(['﻿'+rows.map(function(r){ return r.map(cell).join(','); }).join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='의견_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();

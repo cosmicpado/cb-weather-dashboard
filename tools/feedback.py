@@ -30,6 +30,8 @@
       <저장소>/.data/feedback.jsonl — 관리자.html 이 읽는 같은 내용
       <저장소>/.data/feedback_status.json — 처리 상태(대기·처리 완료·보류·미수용)와 처리 내용(2026-11-12)
         · 의견 원본은 관리자가 지울 때만 고친다(그 줄만 빼고 다시 쓴다). 의견 번호(id)는 시각·이름·내용으로 만든 고정값이라 따로 저장하지 않는다.
+        · 이름·연락처 보관 기간 — '처리 완료'로 바꾼 지 30일이 지나면 그 의견의 이름·연락처를 '익명'으로 바꾼다(내용은 남긴다).
+          회신에만 쓰려고 받은 개인정보라 목적을 다하면 지운다. 요청이 들어올 때 한 시간에 한 번 확인한다.
   · 점(.)으로 시작하는 폴더라 nginx·서버.bat 이 밖으로 내주지 않는다.
   · 깃에 올리지 않는다(.gitignore). 소스 반영(update-code.sh 의 git reset)은 추적하지 않는 파일을 지우지 않는다.
 
@@ -41,7 +43,7 @@
     키가 샜으면 .env 의 키만 바꾸면 된다(서버 재시작 불필요).
 
 안전장치(행정망 서버의 첫 '쓰기' 기능이라)
-  · 본문 16KB · 의견 2,000자 · 부서/이름 40자까지
+  · 본문 16KB · 의견 2,000자 · 이름·메일 80자까지(선택 — 비우면 익명)
   · 같은 PC 는 20초에 한 번, 하루 30건까지
   · 다른 사이트가 몰래 보내지 못하게 X-Requested-With 머리글을 요구한다(일반 폼으로는 못 붙인다)
   · 저장만 하고 실행하지 않는다. 관리자.html 은 글자를 그대로(textContent) 보여 준다.
@@ -85,9 +87,11 @@ MAX_NOTICES = 300
 MAX_NOTE = 500
 KINDS = ('오류', '기능 제안', '새 사이트 제안', '기타')
 # 이름을 비우면 익명 — 그래서 접속 주소(IP)는 저장하지 않는다(연속 전송 제한에만 잠깐 메모리에 둔다)
-CSV_COLS = [('ts', '시각'), ('kind', '구분'), ('page', '화면'), ('station', '관서'), ('who', '부서·이름'), ('text', '내용')]
+CSV_COLS = [('ts', '시각'), ('kind', '구분'), ('page', '화면'), ('station', '관서'), ('who', '이름·연락처'), ('text', '내용')]
 MAX_BODY = 16 * 1024
-MAX_TEXT, MAX_SHORT = 2000, 40
+MAX_TEXT, MAX_SHORT, MAX_WHO = 2000, 40, 80
+NAME_KEEP_DAYS = 30               # 처리 완료 뒤 이름·연락처를 지우기까지 날 수
+_purge_at = [0.0]                 # 이름 지우기를 마지막으로 확인한 시각
 GAP_SEC, DAY_MAX = 20, 30
 ALL_DAY_MAX = 300                 # 모든 주소 합쳐 하루 — 여러 주소로 나눠 보내는 도배 대비(2026-11-18)
 STORE_MAX_BYTES = 20 * 1024 * 1024   # 의견 파일이 이보다 크면 접수를 멈춘다(디스크 가득 참 방지)
@@ -231,6 +235,61 @@ def _delete(ip, headers, j):
         if st.pop(rid, None) is not None:
             _write_atomic(STORE_STATUS, json.dumps(st, ensure_ascii=False, indent=1), 'utf-8')
     return 200, {'ok': True, 'id': rid}
+
+
+def _purge_names():
+    """처리 완료 뒤 NAME_KEEP_DAYS 일이 지난 의견의 이름·연락처를 '익명'으로 바꾼다(jsonl·csv 모두).
+    의견 번호가 이름으로 만들어지므로 처리 상태도 새 번호로 옮긴다."""
+    now = time.time()
+    if now - _purge_at[0] < 3600:
+        return
+    _purge_at[0] = now
+    with _lock:
+        st = _load_status()
+        due = set()
+        for rid, v in st.items():
+            try:
+                at = datetime.strptime((v or {}).get('at', ''), '%Y-%m-%d %H:%M').timestamp()
+            except ValueError:
+                continue
+            if v.get('status') == '처리 완료' and now - at >= NAME_KEEP_DAYS * 86400:
+                due.add(rid)
+        if not due:
+            return
+        try:
+            lines = STORE.read_text(encoding='utf-8').splitlines(keepends=True)
+        except FileNotFoundError:
+            return
+        out, changed = [], []                        # changed = (예전 기록, 새 기록)
+        for line in lines:
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                out.append(line)
+                continue
+            rid = _rec_id(rec)
+            if rid in due and (rec.get('who') or '익명') != '익명':
+                new = dict(rec, who='익명')
+                changed.append((rec, new))
+                st[_rec_id(new)] = st.pop(rid)
+                line = json.dumps(new, ensure_ascii=False) + '\n'
+            out.append(line)
+        if not changed:
+            return
+        _write_atomic(STORE, ''.join(out), 'utf-8')
+        if STORE_CSV.exists():
+            rows = list(csv.reader(io.StringIO(STORE_CSV.read_text(encoding='utf-8-sig'))))
+            col = {k: i for i, (k, _) in enumerate(CSV_COLS)}
+            for old, _ in changed:
+                want = {k: _csv_cell(old.get(k)) for k in ('ts', 'who', 'text')}
+                for r in rows[1:]:
+                    if len(r) == len(CSV_COLS) and all(r[col[k]] == want[k] for k in want):
+                        r[col['who']] = '익명'
+                        break
+            buf = io.StringIO()
+            csv.writer(buf, lineterminator='\r\n').writerows(rows)
+            _write_atomic(STORE_CSV, buf.getvalue(), 'utf-8-sig')
+        _write_atomic(STORE_STATUS, json.dumps(st, ensure_ascii=False, indent=1), 'utf-8')
 
 
 def _write_atomic(path, text, enc):
@@ -555,6 +614,10 @@ def handle(method, ip, headers, body=b'', path=''):
     blocked = _key_gate(ip, headers)
     if blocked:
         return blocked
+    try:
+        _purge_names()
+    except (OSError, ValueError):
+        pass                                     # 지우기에 실패해도 요청은 그대로 받는다 — 한 시간 뒤 다시 시도
     if method == 'POST':
         return _post(ip, headers, body)
     if method == 'GET':
@@ -652,11 +715,9 @@ def _post(ip, headers, body):
     text = _clean(j.get('text'), MAX_TEXT)
     if len(text) < 2:
         return 400, {'ok': False, 'err': '내용을 적어 주세요'}
-    who = _clean(j.get('who'), MAX_SHORT)
+    who = _clean(j.get('who'), MAX_WHO)
     if _clean(j.get('kind'), 20) == '새 사이트 제안':
-        # 구체적으로 받으려는 사용자 결정(2026-11-10) — 화면(feedback.js)과 같은 규칙
-        if not who or who == '익명':
-            return 400, {'ok': False, 'err': '새 사이트 제안은 부서·이름을 꼭 적어 주세요'}
+        # 구체적으로 받는다 — 화면(feedback.js)과 같은 규칙. 이름은 다른 의견처럼 선택
         answer = ''.join(l for l in text.split('\n') if l.strip()[:1] not in ('①', '②', '③', '④'))
         if len(''.join(answer.split())) < 30:
             return 400, {'ok': False, 'err': '조금 더 구체적으로 적어 주세요 (항목별 답 30자 이상)'}
