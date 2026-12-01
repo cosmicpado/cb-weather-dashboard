@@ -28,7 +28,7 @@
     card.appendChild(head);
 
     card.appendChild(el('div', 'font-size:13px;color:#5a6578;line-height:1.5;white-space:pre-line;',   /* pre-line: 글 안의 \n 에서 줄을 바꾼다 */
-      '불편한 점, 틀린 값, 기능 제안, 새로 있었으면 하는 사이트 등을 자유롭게 적어 주세요.\n개발 담당자가 확인하고, 반영되면 공지사항으로 알려 드립니다.'));
+      '불편 사항, 오류, 기능 개선, 신규 사이트 제안 등 의견을 자유롭게 남겨 주세요.\n담당자가 검토한 뒤 결과를 공지사항으로 안내해 드립니다.'));
 
     /* 구분 — 반드시 하나 고른다 */
     var KINDS = [['오류', '틀린 값·안 되는 기능'], ['기능 제안', '이 정보도 있었으면'], ['새 사이트 제안', '다른 업무용 사이트'], ['기타', '']];
@@ -67,8 +67,8 @@
     var rnote = el('div', 'font-size:13px;color:#5f6d85;margin-top:-6px;line-height:1.5;');
     function replyMode() {
       rbox.style.display = rc.checked ? 'grid' : 'none';
-      rnote.textContent = rc.checked ? '적은 이름·메일은 답을 드리는 데에만 쓰고, 처리를 마친 뒤 30일이 지나면 지웁니다.'
-                                     : '익명으로 보냅니다. 따로 답을 드릴 수 없고, 반영되면 공지사항으로 알려 드립니다.';
+      rnote.textContent = rc.checked ? '입력하신 이름·메일은 처리 결과 회신에만 이용하며, 처리 완료 30일 후 파기합니다.'
+                                     : '익명으로 접수됩니다. 처리 결과는 공지사항에서 확인하실 수 있습니다.';
       if (rc.checked) nm.focus(); else { nm.value = ''; ml.value = ''; }
     }
     rc.onchange = replyMode; replyMode();
@@ -117,18 +117,18 @@
         if (j && j.ok) {
           card.innerHTML = '';
           var okI = el('div', 'font-size:44px;line-height:1;text-align:center;padding-top:6px;color:#1e7a3c;'); okI.innerHTML = window.cbIcon ? cbIcon('check', null, true) : '✓'; card.appendChild(okI);
-          card.appendChild(el('div', 'font-size:17px;font-weight:700;text-align:center;', '보냈습니다. 고맙습니다!'));
-          card.appendChild(el('div', 'font-size:13px;color:#5a6578;text-align:center;', (who ? '처리 결과를 메일로 알려 드립니다.' : '반영되면 공지사항으로 알려 드립니다.')));
+          card.appendChild(el('div', 'font-size:17px;font-weight:700;text-align:center;', '의견이 접수되었습니다. 소중한 의견에 감사드립니다.'));
+          card.appendChild(el('div', 'font-size:13px;color:#5a6578;text-align:center;', (who ? '처리 결과는 입력하신 메일로 회신해 드립니다.' : '처리 결과는 공지사항에서 확인하실 수 있습니다.')));
           var ok = el('button', 'align-self:center;margin-top:6px;height:38px;padding:0 22px;border-radius:10px;border:1px solid #c9d1de;background:#f4f6fa;color:#1b2333;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;', '닫기');
           ok.onclick = close; card.appendChild(ok); ok.focus();
           setTimeout(close, 4000);
         } else {
           send.disabled = false; send.style.opacity = '1'; msg.style.color = '#c0392b';
-          msg.textContent = (j && j.err) || '보내지 못했습니다';
+          msg.textContent = (j && j.err) || '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.';
         }
       }).catch(function () {
         send.disabled = false; send.style.opacity = '1'; msg.style.color = '#c0392b';
-        msg.textContent = '서버에 연결하지 못했습니다';
+        msg.textContent = '서버에 연결할 수 없습니다. 네트워크 연결을 확인해 주세요.';
       });
     };
 

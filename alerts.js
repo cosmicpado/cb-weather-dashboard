@@ -9,7 +9,7 @@
    · 특보는 '종류 × 지역' 단위로 센다 — 호우주의보가 증평으로 넓어지면 증평만 새로 알린다. */
 (function () {
   'use strict';
-  var KEY = 'cbAlertSeen', ASK = 'cbAlertAsk';   // 본 것 기억은 화면마다 따로(지도·상황실을 같은 PC에 켜 둬도 둘 다 알린다)
+  var KEY = 'cbAlertSeen', ASK = 'cbAlertAsk';   // 본 것 기억은 opts.page 이름별 — 종합·재해는 'main' 하나를 같이 쓴다
   var box = null, demoSeen = null;
 
   function load(pg) { try { return JSON.parse(localStorage.getItem(KEY + ':' + pg) || 'null'); } catch (e) { return null; } }
@@ -140,9 +140,9 @@
     try { if (Notification.permission !== 'default' || localStorage.getItem(ASK)) return; } catch (e) { return; }
     var el = document.createElement('div');
     el.style.cssText = 'position:fixed;left:16px;bottom:calc(60px + var(--cb-navh,0px));z-index:9600;max-width:min(420px,calc(100vw - 32px));background:#0f1b2d;color:#fff;border-radius:12px;padding:10px 12px;font:600 14px/1.5 Pretendard,system-ui,sans-serif;box-shadow:0 10px 30px -8px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;flex-wrap:wrap;';
-    el.innerHTML = '<span>' + (window.cbIcon ? cbIcon('bell') : '') + '새 특보·재난문자를 <b>Windows 알림</b>으로도 받을까요? (화면 팝업은 이미 켜져 있습니다)</span>'
+    el.innerHTML = '<span>' + (window.cbIcon ? cbIcon('bell') : '') + '새 특보·재난문자를 <b>Windows 알림</b>으로도 받으시겠습니까? (화면 팝업은 이미 켜져 있습니다)</span>'
       + '<span style="display:flex;gap:6px;margin-left:auto"><button data-y style="border:0;border-radius:8px;padding:5px 11px;background:#2563eb;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer">켜기</button>'
-      + '<button data-n style="border:1px solid #4b5b78;border-radius:8px;padding:5px 11px;background:transparent;color:#cfd7e6;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer">괜찮아요</button></span>';
+      + '<button data-n style="border:1px solid #4b5b78;border-radius:8px;padding:5px 11px;background:transparent;color:#cfd7e6;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer">받지 않음</button></span>';
     el.querySelector('[data-y]').onclick = function () { try { Notification.requestPermission(); localStorage.setItem(ASK, '1'); } catch (e) {} el.remove(); };
     el.querySelector('[data-n]').onclick = function () { try { localStorage.setItem(ASK, '1'); } catch (e) {} el.remove(); };
     document.body.appendChild(el);
@@ -154,7 +154,9 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* 데이터가 바뀔 때마다 부른다. opts.demo = 시연 데이터, opts.page = 'map' | 'wall' (본 것 기억을 화면별로) */
+  /* 데이터가 바뀔 때마다 부른다. opts.demo = 시연 데이터, opts.page = 본 것 기억 이름(종합·재해는 같은 이름을 써서 한쪽에서 본 알림을 다른 쪽에서 다시 띄우지 않는다).
+     opts.allMessages = 알리지는 않고 '본 것'으로만 기억할 재난문자 전체 — 종합은 내 관서 문자만 알리지만,
+     재해 화면은 충북 전체 문자를 보므로 관할 밖 문자도 기억해 두어야 재해로 넘어갔을 때 다시 뜨지 않는다 */
   window.cbAlerts = function (warnings, prelim, messages, opts) {
     opts = opts || {};
     var cur = snapshot(warnings, prelim, messages, opts.dams);
@@ -168,9 +170,10 @@
     }
     demoSeen = null;
     var pg = opts.page || 'map', seen = load(pg);
-    if (!seen) { save(pg, { keys: Object.keys(cur), active: Object.keys(cur).filter(function (k) { return k[0] !== 'M'; }) }); askOnce(); return; }
+    if (!seen) { save(pg, { keys: Object.keys(cur).concat(opts.allMessages ? Object.keys(snapshot([], [], opts.allMessages)) : []), active: Object.keys(cur).filter(function (k) { return k[0] !== 'M'; }) }); askOnce(); return; }
     var known = {}; (seen.keys || []).forEach(function (k) { known[k] = 1; });
     var newOnes = Object.keys(cur).filter(function (k) { return !known[k]; });
+    var quiet = opts.allMessages ? Object.keys(snapshot([], [], opts.allMessages)).filter(function (k) { return !known[k] && !cur[k]; }) : [];
     var active = (seen.active || []);
     var released = active.filter(function (k) { return !cur[k] && k[0] === 'W'; }).map(function (k) { var p = k.split('|'); return { kind: 'W', type: p[1], area: p[2] }; });
     /* 같은 PC 의 다른 화면(종합·재해 탭)이 같은 알림을 이미 띄웠으면 건너뛴다 — 한 번만(2026-11-20) */
@@ -179,7 +182,7 @@
     cards.slice().reverse().forEach(function (c) { card(c, false); osNotify(c); });
     if (cards.length) chime();
     // 본 것 기억(최근 400개) — 같은 특보가 풀렸다 다시 나면 다시 알리도록, 해제된 특보 키는 지운다
-    var keep = (seen.keys || []).filter(function (k) { return !(k[0] !== 'M' && !cur[k]); }).concat(newOnes);
+    var keep = (seen.keys || []).filter(function (k) { return !(k[0] !== 'M' && !cur[k]); }).concat(newOnes, quiet);
     save(pg, { keys: keep.slice(-400), active: Object.keys(cur).filter(function (k) { return k[0] !== 'M'; }) });
     askOnce();
   };

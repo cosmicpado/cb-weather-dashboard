@@ -934,8 +934,10 @@ def _today_obs_min(data):
             continue
         rec = recs.setdefault(nm, {'min': o['ta'], 'from': now.hour})
         rec['min'] = min(rec['min'], o['ta'])
-    if now.hour >= 1 and not store.get('seeded') and KMA_APIHUB_KEY and stn_of:
-        store['seeded'] = True
+    # 채우기가 실패하면(기상청 응답 오류 등) 30분 뒤 다시 시도한다 — 한 번 실패로 그날 최저가 비지 않게
+    if (now.hour >= 1 and not store.get('seeded') and KMA_APIHUB_KEY and stn_of
+            and now.timestamp() - store.get('seed_try', 0) >= 1800):
+        store['seed_try'] = now.timestamp()
         try:
             for h in range(0, min(now.hour, 10) + 1):
                 tm = now.strftime('%Y%m%d') + f'{h:02d}00'
@@ -955,6 +957,7 @@ def _today_obs_min(data):
                     rec = recs.setdefault(nm, {'min': v, 'from': h})
                     rec['min'] = min(rec['min'], v)
                     rec['from'] = min(rec['from'], h)
+            store['seeded'] = True
         except Exception as e:
             print(f'    오늘 실측 최저 채우기 실패(무시): {type(e).__name__}')
     try:

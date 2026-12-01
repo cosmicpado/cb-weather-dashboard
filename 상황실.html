@@ -187,7 +187,7 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
     var t=document.getElementById('wall-tools');
     if(!t){ t=document.createElement('div'); t.id='wall-tools';
       var a=document.createElement('a'); a.href='종합.html'; a.title='종합 현황으로 돌아가기'; t.appendChild(wallIcon(a,'back','종합 현황',1));
-      var h=document.createElement('a'); h.href='도움말.html#notice'; h.title='공지사항 · 도움말'; t.appendChild(wallIcon(h,'notice','공지사항 · 도움말',2));
+      var h=document.createElement('a'); h.href='도움말.html#notice'; h.title='공지사항·도움말'; t.appendChild(wallIcon(h,'notice','공지사항·도움말',2));
       var f=document.createElement('a'); f.tabIndex=0; f.title='의견 보내기 — 불편한 점·바라는 점을 개발 담당자에게 보냅니다';
       f.onclick=function(){ if(window.cbFeedback) cbFeedback.open({page:'실시간 상황판'}); }; t.appendChild(wallIcon(f,'chat','의견 보내기',5));
       /* 재대본 비상단계 지정은 단추를 두지 않는다 — '/' 명령 칸에서 stage 로만(2026-11-18) */ }
@@ -679,7 +679,7 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
               <!-- 실효습도는 풍속 칸의 순간풍속처럼 제목 줄 오른쪽 -->
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;white-space:nowrap;min-width:0;">
                 <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">습도</div>
-                <div style="font-size:calc(34px*var(--fz,1));font-weight:{{ effWeight }};color:{{ effColor }};overflow:hidden;text-overflow:ellipsis;" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35% · 경보 기준 25%">실효 {{ effHumid }}</div>
+                <div style="font-size:calc(34px*var(--fz,1));font-weight:{{ effWeight }};color:{{ effColor }};overflow:hidden;text-overflow:ellipsis;" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35%, 경보 기준 25%">실효 {{ effHumid }}</div>
               </div>
               <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;font-variant-numeric:tabular-nums;">{{ humid }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">%</div></div>
             </div>
@@ -2883,7 +2883,7 @@ window.cbWindySite = function(overlay){
     var mbr=document.createElement('div'); mbr.className='mbr';
     mbr.innerHTML='<div class="mlogo" aria-hidden="true"><img src="icon.svg" alt=""></div><div class="mtt"><b>충북소방 기상정보통합플랫폼<span class="mlive">● LIVE</span></b></div>';
     /* 오른쪽 위 ⋯ — 공지사항·의견 보내기·화면 색(more-menu.js). 화면 색 단추는 숨겨 두고 메뉴가 대신 누른다 */
-    var more=document.createElement('button'); more.type='button'; more.className='hd-more'; more.setAttribute('aria-label','더보기'); more.setAttribute('aria-haspopup','menu'); more.title='공지사항 · 의견 보내기 · 화면 색'; more.textContent='⋯';
+    var more=document.createElement('button'); more.type='button'; more.className='hd-more'; more.setAttribute('aria-label','더보기'); more.setAttribute('aria-haspopup','menu'); more.title='공지사항, 의견 보내기, 화면 색'; more.textContent='⋯';
     th.style.display='none'; window.cbMoreCfg={ page:'실시간 상황판', themeBtn:function(){ return th; }, isDark:function(){ return W.dark ? W.dark() : true; },
       extra:function(){ var on=wk.textContent.indexOf('✓')>=0; return [{ icon:'🔆', text:on?'화면 켜두기 끄기':'화면 켜 두기', fn:function(){ wk.click(); } }]; } };   /* 화면 켜두기도 ⋯ 안으로 */
     /* 화면에 다 안 들어가는 폰이면 처음부터 줄인 윗줄([로고 · 관서 · 17:29 기준] + 충북 현황 띠)로 — 상황판은 구역을 옆으로 넘기는 화면이라
