@@ -196,7 +196,7 @@ details[open] summary{margin-bottom:8px}
   <ul>
     <li>맨 위 화면 단추 <span class="kb"><i class="k" data-ic="grid"></i>종합</span> <span class="kb"><i class="k" data-ic="alert"></i>재해</span> <span class="kb"><i class="k" data-ic="monitor"></i>상황판</span>으로 화면을 오갑니다.</li>
     <li>맨 위 <b>관서 이름 버튼</b>에서 내 관서를 고르세요(이 PC에 기억). <b>충청북도</b>를 고르면 도 전체.</li>
-    <li><b>지도의 지역을 누르면</b> 확대되고 그 관서 상세가 열립니다. 지역 색은 강수량이 아니라 <b>특보</b>입니다 <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span></li>
+    <li><b>지도의 지역을 누르면</b> 확대되고 그 관서 상세가 열립니다. 지역 색은 강수량이 아니라 <b>특보</b>입니다 <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-caution">폭염·한파·건조 특보</span>. 관서를 고르면 맨 위 띠 색도 그 관서의 <a href="#rule">관서 상황단계</a>를 따릅니다(예비특보만 있으면 파랑).</li>
     <li><b>기상특보</b>를 누르면 기상청 통보문(발효현황 그림·원문), <b>재난문자</b>를 누르면 전문 → 한 번 더 누르면 국민재난안전포털.</li>
     <li><b>산불 위험도</b>의 지도를 누르면 그날의 「산불발생위험예측」을 크게 봅니다.</li>
     <li><b>기상 이미지</b>: 특보 발효현황 · 레이더 · 위성은 누르면 크게. 윈디 정보는 누르면 windy.com 이 새 창으로 열린다(크게 확대하면 등고선 지형도).</li>
@@ -229,7 +229,10 @@ details[open] summary{margin-bottom:8px}
   <!-- ============ 단계와 색 ============ -->
   <h2 id="rule">단계와 색</h2>
   <div class="tw"><table>
-    <tr><th style="width:150px">관서 상황단계</th><td><span class="pill p-safe">평상</span> 특보 없음 · <span class="pill p-caution">주의</span> 폭염·한파·건조 특보(주의보·경보 모두) · <span class="pill p-warn">경계</span> 호우·강풍·대설 등 주의보 · <span class="pill p-severe">심각</span> 호우·강풍·대설 등 경보</td></tr>
+    <tr><th style="width:150px">관서 상황단계</th><td><span class="pill p-safe">평상</span> 특보 없음<br>
+      <span class="pill p-caution">주의</span> 폭염·한파·건조·황사 특보 — 며칠씩 이어져 경보도 '주의'<br>
+      <span class="pill p-warn">경계</span> 호우·대설·강풍·태풍 등 <b>주의보</b><br>
+      <span class="pill p-severe">심각</span> 호우·대설·강풍·태풍 등 <b>경보</b></td></tr>
     <tr><th>충북 재대본 비상단계</th><td>호우·대설·태풍 특보가 난 <b>시·군 수</b>로 정합니다(관서를 바꿔도 같음). 한파·폭염·건조 특보는 넣지 않아, 한파주의보 중에도 '평상'일 수 있습니다.</td></tr>
     <tr><th>하천</th><td><span class="pill p-safe">정상</span> · 관심수위 이상 <span class="pill p-caution">관심</span> · 경계수위 이상 <span class="pill p-severe">경계</span></td></tr>
   </table></div>
@@ -246,7 +249,7 @@ details[open] summary{margin-bottom:8px}
   </table></div>
   <p style="font-size:14px;color:var(--ink2);line-height:1.7">충청북도 재난안전대책본부 '기상특보 단계별 비상근무체계' 표 그대로입니다. 시·군 수는 관서가 아니라 시·군으로 셉니다(청주동부·서부는 '청주' 하나).<br>
   · 화면은 <b>준비 ~ 2단계를 특보로 자동 계산</b>합니다.<br>
-  · <b>3단계는 재대본이 발령했을 때만</b> 표시합니다(상황실에서 비상단계 지정). 경보가 6개 시·군 이상이거나 도 전역이면 2단계 옆에 <b>'3단계 발령 검토'</b>로 알립니다.<br>
+  · <b>3단계는 재대본이 발령했을 때만</b> 표시합니다(상황실에서 비상단계 지정). 경보가 4개 시·군 이상이거나 도 전역이면 2단계 옆에 <b>'3단계 발령 검토'</b>로 알립니다.<br>
   · 표에 없는 주의보 1~2개 시·군은 단계에 넣지 않습니다(특보 칸에서 확인).</p>
   </details>
 
@@ -319,7 +322,7 @@ details[open] summary{margin-bottom:8px}
     <li><b>숫자가 <code>-</code>로 나와요</b> — 자료가 없다는 뜻이지 0이 아닙니다.</li>
     <li><b>비가 안 오는데 일누적이 있어요</b> — 0시부터 합계라, 새벽에 왔다 그친 비도 남습니다.</li>
     <li><b>화면이 안 바뀌어요</b> — 마지막 갱신 시각을 보고 <b>F5</b>, 이상하면 <b>Ctrl+F5</b>. 그래도 안 되면 소방정보통신팀으로.</li>
-    <li><b>의견은요?</b> — <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span>로 적어 보내면 됩니다(기본은 익명 — 답을 받고 싶으면 이름·메일을 적어 주세요). 반영되면 <span class="kb"><i class="k" data-ic="notice"></i>공지사항</span>에 올라옵니다.</li>
+    <li><b>의견은요?</b> — <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span>로 적어 보내면 됩니다(기본은 익명 — 처리 결과를 받고 싶으면 <b>처리 결과를 메일로 받기</b>를 체크하고 이름·메일을 적어 주세요). 반영되면 <span class="kb"><i class="k" data-ic="notice"></i>공지사항</span>에 올라옵니다.</li>
     <li><b>처음 화면 안내를 다시 보려면</b> — PC는 <b>/</b> 키를 누르고 <code>guide</code> 입력 후 Enter, 휴대폰은 오른쪽 위 <span class="kb"><i class="k" data-ic="dots"></i></span> → <b>화면 안내 다시 보기</b>.</li>
   </ul>
 

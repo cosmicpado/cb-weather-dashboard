@@ -37,7 +37,7 @@
     KINDS.forEach(function (k) {
       var b = el('button', 'min-height:46px;padding:5px 4px;border-radius:10px;border:1.5px solid #c9d1de;background:#fff;color:#1b2333;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;');
       b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-      b.appendChild(el('span', 'font-size:14px;font-weight:800;', k[0]));
+      b.appendChild(el('span', 'font-size:14px;font-weight:700;', k[0]));
       if (k[1]) b.appendChild(el('span', 'font-size:13px;color:#7a8597;', k[1]));
       b.onclick = function () { kind = k[0]; kbtns.forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on ? 'true' : 'false');
         x.style.borderColor = on ? '#2563eb' : '#c9d1de'; x.style.background = on ? '#eef3ff' : '#fff'; x.style.color = on ? '#1d4ed8' : '#1b2333'; });
@@ -53,12 +53,26 @@
     ta.oninput = function () { cnt.textContent = ta.value.length + ' / 2000'; };
     card.appendChild(ta); card.appendChild(cnt);
 
-    var who = el('input', 'width:100%;box-sizing:border-box;border:1px solid #c9d1de;border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1b2333;background:#fff;outline:none;');
-    /* 이름은 기억하지 않는다(2026-11-10) — 상황실처럼 여러 사람이 쓰는 PC에서 앞사람 이름이 다음 의견에 붙었다 */
-    who.maxLength = 80; who.placeholder = '이름·메일 (답을 받고 싶을 때만)'; who.value = '';
-    card.appendChild(who);
-    /* 의견은 모두 익명이 기본 — 적은 이름·메일은 회신에만 쓴다(개인정보는 최소로) */
-    card.appendChild(el('div', 'font-size:13px;color:#5f6d85;margin-top:-6px;', '비워 두면 익명으로 보냅니다. 적은 이름·메일은 답을 드리는 데에만 씁니다.'));
+    /* 기본은 익명 — 처리 결과 회신을 원할 때만 체크해서 이름·메일을 받는다(개인정보는 최소로).
+       서버(tools/feedback.py)에는 '이름 <메일>' 한 줄(who)로 보낸다 */
+    var IN = 'width:100%;box-sizing:border-box;border:1px solid #c9d1de;border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1b2333;background:#fff;outline:none;';
+    var rl = el('label', 'display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none;');
+    var rc = el('input', 'width:18px;height:18px;margin:0;cursor:pointer;accent-color:#2563eb;'); rc.type = 'checkbox';
+    rl.appendChild(rc); rl.appendChild(el('span', '', '처리 결과를 메일로 받기'));
+    card.appendChild(rl);
+    var rbox = el('div', 'display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-top:-4px;');
+    var nm = el('input', IN); nm.maxLength = 20; nm.placeholder = '이름'; nm.setAttribute('aria-label', '이름'); nm.autocomplete = 'off';
+    var ml = el('input', IN); ml.type = 'email'; ml.maxLength = 54; ml.placeholder = '메일 주소'; ml.setAttribute('aria-label', '메일 주소'); ml.autocomplete = 'off';
+    rbox.appendChild(nm); rbox.appendChild(ml); card.appendChild(rbox);
+    var rnote = el('div', 'font-size:13px;color:#5f6d85;margin-top:-6px;line-height:1.5;');
+    function replyMode() {
+      rbox.style.display = rc.checked ? 'grid' : 'none';
+      rnote.textContent = rc.checked ? '적은 이름·메일은 답을 드리는 데에만 쓰고, 처리를 마친 뒤 30일이 지나면 지웁니다.'
+                                     : '익명으로 보냅니다. 따로 답을 드릴 수 없고, 반영되면 공지사항으로 알려 드립니다.';
+      if (rc.checked) nm.focus(); else { nm.value = ''; ml.value = ''; }
+    }
+    rc.onchange = replyMode; replyMode();
+    card.appendChild(rnote);
 
     /* 새 사이트 제안 — 구체적으로 받으려고 항목 양식을 채워 준다. 같은 규칙을 서버(tools/feedback.py)도 다시 확인한다. */
     var SITE_FORM = '① 어떤 사이트가 필요한가요? \n\n② 누가, 언제 쓰나요?\n\n③ 지금은 어떻게 하고 있고, 무엇이 불편한가요?\n\n④ 꼭 있어야 할 화면·자료는?\n(무엇을 보여 주거나 처리하고 싶은지 구체적으로 작성)\n';
@@ -75,7 +89,7 @@
     var msg = el('div', 'font-size:13px;min-height:18px;color:#c0392b;');
     var row = el('div', 'display:flex;align-items:center;gap:10px;');
     row.appendChild(msg); msg.style.flex = '1';
-    var send = el('button', 'height:40px;padding:0 20px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;', '보내기');
+    var send = el('button', 'height:40px;padding:0 20px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;', '보내기');
     row.appendChild(send); card.appendChild(row);
 
     send.onclick = function () {
@@ -85,19 +99,26 @@
       if (kind === '새 사이트 제안') {
         if (answerLen(text) < 30) { msg.style.color = '#c0392b'; msg.textContent = '조금 더 구체적으로 적어 주세요 (항목별 답 30자 이상)'; ta.focus(); return; }
       }
+      var who = '';
+      if (rc.checked) {
+        var n = nm.value.trim(), m = ml.value.trim();
+        if (!n) { msg.style.color = '#c0392b'; msg.textContent = '답을 받을 이름을 적어 주세요'; nm.focus(); return; }
+        if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(m)) { msg.style.color = '#c0392b'; msg.textContent = '답을 받을 메일 주소를 바르게 적어 주세요'; ml.focus(); return; }
+        who = n + ' <' + m + '>';
+      }
       send.disabled = true; send.style.opacity = '.6'; msg.style.color = '#5a6578'; msg.textContent = '보내는 중…';
       fetch('api/feedback', {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'cbweather' },
-        body: JSON.stringify({ kind: kind, text: text, who: who.value.trim() })
+        body: JSON.stringify({ kind: kind, text: text, who: who })
       }).then(function (r) {
         return r.json().catch(function () { return { ok: false, err: r.status === 404 || r.status === 405 || r.status === 501 ? '이 서버에서는 아직 의견 받기가 켜져 있지 않습니다' : '서버 응답 오류 (' + r.status + ')' }; });
       }).then(function (j) {
         if (j && j.ok) {
           card.innerHTML = '';
           var okI = el('div', 'font-size:44px;line-height:1;text-align:center;padding-top:6px;color:#1e7a3c;'); okI.innerHTML = window.cbIcon ? cbIcon('check', null, true) : '✓'; card.appendChild(okI);
-          card.appendChild(el('div', 'font-size:17px;font-weight:800;text-align:center;', '보냈습니다. 고맙습니다!'));
-          card.appendChild(el('div', 'font-size:13px;color:#5a6578;text-align:center;', '반영되면 공지사항으로 알려 드립니다.'));
+          card.appendChild(el('div', 'font-size:17px;font-weight:700;text-align:center;', '보냈습니다. 고맙습니다!'));
+          card.appendChild(el('div', 'font-size:13px;color:#5a6578;text-align:center;', (who ? '처리 결과를 메일로 알려 드립니다.' : '반영되면 공지사항으로 알려 드립니다.')));
           var ok = el('button', 'align-self:center;margin-top:6px;height:38px;padding:0 22px;border-radius:10px;border:1px solid #c9d1de;background:#f4f6fa;color:#1b2333;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;', '닫기');
           ok.onclick = close; card.appendChild(ok); ok.focus();
           setTimeout(close, 4000);
