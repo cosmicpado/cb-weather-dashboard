@@ -896,7 +896,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         return '<div class="r" data-dam="'+esc(rv.name||'')+'"><span class="nm"><b>'+esc(x.name)+'</b><small>유입 '+(x.inflow!=null?num(x.inflow,0):'-')+' → 방류 '+(x.out!=null?num(x.out,0):'-')+'㎥/s</small></span>'
           + '<span class="mini"><i style="width:'+(rt!=null?Math.round(rt):0)+'%;background:var(--blue)"></i></span>'
           + '<span style="text-align:right;font-weight:700;font-size:15px">'+(rt!=null?Math.round(rt)+'%':'-')+'</span><span class="dv" style="color:var(--ink3)">저수율</span>'
-          + '<span class="tag" title="'+esc(x.label)+'" style="background:'+(st?'var(--warnFill)':'var(--okFill)')+'">'+tg+'</span></div>'; }).join('') + '</div>';
+          + '<span class="tag" title="'+esc(x.label)+'" style="'+tagSt(x.state==='surge'?'var(--sev)':st?'var(--warn)':'var(--ok)')+'">'+tg+'</span></div>'; }).join('') + '</div>';
   }
 
   /* ── 하천 목록(참고 정보 탭) ─────────────────────── */
