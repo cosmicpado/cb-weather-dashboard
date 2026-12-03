@@ -121,7 +121,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 @media (prefers-reduced-motion: reduce){.band .st i{animation:none!important}}
 .st b{font-size:28px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.5px}
 .bsum .l .wt{display:inline-block;font-size:14.5px;line-height:1.35;padding:2px 8px}   /* 줄 상자 안에 들어가게 — 아니면 위아래가 잘린다 */
-.cnt{cursor:pointer}.band .cnt:hover{background:var(--soft)}
+.cnt{cursor:pointer}
 .bsum{flex:1;min-width:0}.bsum .l{font-size:15px;font-weight:700;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bsum .l small{font-size:13.5px;color:var(--ink3);font-weight:500;margin-left:6px}
 .bsum .s{font-size:13.5px;color:var(--ink3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -136,18 +136,18 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .ch h3{font-size:15px;font-weight:700;white-space:nowrap}.ch span{font-size:14.5px;color:var(--ink3);text-align:right}
 .map{padding:4px 12px 12px;display:flex;gap:12px;align-items:center}
 .map svg{width:60%;height:auto;flex:none}
-.map path{stroke:#fff;stroke-width:2.2;cursor:pointer;transition:filter .15s}.map path:hover{filter:brightness(.95)}
+.map path{stroke:#fff;stroke-width:2.2;cursor:pointer;transition:filter .15s}
 .map text{pointer-events:none;text-anchor:middle}.lbl,.lbl2{paint-order:stroke;stroke:var(--card);stroke-width:7px;stroke-linejoin:round}.lbl{font-weight:700;font-size:28px;fill:var(--lbl)}.lbl2{font-weight:700;font-size:22px;fill:var(--lbl2)}
 .tbl{flex:1;font-size:13.5px;min-width:0}
 .tbl .r{display:grid;grid-template-columns:74px 58px 56px 1fr;gap:6px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}
-.tbl .r:hover{background:#f5f7fb}.tbl .r.hd{color:var(--ink3);font-size:14.5px;font-weight:500;cursor:default}.tbl .r.hd:hover{background:none}
+.tbl .r.hd{color:var(--ink3);font-size:14.5px;font-weight:500;cursor:default}
 .tbl .r.me{background:var(--me);font-weight:700}
 .tbl .wl{display:flex;gap:4px;flex-wrap:nowrap;align-items:center}.tbl .wl .more{font-style:normal;font-size:13.5px;font-weight:500;color:var(--ink3)}
 .tbl .tf{border:0;background:none;font-weight:500;font-size:13.5px;font-family:inherit;color:var(--brand);cursor:pointer;padding:0 0 0 6px}.tbl .tfl{display:block;padding:2px 6px 4px}.tbl.fold{width:auto!important;padding:6px 12px}.tbl .wl span{font-size:13.5px;font-weight:700;color:#101828;border-radius:6px;padding:1px 6px}
 /* 지도 크게 — 기본 B: 지도 빈 자리에 관서 목록을 겹침 / A(주소 ?lay=a): 지도 아래 관서 칩 12개 */
 .map.lay-a{flex-direction:column;align-items:stretch}.map.lay-a svg,.map.lay-b svg{width:100%;max-height:740px;display:block}
 .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.chip{border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}.chip:hover{background:var(--soft)}
+.chip{border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0}
 .chip.me{border-color:#9db7f5;background:#eef3ff}
 .chip .n{font-size:13.5px;font-weight:500;color:var(--ink2)}.chip .v{display:flex;align-items:baseline;gap:8px;margin-top:2px}
 .chip .v b{font-size:19px}.chip .v span{font-size:14.5px;color:var(--ink3);font-weight:500}.chip .v span.wet{color:var(--blue)}
@@ -210,7 +210,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .c-inf .pane{max-height:600px;overflow:auto}
 .c-inf .refs{grid-template-columns:repeat(2,1fr)}
 .dm2 .r{display:grid;grid-template-columns:100px 1fr 44px 120px 76px;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:14.5px}
-.dm2 .r:hover{background:var(--soft)}.dm2 .io{text-align:right;color:var(--ink3);font-weight:500;white-space:nowrap}.dm2 .io b{color:var(--ink)}
+.dm2 .io{text-align:right;color:var(--ink3);font-weight:500;white-space:nowrap}.dm2 .io b{color:var(--ink)}
 .c-inf .rv2,.c-inf .pm2,.c-inf .wl2,.c-inf .fr{grid-template-columns:1fr}
 .c-inf .fl{grid-template-columns:repeat(3,1fr);gap:6px}.c-inf .fl .r{padding:8px 8px}.c-inf .fl .t{flex-direction:column;align-items:flex-start;gap:1px}
 .c-inf .fl .t span{font-size:13.5px}
@@ -236,7 +236,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .tabs button.on{color:var(--brand);border-color:var(--brand)}
 .pane{padding:16px}
 .refs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.ref{border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}.ref{transition:border-color .15s ease,background-color .15s ease}.ref:hover{border-color:var(--border2);background:var(--soft)}
+.ref{border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}.ref{transition:border-color .15s ease,background-color .15s ease}
 /* 새 자료가 들어와 숫자가 바뀌면 그 숫자만 잠깐 옅은 파랑으로 빛났다 사라진다(flashChanged) */
 .flash{border-radius:4px;animation:cbFlash 1.6s ease-out}
 @keyframes cbFlash{0%{background:color-mix(in srgb,var(--blueFill) 24%,transparent)}100%{background:transparent}}
@@ -261,11 +261,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .btn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px;color:var(--ink2);background:var(--card);cursor:pointer}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
-.click{cursor:pointer}.click:hover{filter:brightness(.98)}
+.click{cursor:pointer}
 /* 하천 탭 */
 .rv2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
 .rv2 .r{display:grid;grid-template-columns:1fr 92px 70px 58px 52px;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px}
-.rv2 .r:hover{background:var(--soft)}.rv2 .nm{min-width:0}.rv2 .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rv2 .nm small{color:var(--ink3);font-size:14.5px}
+.rv2 .nm{min-width:0}.rv2 .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rv2 .nm small{color:var(--ink3);font-size:14.5px}
 .rv2 .nm small{display:block}
 /* 충북 전체일 때 하천 목록 — 맨 왼쪽에 시군 칸 */
 .rv2.sgc .r{grid-template-columns:52px 1fr 92px 70px 58px 52px}.rv2 .sg{font-size:14.5px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rv2 .sgm{display:none}
@@ -287,15 +287,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .dn{width:100%;border-collapse:separate;border-spacing:2px 0;font-size:14.5px}
 .dn th,.dn td{padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
 .dn thead th{color:var(--ink3);font-size:13.5px;font-weight:500;border-bottom:1px solid var(--border2)}
-.dn tbody th{font-weight:500;padding-left:8px}.dn tbody tr{cursor:pointer}.dn tbody tr:hover>*{background:var(--soft)}.dn tbody tr.me>*{background:var(--me)}
+.dn tbody th{font-weight:500;padding-left:8px}.dn tbody tr{cursor:pointer}.dn tbody tr.me>*{background:var(--me)}
 .dn .tag{display:inline-block;padding:2px 8px}
 .dn .v{text-align:center;min-width:32px}.dn td.v{color:var(--ink2)}.dn tbody tr>td.v.x{background:var(--sevFill);color:var(--sevOn);font-weight:700}
-.fl .r[data-n],.pm2 .r[data-n]{cursor:pointer}.fl .r[data-n]:hover{border-color:var(--border2);background:var(--soft)}.pm2 .r[data-n]:hover{background:var(--soft)}
+.fl .r[data-n],.pm2 .r[data-n]{cursor:pointer}
 .fl .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}.fl .t span{font-size:14.5px;color:var(--ink3)}
 .stk{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:8px;background:#eef1f5}
 /* 날씨 해설 탭 */
 .wl2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.wi{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 12px;cursor:pointer}.wi:hover{background:var(--soft)}
+.wi{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 12px;cursor:pointer}
 .pane .wi img{width:132px;height:80px;object-fit:cover;object-position:top;border-radius:8px;flex:none;background:var(--soft);margin:0;max-height:none}.wi>div{flex:1;min-width:0}
 .wi .k{font-size:13.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:2px 8px;margin-right:6px}
 .wi .k.inf{background:#667085}.wi .k.mid{background:#0e7490}
@@ -337,6 +337,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   .riv .r{grid-template-columns:1fr 64px 60px 42px}
   .refs,.grid3{grid-template-columns:1fr 1fr}.foot{flex-direction:column}
 }
+
+/* 마우스 올림 색은 마우스가 있는 화면에서만 — 휴대폰은 손가락을 뗀 자리에 회색이 남는다(새로 그린 줄이 그 자리에 오면 그 줄에) */
+@media (hover:hover){.band .cnt:hover{background:var(--soft)}.map path:hover{filter:brightness(.95)}.tbl .r:not(.me):hover{background:#f5f7fb}.tbl .r.hd:hover{background:none}.chip:not(.me):hover{background:var(--soft)}.dm2 .r:hover{background:var(--soft)}.ref:hover{border-color:var(--border2);background:var(--soft)}.click:hover{filter:brightness(.98)}.rv2 .r:hover{background:var(--soft)}.dn tbody tr:not(.me):hover>*{background:var(--soft)}.fl .r[data-n]:hover{border-color:var(--border2);background:var(--soft)}.pm2 .r[data-n]:hover{background:var(--soft)}.wi:hover{background:var(--soft)}}
 </style>
 </head>
 <body>
@@ -590,6 +593,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     $('updS').textContent = m ? m[4] + ':' + m[5] + ' 기준' : '';
     up.textContent = m ? ('자료 ' + m[4] + ':' + m[5] + ' 기준' + (late>15 ? ' · ⚠ ' + late + '분째 갱신 안 됨' : ' | 약 5분 주기 갱신')) : '자료 시각 모름';
   }
+  /* 지도 안 관서 목록에서 고를 때 — 화면 전체를 다시 그리면 누른 칸이 지워졌다 새로 생기고 위쪽 칸 높이도 바뀌어
+     스크롤이 아래(참고 정보 탭 쪽)로 밀린다. 누른 칸이 화면에서 있던 자리에 그대로 오게 다시 맞춘다 */
+  function chooseHere(el){
+    var n = el.getAttribute('data-n'), top = el.getBoundingClientRect().top;
+    choose(n);
+    function fix(){ var ne = $('tbl').querySelector('[data-n="'+(window.CSS && CSS.escape ? CSS.escape(n) : n)+'"]');
+      if (!ne) return; var dy = ne.getBoundingClientRect().top - top; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
+    fix(); requestAnimationFrame(function(){ requestAnimationFrame(fix); });
+  }
   function choose(n){ me = n; if (focus) focus = (n===WIDE ? null : n); try{ localStorage.setItem(KEY, n); }catch(e){} render(); }
 
   function renderBand(){
@@ -659,7 +671,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       tb.innerHTML = ORDER.map(function(n){ var s=station(n), ws=warnsOf(n), r=+s.rain||0, ok=s.name===n;
         return '<div class="chip'+(n===me?' me':'')+'" data-n="'+esc(n)+'"><div class="n">'+esc(n)+'</div><div class="v"><b>'+(ok?num(s.temp)+'°':'-')+'</b><span class="'+(r>0?'wet':'')+'">'+(r>0?cbIcon('umbrella')+r+'mm':'강수 0')+'</span></div>'
           + (ws.length ? '<div class="wl">'+ws.map(function(w){ return '<span style="'+tagSt(wColor(w))+'">'+esc(w.type)+'</span>'; }).join('')+'</div>' : '') + '</div>'; }).join('');
-      tb.onclick = function(e){ var el=e.target.closest && e.target.closest('[data-n]'); if(el) choose(el.getAttribute('data-n')); };
+      tb.onclick = function(e){ var el=e.target.closest && e.target.closest('[data-n]'); if(el) chooseHere(el); };
       return;
     }
     var fold = lsGet('cbNewTblFold')==='1';
@@ -673,7 +685,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
             return '<span style="'+tagSt(wColor(top))+'" title="'+esc(ws.map(function(w){ return w.type; }).join(', '))+'">'+esc(top.type)+'</span>'+(ws.length>1?'<em class="more">+'+(ws.length-1)+'</em>':''); })() : '<span style="background:none;color:#98a2b3">—</span>')+'</span></div>'; });
     tb.innerHTML = t;
     tb.onclick = function(e){ if (e.target.closest && e.target.closest('.tf')) { lsSet('cbNewTblFold','1'); renderMap(); return; }
-      var el=e.target.closest && e.target.closest('[data-n]'); if(el) choose(el.getAttribute('data-n')); };
+      var el=e.target.closest && e.target.closest('[data-n]'); if(el) chooseHere(el); };
   }
 
   /* ── 특보·재난문자 ─────────────────────────────── */
