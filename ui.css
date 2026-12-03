@@ -26,13 +26,13 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .pgs a.on{cursor:default}
 .pgs .ic,.scope .home .ic{width:17px;height:17px;flex:none}
 .pgs .ls{display:none}
-.scope{margin-left:24px}.selw{position:relative;display:inline-flex}.scope .sel{width:150px}   /* 관서 이름은 최대 네 글자 */
+.scope{margin-left:24px}.selw{position:relative;display:inline-flex}.scope .sel{width:150px}   /* 관서 이름은 최대 네 글자. 관서 목록(.pkl)은 오른쪽 끝을 바깥 틀(.seg 여백 3px + 테두리 1px)에 맞춘다 */
 .sel small{font-size:13.5px;font-weight:500;color:var(--ink3)}
 .sel b{font-size:14.5px;font-weight:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sel .car{width:13px;height:13px;margin-left:auto;flex:none}
 
 /* ── 관서 목록(관서 칸을 누르면 펼쳐짐) ── 종합 현황(.pkl). 재해별 집중 감시는 화면 틀이 같은 모양을 직접 그린다 */
-.pkl{position:absolute;top:calc(100% + 7px);left:0;z-index:61;min-width:180px;max-height:70vh;overflow:auto;background:var(--ui-card);border:1px solid var(--ui-line2);border-radius:12px;box-shadow:0 8px 26px -12px rgba(16,27,45,.25),0 2px 6px -3px rgba(16,27,45,.1);padding:6px;box-sizing:border-box}
+.pkl{position:absolute;top:calc(100% + 7px);left:0;right:-4px;z-index:61;max-height:70vh;overflow:auto;background:var(--ui-card);border:1px solid var(--ui-line2);border-radius:12px;box-shadow:0 8px 26px -12px rgba(16,27,45,.25),0 2px 6px -3px rgba(16,27,45,.1);padding:6px;box-sizing:border-box}
 .pkl button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 12px;border-radius:8px;font-family:inherit;font-size:14.5px;font-weight:500;color:var(--ink);cursor:pointer}
 .pkl button:hover{background:var(--ui-hover)}.pkl button.on{background:color-mix(in srgb,var(--brand) 10%,var(--ui-card));color:var(--brand);font-weight:700}
 

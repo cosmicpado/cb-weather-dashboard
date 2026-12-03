@@ -309,7 +309,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 @media (max-width:820px){
   .mh{flex-wrap:wrap}.mh .btns.top{order:3;flex:1 0 100%;flex-wrap:wrap}   /* 휴대폰: 단추 줄은 제목 아래 둘째 줄로 */
   .wrap{padding:0 12px calc(90px + env(safe-area-inset-bottom,0px));gap:12px}
-  .top{flex-wrap:wrap;gap:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))}.hd-tt em{display:none}
+  .top{flex-wrap:wrap;gap:12px;padding-top:calc(24px + env(safe-area-inset-top,0px))}   /* 아이폰 상태바 아래 흐림층(iOS 26)에 첫 줄이 걸려 흐려 보여 12px 더 내린다 */.hd-tt em{display:none}
   .top>div:nth-child(2){flex:1 1 0;min-width:0}
   .nav{display:contents}   /* 메뉴 묶음을 풀어 탭바(.pgs)는 아래로, 도구(.hd-tools)는 이름 줄 오른쪽으로 */
   .band{position:relative}.demoTag{position:absolute;top:-11px;right:14px;padding:3px 8px;font-size:13.5px;z-index:2}
@@ -476,11 +476,12 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   /* 하천 상세 — river-popup.js(지도·재해와 같은 본문: 24시간 그래프·기준 수위·CCTV·댐 정보) */
   function riverModal(rv){
     if (!window.cbRiverBody || !window.React || !window.ReactDOM) { modal(shortRiver(rv.name), '<div class="empty">상세 화면을 불러올 수 없습니다. 인터넷 연결을 확인해 주세요.</div>'); return; }
-    var root = null;
-    var body = modal(shortRiver(rv.name), '', function(){ if (root) root.unmount(); });
+    var root = null, closed = false;
+    var body = modal(shortRiver(rv.name), '', function(){ closed = true; if (root) root.unmount(); });
     var self = { RIVER_META: RC.riverMeta || {}, state: { riverCctvResume: false }, working: function(){ return D(); },
       setState: function(o){ Object.assign(self.state, typeof o === 'function' ? o(self.state) : o); draw(); } };
-    function draw(){ root.render(window.cbRiverBody(self, rv)); }
+    /* 창을 닫은 뒤 CCTV 90초 멈춤 등 늦게 오는 setState 가 다시 그리지 않게(React 오류 #409 '치운 화면에 그리기') */
+    function draw(){ if (!closed) root.render(window.cbRiverBody(self, rv)); }
     root = window.ReactDOM.createRoot(body); draw();
   }
   /* 관서 확대 지도 — 브이월드 바탕(일반·위성) + 하천·댐 수위 점(누르면 하천 상세) + 기상 관측소 점 */
@@ -912,22 +913,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 
   /* ── 하천 목록(참고 정보 탭) ─────────────────────── */
   function riverRows(n, limit){
-    /* 정렬 — ① 단계(경계 → 관심 → 정상) ② 같은 단계에선 1시간에 5cm 이상 오르는 곳 먼저(많이 오르는 순)
-       ③ 나머지는 다음 기준수위(정상이면 관심, 관심이면 경계)까지 남은 높이가 작은 순.
-       '경계수위의 %'는 관측소마다 0m 기준점이 달라 위험 순서가 아니므로 정렬에 쓰지 않는다 */
-    var all = riversOf(n).map(function(r){ var lv = rLevel(r), nx = lv==='safe' ? r.warning : r.danger, d1 = r.delta1;
-        return { r:r, lv:lv, pct: r.danger ? Math.min(1, r.value/r.danger) : 0,
-                 up: (d1!=null && d1>=0.05) ? d1 : 0, left: nx!=null ? nx - r.value : Infinity }; })
-      .sort(function(a,b){ var k={danger:0,warning:1,safe:2}; return k[a.lv]-k[b.lv] || b.up-a.up || a.left-b.left; });
+    /* 정렬 — ① 단계(홍수통제소 관심·경계수위: 경계 → 관심 → 정상) ② 같은 단계에선 다음 기준수위(정상이면 관심, 관심이면 경계)까지
+       남은 높이가 작은 순. 둘 다 관측소의 공식 기준수위와 실측값만으로 정한다(임의 규칙 없음).
+       ('경계수위의 %'는 관측소마다 0m 기준점이 달라 하천끼리 비교할 수 없어 쓰지 않는다) */
+    var all = riversOf(n).map(function(r){ var lv = rLevel(r), nx = lv==='safe' ? r.warning : r.danger;
+        return { r:r, lv:lv, left: nx!=null ? nx - r.value : Infinity }; })
+      .sort(function(a,b){ var k={danger:0,warning:1,safe:2}; return k[a.lv]-k[b.lv] || a.left-b.left; });
     return limit ? all.slice(0, limit) : all;
   }
-  function riverHtml(rows){
-    if (!rows.length) return '<div class="empty">관할 하천 관측소 없음</div>';
-    return '<div class="riv">'+rows.map(function(x){ var c=LVC[x.lv];
-      return '<div class="r"><span class="nm">'+esc(shortRiver(x.r.name))+(me===WIDE?'<small>'+esc((String(x.r.name).match(/^\(([^)]*)\)/)||[])[1]||'')+'</small>':'')+'</span>'
-        + '<span class="mini"><i style="width:'+Math.round(x.pct*100)+'%;background:'+c+'"></i></span><span style="text-align:right;font-weight:500">'+num(x.r.value,2)+'m</span>'
-        + '<span class="tag" style="'+tagSt(c)+'">'+LVT[x.lv]+'</span></div>'; }).join('')+'</div>';
-  }
+
 
   /* ── 참고 정보 탭 ─────────────────────────────── */
   var TABS = [['sum','한눈 요약'],['river','하천'],['dam','댐'],['fire','산불'],['pm','미세먼지'],['drone','소방드론'],['info','날씨 해설']];
@@ -946,13 +940,12 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var d = D(), p = $('pane');
     var fire = d.fire||[], hiF = fire.filter(function(f){ return f.level>=2; }), pm = d.pm||[];
     if (tab==='sum') {
-      var pmMax = pm.slice().sort(function(a,b){ return (b.pm10||0)-(a.pm10||0); })[0] || {};
       var pmBad = pm.filter(function(x){ return /bad/.test(x.grade||''); });
       var dams = window.cbDamWatch ? window.cbDamWatch.list(d.rivers) : [], damHot = dams.filter(function(x){ return x.state!=='normal'; });
       var cm = (d.bulletins||{}).commentary || {}, it = String(cm.title || '').replace(/^\([^)]*\)\s*/, '');
       var rv = riverRows(me), top = rv[0], bad = rv.filter(function(x){ return x.lv!=='safe'; });
       p.innerHTML = '<div class="refs">'
-        + '<div class="ref" data-go="river"><h4>'+cbIcon('waves')+(me===WIDE?'충북':'관할')+' 하천</h4><b style="color:'+(bad.length?LVC[bad[0].lv]:'var(--ok)')+'">'+(bad.length? LVT[bad[0].lv]+' '+bad.length+'곳' : '모두 정상')+'</b><p>'+(top? '가장 주의할 곳: '+esc(shortRiver(top.r.name))+'<br>'+(top.up ? '1시간 +'+top.up.toFixed(2)+'m' : top.lv==='danger' ? '경계수위 넘음' : top.left!==Infinity ? (top.lv==='safe'?'관심':'경계')+'수위까지 '+num(top.left,1)+'m' : '경계수위의 '+Math.round(top.pct*100)+'%') : '관측소 없음')+'</p></div>'
+        + '<div class="ref" data-go="river"><h4>'+cbIcon('waves')+(me===WIDE?'충북':'관할')+' 하천</h4><b style="color:'+(bad.length?LVC[bad[0].lv]:'var(--ok)')+'">'+(bad.length? LVT[bad[0].lv]+' '+bad.length+'곳' : '모두 정상')+'</b><p>'+(top? '기준수위에 가장 가까운 곳<br>'+esc(shortRiver(top.r.name))+' · '+(top.lv==='danger' ? '경계수위 넘음' : top.left!==Infinity ? (top.lv==='safe'?'관심':'경계')+'수위까지 '+num(top.left,1)+'m' : '') : '관측소 없음')+'</p></div>'
         + (dams.length ? '<div class="ref" data-go="dam"><h4>'+cbIcon('drop')+'충북 영향 댐</h4><b style="color:'+(damHot.length?'var(--warn)':'var(--ok)')+'">'+(damHot.length? damHot.length+'곳 '+esc(damHot[0].label) : '모두 정상')+'</b><p>'+(damHot.length ? esc(damHot.map(function(x){ return x.name+' '+(x.out!=null?Math.round(x.out).toLocaleString():'-')+'㎥/s('+x.label+')'; }).join(', ')) : '감시 댐 '+dams.length+'곳, 수문 방류 없음')+'</p></div>' : '')
         + (function(){ var FCOL=['var(--ok)','var(--amb)','var(--warn)','var(--sev)'], mf = fire.filter(function(x){ return x.region===sig(me); })[0];
             var head = (me!==WIDE && mf) ? '<b style="color:'+FCOL[Math.max(0,(mf.level||1)-1)]+'">'+esc(mf.region)+' '+esc(mf.levelText)+'</b>' : '<b style="color:'+(hiF.length?'var(--amb)':'var(--ok)')+'">'+(hiF.length? '다소높음 이상 '+hiF.length+'곳':'전역 낮음')+'</b>';
@@ -968,9 +961,14 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         + (function(){ var mp2 = pm.filter(function(x){ return x.region===me; })[0], GT={good:'좋음',normal:'보통',bad:'나쁨',very_bad:'매우나쁨'};
             var head = (me!==WIDE && mp2) ? (mp2.pm10==null ? '<b style="color:var(--ink3)">'+esc(me)+' 측정 자료 없음</b>' : '<b style="color:'+(/bad/.test(mp2.grade||'')?'var(--warn)':'var(--ok)')+'">'+esc(me)+' '+mp2.pm10+'㎍/㎥('+esc(GT[mp2.grade]||mp2.gradeText||'')+')</b>') : '<b style="color:'+(pmBad.length?'var(--warn)':'var(--ok)')+'">'+(pmBad.length? '나쁨 '+pmBad.length+'곳':'충북 전역 좋음·보통')+'</b>';
             /* 아랫줄 — 충북 전체 상황. 나쁨 이상인 시군을 '청주동부 84㎍/㎥(나쁨)'처럼, 없으면 가장 높은 시군 값 */
-            var sub = pmMax.pm10==null ? '충북 측정 자료 없음'
-              : pmBad.length ? esc(pmBad.map(function(x){ return x.region+' '+x.pm10+'㎍/㎥('+(GT[x.grade]||x.gradeText||'')+')'; }).join(', '))
-              : '가장 높은 곳: '+esc(pmMax.region)+' '+pmMax.pm10+'㎍/㎥('+esc(GT[pmMax.grade]||pmMax.gradeText||'')+')';
+            /* 관서를 골랐으면 그 관서는 윗줄에 있으니 아랫줄은 나머지 시군만(같은 값이 두 번 나오지 않게) */
+            var own = (me!==WIDE && mp2), oth = own ? pm.filter(function(x){ return x.region!==me; }) : pm;
+            var oBad = oth.filter(function(x){ return /bad/.test(x.grade||''); });
+            var oMax = oth.slice().sort(function(a,b){ return (b.pm10||0)-(a.pm10||0); })[0] || {};
+            var fmt = function(x){ return esc(x.region)+' '+x.pm10+'㎍/㎥('+esc(GT[x.grade]||x.gradeText||'')+')'; };
+            var sub = oMax.pm10==null ? (own ? '그 밖의 시군 측정 자료 없음' : '충북 측정 자료 없음')
+              : oBad.length ? (own ? '그 밖에 ' : '')+oBad.map(fmt).join(', ')
+              : (own ? '그 밖의 시군 모두 좋음·보통' : '가장 높은 곳: '+fmt(oMax));
             return '<div class="ref" data-go="pm"><h4>'+cbIcon('haze')+'미세먼지 PM10</h4>'+head+'<p>'+sub+'</p></div>'; })()
         + droneRef()
         + '<div class="ref" data-go="info"><h4>'+cbIcon('clip')+'날씨 해설 · 청주기상지청</h4><b style="font-size:15px">'+esc(it || '자료 없음')+'</b><p>'+esc(fmtTm(cm.tmFc))+' 발표</p></div></div>';
@@ -985,7 +983,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
             sp = '<svg viewBox="0 0 92 30"><polygon points="1,30 '+pts+' 91,30" fill="'+c+'" opacity=".22"/><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/></svg>'; }
           var d1 = rv.delta1, dv = (d1==null||Math.abs(d1)<0.005) ? '<span style="color:var(--ink3)">— 유지</span>' : (d1>0 ? '<span style="color:var(--sev)">▲ '+d1.toFixed(2)+'</span>' : '<span style="color:var(--blue)">▼ '+Math.abs(d1).toFixed(2)+'</span>');
           var sg = me===WIDE ? esc((String(rv.name).match(/^\(([^)]*)\)/)||[])[1]||'') : '';
-          return '<div class="r" data-rv="'+esc(rv.name)+'"'+(rv.cctv?' title="CCTV 있음 — 눌러서 보기"':'')+'>'+(me===WIDE ? '<span class="sg">'+sg+'</span>' : '')+'<span class="nm"><b>'+esc(shortRiver(rv.name))+(rv.cctv && window.cbIcon ? '<span class="cam" aria-label="CCTV 있음">'+cbIcon('video', null, true)+'</span>' : '')+'</b>'+(rv.danger ? '<small>'+(sg ? '<span class="sgm">'+sg+' · </span>' : '')+'경계수위의 '+Math.round(x.pct*100)+'%'+(x.lv==='danger' ? ' · 경계 넘음' : x.left!==Infinity ? ' · '+(x.lv==='safe'?'관심':'경계')+'까지 '+num(x.left,1)+'m' : '')+'</small>' : '')+'<small>'+(sg && !rv.danger ? '<span class="sgm">'+sg+' · </span>' : '')+'관심 '+num(rv.warning,1)+'m · 경계 '+num(rv.danger,1)+'m</small></span>'
+          return '<div class="r" data-rv="'+esc(rv.name)+'"'+(rv.cctv?' title="CCTV 있음 — 눌러서 보기"':'')+'>'+(me===WIDE ? '<span class="sg">'+sg+'</span>' : '')+'<span class="nm"><b>'+esc(shortRiver(rv.name))+(rv.cctv && window.cbIcon ? '<span class="cam" aria-label="CCTV 있음">'+cbIcon('video', null, true)+'</span>' : '')+'</b>'+(rv.danger ? '<small>'+(sg ? '<span class="sgm">'+sg+' · </span>' : '')+(x.lv==='danger' ? '경계수위 넘음' : x.left!==Infinity ? (x.lv==='safe'?'관심':'경계')+'수위까지 '+num(x.left,1)+'m' : '')+'</small>' : '')+'<small>'+(sg && !rv.danger ? '<span class="sgm">'+sg+' · </span>' : '')+'관심 '+num(rv.warning,1)+'m · 경계 '+num(rv.danger,1)+'m</small></span>'
             + sp + '<span style="text-align:right;font-weight:700;font-size:15px">'+num(rv.value,2)+'m</span><span class="dv">'+dv+'</span><span class="tag" style="'+tagSt(c)+'">'+LVT[x.lv]+'</span></div>'; }).join('')+'</div>' : '<div class="empty">관할 하천 관측소 없음</div>');
       p.onclick = function(e){ var el = e.target.closest && e.target.closest('[data-rv],[data-dam]'); if (el) { var rv = riverByName(el.getAttribute('data-rv')||el.getAttribute('data-dam')); if (rv) riverModal(rv); } };
     }
@@ -994,13 +992,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       p.onclick = function(e){ var el = e.target.closest && e.target.closest('[data-dam]'); if (el) { var rv = riverByName(el.getAttribute('data-dam')); if (rv) riverModal(rv); } };
     }
     else if (tab==='fire') {
-      var fi = d.fireImg || {}, mp = fi.map || {}, pp = fi.popup || {}, FC = ['#16a34a','#eab308','#f97316','#dc2626'];
+      var fi = d.fireImg || {}, mp = fi.map || {}, pp = fi.popup || {}, FC = ['var(--okFill)','var(--ambFill)','var(--warnFill)','var(--sevFill)'], FT = ['var(--ok)','var(--amb)','var(--warn)','var(--sev)'];   /* 막대·범례 = 그림용 색, 단계 글자 = 글자용 색(tokens.css) */
       var mine = sig(me===WIDE ? '' : me);
       p.innerHTML = '<div class="fr"><div class="imgs">'
         + (mp.file ? '<figure data-zi="'+esc(mp.file)+'" data-zt="산불위험 지도 · '+esc(mp.ts||'')+'"><img src="'+esc(mp.file)+'?v='+encodeURIComponent(mp.ts||'')+'" alt="산불위험 지도"><figcaption>산불위험 지도 · '+esc(mp.ts||'')+'</figcaption></figure>' : '')
         + (pp.file ? '<figure data-zi="'+esc(pp.file)+'" data-zt="'+esc(pp.title||'산불발생위험예측')+'"><img src="'+esc(pp.file)+'?v='+encodeURIComponent(pp.ts||'')+'" alt=""><figcaption>'+esc(pp.title||'산불발생위험예측')+'</figcaption></figure>' : '')
         + '</div><div><div class="fl">' + fire.slice().sort(function(a,b){   /* 표준 관서 순서로 고정 */
-            var at = function(f){ for (var i=0;i<ORDER.length;i++) if (sig(ORDER[i])===f.region) return i; return 999; }; return at(a)-at(b); }).map(function(x){ var c = FC[Math.max(0,Math.min(3,(x.level||1)-1))], pc = x.pct || [];
+            var at = function(f){ for (var i=0;i<ORDER.length;i++) if (sig(ORDER[i])===f.region) return i; return 999; }; return at(a)-at(b); }).map(function(x){ var c = FT[Math.max(0,Math.min(3,(x.level||1)-1))], pc = x.pct || [];
           var stn = me!==WIDE && sig(me)===x.region ? me : (ORDER.filter(function(n){ return sig(n)===x.region; })[0] || '');
           return '<div class="r'+(x.region===mine?' me':'')+'"'+(stn?' data-n="'+esc(stn)+'" title="누르면 '+esc(stn)+' 관서로"':'')+'><div class="t">'+esc(x.region)+'<span><b style="color:'+c+';font-size:14.5px">'+esc(x.levelText||'')+'</b> · 지수 '+(x.index!=null?x.index:'-')+(x.max!=null?' (최고 '+x.max+')':'')+'</span></div>'
             + '<div class="stk">'+pc.map(function(v,i){ return v ? '<i style="width:'+v+'%;background:'+FC[i]+'"></i>' : ''; }).join('')+'</div></div>'; }).join('')
@@ -1010,17 +1008,18 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         var st = e.target.closest && e.target.closest('[data-n]'); if (st) choose(st.getAttribute('data-n')); };
     }
     else if (tab==='pm') {
-      var PMC = { good:'#16a34a', normal:'#2563eb', bad:'#f97316', very_bad:'#dc2626' };
+      var PMC = { good:'var(--okFill)', normal:'var(--blueFill)', bad:'var(--warnFill)', very_bad:'var(--sevFill)' };
+      var PMT = { good:'var(--ok)', normal:'var(--blue)', bad:'var(--warn)', very_bad:'var(--sev)' };   /* 막대·범례 = 그림용 색, 숫자 = 글자용 색(tokens.css) */
       function g10(v){ return v==null?null : v<=30?'good' : v<=80?'normal' : v<=150?'bad' : 'very_bad'; }
       function g25(v){ return v==null?null : v<=15?'good' : v<=35?'normal' : v<=75?'bad' : 'very_bad'; }
       var GT = { good:'좋음', normal:'보통', bad:'나쁨', very_bad:'매우나쁨' };
-      function bar(v, max, g){ return '<span class="mini"><i style="width:'+Math.min(100, (v||0)/max*100)+'%;background:'+(PMC[g]||'#98a2b3')+'"></i></span>'; }
+      function bar(v, max, g){ return '<span class="mini"><i style="width:'+Math.min(100, (v||0)/max*100)+'%;background:'+(PMC[g]||'var(--border2)')+'"></i></span>'; }
       var rows = ORDER.map(function(n){ return pm.filter(function(x){ return x.region===n; })[0]; }).filter(Boolean);
       var hd = '<div class="r h"><span>관서</span><span>미세먼지 PM10</span><span></span><span>초미세먼지 PM2.5</span><span></span></div>';
       p.innerHTML = '<div class="pm2">'+hd+hd.replace('class="r h"','class="r h h2"')
         + rows.map(function(x){ var a = g10(x.pm10), b2 = g25(x.pm25);
-          return '<div class="r'+(x.region===me?' me':'')+'" data-n="'+esc(x.region)+'" title="누르면 '+esc(x.region)+' 관서로"><span style="font-weight:500">'+esc(x.region)+'</span>'+bar(x.pm10,150,a)+'<span class="v" style="color:'+(PMC[a]||'inherit')+'">'+(x.pm10!=null?x.pm10:'-')+'<small>'+(GT[a]||'')+'</small></span>'
-            + bar(x.pm25,75,b2)+'<span class="v" style="color:'+(PMC[b2]||'inherit')+'">'+(x.pm25!=null?x.pm25:'-')+'<small>'+(GT[b2]||'')+'</small></span></div>'; }).join('')
+          return '<div class="r'+(x.region===me?' me':'')+'" data-n="'+esc(x.region)+'" title="누르면 '+esc(x.region)+' 관서로"><span style="font-weight:500">'+esc(x.region)+'</span>'+bar(x.pm10,150,a)+'<span class="v" style="color:'+(PMT[a]||'inherit')+'">'+(x.pm10!=null?x.pm10:'-')+'<small>'+(GT[a]||'')+'</small></span>'
+            + bar(x.pm25,75,b2)+'<span class="v" style="color:'+(PMT[b2]||'inherit')+'">'+(x.pm25!=null?x.pm25:'-')+'<small>'+(GT[b2]||'')+'</small></span></div>'; }).join('')
         + '</div><div class="leg"><span>㎍/㎥ · 에어코리아</span>'+['good','normal','bad','very_bad'].map(function(k){ return '<span><i style="background:'+PMC[k]+'"></i>'+GT[k]+'</span>'; }).join('')+'</div>';
       p.onclick = function(e){ var el = e.target.closest && e.target.closest('[data-n]'); if (el && ORDER.indexOf(el.getAttribute('data-n'))>=0) choose(el.getAttribute('data-n')); };
     }
