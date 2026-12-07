@@ -392,7 +392,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
       <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b>
         <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
-        <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div></div>
+        <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div></div>
     </section>
     <div class="side">
       <section class="card c-al" id="alc"></section>
@@ -691,12 +691,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }
     var META = RC.riverMeta || {}, COL = { safe:'#37bb62', warning:'#f4b00c', danger:'#e1110d' };   /* 공용 그림용 색(tokens.css)과 같은 값 */
     var chip = function(col, txt){ return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:2px 8px 2px 5px;border-radius:999px;background:#fff;border:2px solid '+col+';box-shadow:0 1px 4px rgba(0,0,0,.3);font:800 13.5px Pretendard,sans-serif;color:#0f1b2d;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:'+col+'"></span>'+txt+'</div>' }); };
+    /* 정상 수위는 점만(마우스를 올리면 수치, 누르면 상세) — 숫자 칩은 관심 이상이거나 오르는 중(▲)일 때만 */
+    var dot = function(col, cam){ return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:3px;padding:'+(cam?'2px 5px 2px 3px':'2px')+';border-radius:999px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer"><span style="width:11px;height:11px;border-radius:50%;background:'+col+'"></span>'+cam+'</div>' }); };
     function redraw(){
       grp.clearLayers();
       riversOf(n).concat((D().rivers||[]).filter(function(x){ return x.dam && (x.sigun===sig(n)); })).forEach(function(rv){
         var m = META[rv.code] || {}; if (m.lat==null || m.lon==null) return;
         var lv = rLevel(rv), col = COL[lv], up = rv.delta1, ar = (up!=null && up>=0.05) ? ' ▲' : (up!=null && up<=-0.05) ? ' ▼' : '';
-        L.marker([m.lat, m.lon], { icon: chip(col, (m.kind==='dam'?'댐 ':'')+num(rv.value,2)+'m'+ar+(rv.cctv && window.cbIcon ? cbIcon('video', '#475467', true) : '')), zIndexOffset: lv==='danger'?900:lv==='warning'?600:100 }).addTo(grp)
+        var cam = rv.cctv && window.cbIcon ? cbIcon('video', '#475467', true) : '', quiet = lv==='safe' && !(up!=null && up>=0.05);
+        L.marker([m.lat, m.lon], { icon: quiet ? dot(col, cam) : chip(col, (m.kind==='dam'?'댐 ':'')+num(rv.value,2)+'m'+ar+cam), zIndexOffset: lv==='danger'?900:lv==='warning'?600:quiet?50:100 }).addTo(grp)
           .bindTooltip('<b>'+esc(rv.name)+'</b><br>현재 '+num(rv.value,2)+'m'+(rv.warning!=null?' · 관심 '+rv.warning+'m':'')+(rv.danger!=null?' · 경계 '+rv.danger+'m':'')+(rv.cctv ? '<br>CCTV 있음 — 눌러서 보기' : '<br>눌러서 상세 보기'), { direction:'top', offset:[0,-12] })
           .on('click', function(){ riverModal(rv); });
       });
@@ -728,7 +731,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   function focusMap(n){
     var fm = null;
     var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="btn" data-bm="Base">일반</button><button class="btn" data-bm="Hybrid">위성</button>'
-      + '<span style="margin-left:auto;font-size:13.5px;color:var(--ink3)">● 하천 수위(누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소</span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
+      + '<span style="margin-left:auto;font-size:13.5px;color:var(--ink3)">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소</span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
       function(){ if (fm) fm.remove(); });
     fm = makeFocus(body.querySelector('#fmap'), n);
     body.querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fm) fm.base(bt.getAttribute('data-bm')); }; });
