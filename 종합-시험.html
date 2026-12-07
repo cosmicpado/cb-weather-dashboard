@@ -524,7 +524,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   }
   /* 관서의 구·읍·면·동 경계(emd-geo/<관서>.js) — 그 관서 지도를 처음 열 때만 불러온다. 못 불러오면 경계 없이 지금처럼 */
   function loadEmd(n, cb){
-    var have = (window.EMDGEO||{})[n]; if (have) return cb(have);
+    var have = (window.EMDGEO||{})[n]; if (have) return setTimeout(function(){ cb(have); }, 0);   // 받아 둔 것도 다음 차례에 — 지도를 다 만든 뒤 그리게
     loadJs('emd-geo/' + encodeURIComponent(n) + '.js', function(){ var d = (window.EMDGEO||{})[n]; if (d) cb(d); });
   }
   /* 구·읍·면·동 날씨(data-emd.js — 서버가 5분마다 만든다). 4분 넘게 지났으면 새로 받는다 */
@@ -742,14 +742,23 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   }
   /* 지도 칸 안의 관서 확대 지도 — focus = 보고 있는 관서(없으면 도 전체 지도) */
   var focus = null, fIn = null, emdSel = null;   /* emdSel = 관서 지도에서 고른 읍·면·동 {st, e} — 오른쪽 '현재 실황'이 그곳 값을 보여 준다 */
+  /* 관서 지도 새로 만들기 — 앞 지도를 지우고 칸을 비운 뒤(Leaflet 표식까지) 만든다. 만들다 오류가 나도 다음 차례에 다시 만든다 */
+  function newFocus(){
+    var el = $('fmapIn');
+    try { if (fIn) fIn.remove(); } catch (err) {}
+    fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (err) { el._leaflet_id = undefined; }
+    emdSel = null;
+    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); }); }
+    catch (err) { fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (e2) {} if (window.console) console.error(err); }
+  }
   function renderFocus(){
     var on = !!focus && !!window.L;
     $('fwrap').hidden = !on; $('svg').parentNode.style.display = on ? 'none' : '';
     $('mapHint').textContent = on ? '클릭 시 읍·면·동 날씨' : '클릭 시 관서 지도';   // 지금 지도에서 누르면 무엇이 나오는지
     if (!on) { emdSel = null; if (fIn) { fIn.remove(); fIn = null; $('fmapIn').innerHTML = ''; } return; }
     $('fTitle').textContent = focus + ' 관서 지도';
-    if (!fIn || fIn.name !== focus) { if (fIn) fIn.remove(); $('fmapIn').innerHTML = ''; emdSel = null; fIn = makeFocus($('fmapIn'), focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); }); }
-    else fIn.redraw();
+    if (!fIn || fIn.name !== focus) { newFocus(); }
+    else { try { fIn.redraw(); } catch (err) { newFocus(); } }   // 다시 그리다 오류가 나면 지도를 새로 만든다(새로고침 없이 회복)
     $('fBack').onclick = function(){ focus = null; renderFocus(); renderNow(); };
     $('fwrap').querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fIn) fIn.base(bt.getAttribute('data-bm')); }; });
     $('fBig').onclick = function(){ focusMap(focus); };
