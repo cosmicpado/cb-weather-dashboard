@@ -205,7 +205,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .empty{padding:16px 16px;color:var(--ink3);font-size:13.5px}
 .fwrap{padding:8px 12px 12px}.fwrap[hidden]{display:none}
 .c-map .ch{padding-right:12px}   /* 오른쪽 '내 위치' 단추 끝을 아래 지도 줄 단추(크게)·지도 끝과 맞춘다(둘 다 12px) */
-.fbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}.fbar b{font-size:17px}.fbm{margin-left:auto;display:flex;gap:6px}
+.fbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.fdong{display:inline-flex;align-items:center;gap:6px}.fdong select{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:180px;cursor:pointer}.fdong .btn{padding:7px 10px}.fbar b{font-size:17px}.fbm{margin-left:auto;display:flex;gap:6px}
 #fBig{display:none}   /* 크게 보기는 휴대폰에서만(PC 는 카드 지도가 이미 크고, 창에서는 오른쪽 카드가 바뀌지 않는다) */
 #fmapIn{height:680px;border-radius:12px;overflow:hidden;background:#e8f0fa}
 .fleg{font-size:13.5px;color:var(--ink3);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}.fleg span{display:inline-flex;align-items:center;gap:6px}
@@ -387,9 +388,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   <div class="band" id="band"></div>
   <div class="main">
     <section class="card c-map">
-      <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span><button class="btn loc" id="locBtn" type="button" title="지금 있는 곳의 읍·면·동 날씨">내 위치</button></span></div>
+      <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span><button class="btn loc" id="locBtn" type="button" title="지금 있는 곳의 읍·면·동 날씨"><span class="lic"></span><span class="lt">내 위치</span></button></span></div>
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
-      <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b>
+      <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b><span class="fdong" id="fDong" hidden></span>
         <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
         <div id="fmapIn"></div><div class="fleg"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 지금 보는 실황 값)</span></div></div>
     </section>
@@ -696,7 +697,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       d.list.forEach(function(e){ if (e.a==null || here[e.a]) return; var b = L.latLngBounds(e.r[0][0]), ar = (b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());
         if (!big[e.a] || ar > big[e.a].ar) big[e.a] = { ar:ar, p:e.p }; });
       Object.keys(big).forEach(function(a){ away.push({ a:+a, p:big[a].p }); });
-      redraw();
+      redraw(); if (onPick) renderDong();
       if (poly) poly.bringToFront(); emdZoom(); paintWx(); if (meAt) showMe(meAt[0], meAt[1]); });
     map.on('zoomend', emdZoom);
     /* 내 위치 — 파란 점을 찍고 그 읍·면·동 날씨 팝업을 연다(위치는 이 브라우저 안에서만 쓰고 어디에도 보내지 않는다) */
@@ -738,7 +739,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }
     redraw();
     setTimeout(function(){ map.invalidateSize(); }, 50);
-    return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, remove:function(){ alive = false; map.remove(); } };
+    /* 목록에서 동 고르기 — 지도에서 누른 것과 같게 하고, 그 동이 보이게 옮긴다 */
+    function chooseCode(code){ var e = emdD && emdD.list.filter(function(x){ return x.c===code; })[0]; if (!e) return;
+      if (e.poly) map.fitBounds(e.poly.getBounds(), { maxZoom:14, padding:[40,40] }); openEmd(e); }
+    return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, choose:chooseCode,
+             list:function(){ return emdD ? emdD.list : []; }, remove:function(){ alive = false; map.remove(); } };
   }
   /* 지도 칸 안의 관서 확대 지도 — focus = 보고 있는 관서(없으면 도 전체 지도) */
   var focus = null, fIn = null, emdSel = null;   /* emdSel = 관서 지도에서 고른 읍·면·동 {st, e} — 오른쪽 '현재 실황'이 그곳 값을 보여 준다 */
@@ -747,9 +752,26 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var el = $('fmapIn');
     try { if (fIn) fIn.remove(); } catch (err) {}
     fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (err) { el._leaflet_id = undefined; }
-    emdSel = null;
-    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); }); }
+    emdSel = null; renderDong();
+    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); renderDong(); }); }
     catch (err) { fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (e2) {} if (window.console) console.error(err); }
+  }
+  /* 관서 지도 제목 옆 읍·면·동 목록 — 구가 둘인 관서는 구별로 묶는다. ✕ = 관서 대표 날씨로 */
+  function renderDong(){
+    var box = $('fDong'), list = fIn && fIn.list ? fIn.list() : [];
+    if (!box) return;
+    if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+    var cur = emdSel && emdSel.st===focus ? emdSel.e.c : '', gs = [];
+    list.forEach(function(e){ if (gs.indexOf(e.g) < 0) gs.push(e.g); });
+    var opt = function(e){ return '<option value="'+esc(e.c)+'"'+(e.c===cur?' selected':'')+'>'+esc(e.n)+'</option>'; };
+    var byName = function(a, b){ return a.n.localeCompare(b.n, 'ko'); };
+    box.innerHTML = '<select id="fDongSel" aria-label="읍·면·동 고르기"><option value="">읍·면·동 고르기</option>'
+      + (gs.length > 1 ? gs.map(function(g){ return '<optgroup label="'+esc(g)+'">'+list.filter(function(e){ return e.g===g; }).sort(byName).map(opt).join('')+'</optgroup>'; }).join('')
+                       : list.slice().sort(byName).map(opt).join(''))
+      + '</select>' + (cur ? '<button class="btn" id="fDongX" type="button" title="관서 대표 날씨로" aria-label="관서 대표 날씨로">✕</button>' : '');
+    box.hidden = false;
+    $('fDongSel').onchange = function(){ var v = this.value; if (!fIn) return; if (v) fIn.choose(v); else fIn.pick(null); };
+    var x = $('fDongX'); if (x) x.onclick = function(){ if (fIn) fIn.pick(null); };
   }
   function renderFocus(){
     var on = !!focus && !!window.L;
@@ -787,8 +809,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var b = $('locBtn');
     if (!navigator.geolocation) return locMsg('이 브라우저는 위치 정보를 지원하지 않습니다');
     if (window.isSecureContext === false) return locMsg('위치는 https 주소로 열었을 때만 쓸 수 있습니다');
-    function done(){ b.disabled = false; b.textContent = '내 위치'; }
-    b.disabled = true; b.textContent = '찾는 중…'; locMsg('');
+    var lt = b.querySelector('.lt') || b;
+    function done(){ b.disabled = false; lt.textContent = '내 위치'; }
+    b.disabled = true; lt.textContent = '찾는 중…'; locMsg('');
     navigator.geolocation.getCurrentPosition(function(pos){
       var lat = pos.coords.latitude, lon = pos.coords.longitude;
       /* PC(마우스) 는 GPS 가 없어 인터넷 주소로 짐작한다 — 행정망 PC 는 늘 같은 출구 근처로 잡힌다. 오차 값은 믿기 어려워 PC 면 늘 알린다 */
@@ -804,7 +827,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }, function(err){ done(); locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
     { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
   }
-  if ($('locBtn')) $('locBtn').onclick = locateMe;
+  if ($('locBtn')) { $('locBtn').onclick = locateMe; var lI = $('locBtn').querySelector('.lic'); if (lI && window.cbIcon) lI.innerHTML = cbIcon('mapPin', null, true); }
   function riverByName(n){ return (D().rivers||[]).filter(function(x){ return x.name === n; })[0]; }
   function fmtTm(t){ var m = String(t||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/); return m ? (+m[2])+'.'+(+m[3])+' '+m[4]+':'+m[5] : ''; }
   function num(v, d){ return (v==null || isNaN(v)) ? '-' : (+v).toFixed(d==null?1:d); }
