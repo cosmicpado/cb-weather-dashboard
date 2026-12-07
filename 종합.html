@@ -1065,10 +1065,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     var src = '';
     if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<b>'+k+'</b>'+v); };
-      if (W0.rep) it('출처', esc(W0.rep)+' 대표 날씨와 같음 (대표 관측소 '+esc(W0.aws)+')');
+      if (W0.rep) it('기준', esc(W0.rep)+' 대표 날씨와 같음 (대표 관측소 '+esc(W0.aws)+')');
       else {
-        if (W0.aws) { it('지금 값', esc(W0.aws)+' 관측소 실측'); it('예보', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); }
-        else { it('지금 값, 예보', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); it('순간풍속', esc(n)+' 관서 최대'); }
+        if (W0.aws) { it('실황 기준', esc(W0.aws)+' 관측소 측정'); it('예보 기준', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); }
+        else { it('실황, 예보 기준', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); it('순간풍속', esc(n)+' 관서 최대'); }
         it('실효습도', W0.eh!=null ? (W0.ehAws ? '이 관측소' : '이 격자')+' 5일 습도로 계산' : esc(n)+' 관서 값 (이곳 기록 5일치가 모이면 동별 값)');
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '서버 기록이 하루치 모이면 표시');
       }
