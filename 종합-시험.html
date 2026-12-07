@@ -127,7 +127,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .bsum .s{font-size:13.5px;color:var(--ink3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;flex:none}
 .cnt .h{font-size:14.5px;font-weight:500;color:var(--ink3);padding:0 12px;border-right:1px solid var(--line);line-height:1.25;text-align:center}
-.cnt .k{text-align:center;min-width:62px}.cnt .k b{display:block;font-size:22px;line-height:1.1}.cnt .k span{font-size:14.5px;color:var(--ink3);font-weight:500}
+.cnt .k{text-align:center;min-width:62px}.cnt .km{border-left:1px solid var(--line);margin-left:6px;padding-left:12px;min-width:74px}.cnt .k b{display:block;font-size:22px;line-height:1.1}.cnt .k span{font-size:14.5px;color:var(--ink3);font-weight:500}
 .wt{flex:none;font-size:14.5px;font-weight:700;color:#101828;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:1px}
 /* 본문 */
 .main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
@@ -984,7 +984,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="k"><b style="color:'+(c.p?'var(--pre)':'inherit')+'">'+c.p+'</b><span>예비</span></div>'
       + '<div class="k"><b style="color:'+(c.a?'var(--warn)':'inherit')+'">'+c.a+'</b><span>주의보</span></div>'
       + '<div class="k"><b style="color:'+(c.w?'var(--sev)':'inherit')+'">'+c.w+'</b><span>경보</span></div>'
-      + '<div class="k" style="border-left:1px solid var(--line)"><b style="color:'+(nMsg?'var(--blue)':'inherit')+'">'+nMsg+'</b><span>재난문자</span></div></div>';
+      + '<div class="k km"><b style="color:'+(nMsg?'var(--blue)':'inherit')+'">'+nMsg+'</b><span>재난문자</span></div></div>';
     /* 충북 현황 숫자를 누르면 충청북도 전체 화면으로(관서 현황일 때만 — 이미 충북 전체면 아무것도 안 한다) */
     splitSub();
     var cn = b.querySelector('.cnt');
@@ -1002,7 +1002,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       var ws = warnsOf(r.name), ac = ws.filter(function(w){ return !chronic(w); }), sel = r.name===me;
       /* 위쪽 띠와 같은 규칙 — 경보 진한 빨강 · 주의보 옅은 주황 · 폭염·한파·건조 등만 걸리면 옅은 노랑 */
       var fill = ac.some(isBo) ? '#f0716b' : ac.length ? '#fbc28e' : ws.length ? '#fde68a' : (sel ? 'var(--mapSel)' : 'var(--mapFill)');
-      h += '<path data-n="'+esc(r.name)+'" d="'+r.d+'" fill="'+fill+'"'+(sel?' style="stroke:#1d4ed8;stroke-width:3.5;stroke-linejoin:round"':'')+'><title>'+esc(r.name)+'</title></path>';
+      h += '<path data-n="'+esc(r.name)+'" d="'+r.d+'" fill="'+fill+'"'+(sel?' style="stroke:#1d4ed8;stroke-width:3.5;stroke-linejoin:round"':'')+'><title>(시험) 충북소방 기상정보통합플랫폼</title></path>';
     });
     (G.regions||[]).forEach(function(r){ var s=station(r.name), wet=(+s.rain||0)>0 && s.name===r.name;
       h += '<text class="lbl2" x="'+r.cx+'" y="'+(r.cy-14)+'">'+esc(r.name)+'</text><text class="lbl" x="'+r.cx+'" y="'+(r.cy+14)+'">'+(s.name===r.name?num(s.temp)+'°':'')+(wet?' ☔':'')+'</text>'; });
