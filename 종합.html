@@ -689,9 +689,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         var bb = L.latLngBounds(e.r[0][0]), area = (bb.getNorth()-bb.getSouth()) * (bb.getEast()-bb.getWest());
         labels.push({ e:e, area:area, m: L.marker(e.p, { interactive:false, keyboard:false, icon: emdLabel(e) }).addTo(emd) });
       });
-      /* 구가 둘인 관서(청주동부·청주서부) — 구 경계는 굵은 실선, 구 이름은 크게 */
+      /* 구가 둘인 관서(청주동부·청주서부) — 구 경계는 회색 실선(동 점선보다 또렷, 관서 선보다 약하게), 구 이름은 크게 */
       (d.gu||[]).forEach(function(e){
-        L.polygon(e.r, { color:'#1f2937', weight:2.5, opacity:.9, fill:false, interactive:false }).addTo(emd);
+        L.polygon(e.r, { color:'#667085', weight:1.8, opacity:.8, fill:false, interactive:false }).addTo(emd);
         L.marker(e.p, { interactive:false, keyboard:false, zIndexOffset:-100, icon: L.divIcon({ className:'emd-lb gu', iconSize:null, html:'<span>'+esc(e.g)+'</span>' }) }).addTo(emd);
       });
       var here = {}; ((RC.awsStations||{})[n]||[]).forEach(function(m){ here[m.stn] = 1; });
