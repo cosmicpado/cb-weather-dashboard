@@ -790,9 +790,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     function done(){ b.disabled = false; b.textContent = '내 위치'; }
     b.disabled = true; b.textContent = '찾는 중…'; locMsg('');
     navigator.geolocation.getCurrentPosition(function(pos){
-      var lat = pos.coords.latitude, lon = pos.coords.longitude, acc = pos.coords.accuracy;
-      /* PC 는 GPS 가 없어 와이파이·인터넷 주소로 짐작한다 — 오차가 1km 넘으면 알려 준다 */
-      var accMsg = acc > 1000 ? '위치 오차가 큽니다(약 '+(acc >= 10000 ? Math.round(acc/1000) : Math.round(acc/100)/10)+'km). PC나 실내에서는 실제 위치와 다를 수 있습니다' : '';
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      /* PC(마우스) 는 GPS 가 없어 인터넷 주소로 짐작한다 — 행정망 PC 는 늘 같은 출구 근처로 잡힌다. 오차 값은 믿기 어려워 PC 면 늘 알린다 */
+      var accMsg = window.matchMedia && matchMedia('(pointer:fine)').matches ? 'PC는 GPS가 없어 위치 오차가 큽니다. 실제 위치와 다를 수 있습니다' : '';
       loadJs('emd-geo/index.js', function(){ done();
         var st = locStation(lat, lon);
         if (!st) return locMsg('지금 위치가 충청북도 밖입니다');
