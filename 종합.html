@@ -678,7 +678,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       d.list.forEach(function(e){
         e.poly = L.polygon(e.r, { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fill:true, fillOpacity:0, bubblingMouseEvents:false }).addTo(emd)   /* 동 경계는 연하게 — 구·관서 선과 이름표가 먼저 보이게 */
           .on('click', function(ev){ openEmd(e, ev.latlng); });
-        if (sideCard()) e.poly.bindTooltip(esc(e.n)+' <span style="color:#5f6d85">'+esc(e.g)+'</span>', { sticky:true, direction:'top', offset:[0,-8] });   // PC — 마우스를 올리면 이름
+        if (sideCard()) e.poly.bindTooltip('<span style="color:#5f6d85">'+esc(e.g)+'</span> '+esc(e.n), { sticky:true, direction:'top', offset:[0,-8] });   // PC — 마우스를 올리면 이름
         var bb = L.latLngBounds(e.r[0][0]), area = (bb.getNorth()-bb.getSouth()) * (bb.getEast()-bb.getWest());
         labels.push({ e:e, area:area, m: L.marker(e.p, { interactive:false, keyboard:false, icon: emdLabel(e) }).addTo(emd) });
       });
