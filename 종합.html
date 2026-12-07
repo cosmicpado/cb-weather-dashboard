@@ -1009,7 +1009,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       s = { temp:w.t, icon:w.ic, weather:w.wx, feels:w.fl, humid:w.reh, effHumid:s.effHumid, wind:w.wsd, rain:w.rn1, cum12h:w.r12, tmax:w.tmax, tmin:w.tmin };
       f = (w.hr||[]).map(function(r){ return { hour:r.h+'시', temp:r.t, feels:r.fl, rain:r.rn, pop:r.pop, wind:r.ws, deg:r.vec, weather:r.wx, icon:r.ic }; });
       o = { base_time:w.base }; day = w.rday; deg = w.vec;
-      title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 관서로</button>';
+      title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 대표 날씨로</button>';
     }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
     var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' 관측</span></div>'
