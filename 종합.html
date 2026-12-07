@@ -563,38 +563,37 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     for (var i = 0; i < hit.length; i++) { var a = awsNow(hit[i]); if (a) return a; }
     return null;
   }
-  /* 순간풍속을 잰 가장 가까운 관측소(동 이름 자리에서 10km 안) — 관측소가 없는 동의 순간풍속 */
-  var GUST_KM = 10;
+  /* 가장 가까운 AWS(동 이름 자리에서 직선거리) — 동 안에 AWS 가 없을 때 */
   function awsNear(e){
-    var la = e.p[0], lo = e.p[1], best = null;
+    var la = e.p[0], lo = e.p[1], best = null, bk = 1e9;
     awsPts().forEach(function(m){ var dy = (m.lat-la)*111.0, dx = (m.lon-lo)*111.0*Math.cos(la*Math.PI/180), km = Math.sqrt(dx*dx+dy*dy);
-      if (km > GUST_KM || (best && km >= best.km)) return;
-      var a = awsNow(m); if (a && a.o.wss!=null) best = { name:m.name, km:km, wss:a.o.wss }; });
+      if (km >= bk) return; var a = awsNow(m); if (a) { best = a; bk = km; } });
     return best;
   }
-  /* 읍·면·동 날씨 한 벌 — 격자 값(data-emd.js)에, 동 안에 AWS 관측소가 있으면 지금 값만 그 실측값으로 바꾼다.
-     관서 대표 관측소가 있는 동은 관서 대표 날씨와 같은 값을 그대로 쓴다. 시간대별 예보는 격자 예보 그대로 */
+  /* 읍·면·동 날씨 한 벌 — 날씨누리 현재 날씨처럼 실황은 AWS 관측값(동 안 AWS, 없으면 가장 가까운 AWS).
+     예보·오늘 최고/최저는 기상청 동네예보(data-emd.js, 5km 칸). AWS 가 하나도 없으면 초단기실황 그대로.
+     관서 대표 관측소가 있는 동은 관서 대표 날씨와 같은 값(예보까지)을 그대로 쓴다 */
   function emdWx(e, wx){
-    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = awsIn(e);
-    if (!a) { if (!g) return g; var gw0 = Object.assign({}, g); gw0.gust = awsNear(e); return gw0; }
+    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = awsIn(e) || awsNear(e);
+    if (!a) return g;
     var w = Object.assign({}, g||{}), o = a.o; w.aws = a.m.name;
-    if (a.m.rep) { var s = station(a.m.st), so = s.obs || {}, aw = s.aws || {};
-      w.t = s.temp; w.fl = s.feels; w.reh = s.humid; w.wsd = s.wind; w.rn1 = s.rain; w.r12 = s.cum12h;
+    if (a.m.rep && inPolys(a.m.lat, a.m.lon, e.r)) { var s = station(a.m.st), so = s.obs || {}, aw = s.aws || {};
+      w.t = s.temp; w.fl = s.feels; w.reh = s.humid; w.wsd = s.wind; w.wss = (aw.wind||{}).wss; w.rn1 = s.rain; w.r12 = s.cum12h;
       w.rday = aw.rnday!=null ? aw.rnday : s.cum12h; w.vec = s.vec!=null ? s.vec : so.vec; w.base = so.base_time || a.base;
       if (s.icon) { w.ic = s.icon; w.wx = s.weather; }
       /* 예보·최고·최저도 관서 대표 것으로 — 상황판·관서 대표 날씨와 숫자가 하나도 다르지 않게 */
       w.rep = a.m.st; w.tmax = s.tmax; w.tmin = s.tmin; w.eh = s.effHumid;
       if ((s.forecast||[]).length) w.hr = s.forecast.slice(0, 12).map(function(x){ return { h:parseInt(x.hour, 10), t:x.temp, fl:x.feels, rn:x.rain, pop:x.pop, ws:x.wind, vec:x.deg, wx:x.weather, ic:x.icon }; });
       return w; }
-    w.t = o.ta; w.base = a.base; w.wss = o.wss;
-    var ae = ((wx||{}).aeh||{})[a.m.stn]; if (ae!=null) { w.eh = ae; w.ehAws = true; }   // 실효습도 — 이 관측소 5일 습도로(없으면 격자 값)
-    if (o.hm!=null) w.reh = Math.round(o.hm);
-    if (o.ws10!=null) w.wsd = o.ws10;
-    if (o.wd10!=null) w.vec = o.wd10;
-    if (o.rn60!=null) w.rn1 = o.rn60;
-    if (o.rn12h!=null) w.r12 = o.rn12h;
-    if (o.rnday!=null) w.rday = o.rnday;
-    var fl = feelsLike(o.ta, o.hm, o.ws10); if (fl!=null) w.fl = fl;
+    w.t = o.ta; w.base = a.base; w.wss = o.wss; w.reh = o.hm!=null ? Math.round(o.hm) : null;
+    w.wsd = o.ws10; w.vec = o.wd10; w.rn1 = o.rn60; w.r12 = o.rn12h; w.rday = o.rnday;
+    w.fl = feelsLike(o.ta, o.hm, o.ws10);
+    w.eh = ((wx||{}).aeh||{})[a.m.stn];   // 실효습도 — 이 AWS 습도 5일치(모이기 전엔 없음 → 관서 값)
+    /* 날씨 그림은 동네예보 첫 칸(AWS 는 하늘 상태를 재지 않는다). AWS 에 비가 잡혔는데 그림이 맑으면 비로 */
+    if ((o.rn60||0) > 0 && !/비|눈|소나기|빗방울/.test(w.wx||'')) { w.wx = o.ta <= 0 ? '눈' : '비'; w.ic = o.ta <= 0 ? '🌨' : '🌧'; }
+    if (!((o.rn60||0) > 0)) w.pty = 0;
+    /* 시간대별 예보의 '지금' 칸도 같은 AWS 값으로(카드 위 큰 숫자와 같게) */
+    if (w.hr && w.hr.length) { w.hr = w.hr.slice(); w.hr[0] = Object.assign({}, w.hr[0], { t:w.t, fl:w.fl, rn:w.rn1, ws:w.wsd, vec:w.vec, reh:w.reh, wx:w.wx, ic:w.ic }); }
     return w;
   }
   /* 읍·면·동 이름표 — 이름과 지금 기온(영하는 파랑), 비·눈이 오면 1시간 강수(파랑) */
@@ -603,7 +602,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     if (w && w.t!=null) v = '<i><b'+(w.t<0?' class="cold"':'')+'>'+num(w.t)+'°</b>'+(w.rn1>0 ? ' <em>'+num(w.rn1)+'mm</em>' : (w.pty ? ' <em>'+esc(PTY[w.pty]||'')+'</em>' : ''))+'</i>';
     return L.divIcon({ className:'emd-lb'+(dong?' dong':''), iconSize:null, html:'<span>'+esc(e.n)+v+'</span>' });
   }
-  /* 읍·면·동 날씨 팝업 — 기상청 초단기실황(지금) + 초단기예보(6시간). 5km 격자 값이라 같은 격자의 이웃 동과 숫자가 같다 */
+  /* 읍·면·동 날씨 팝업 — 실황(AWS) + 동네예보 6시간 */
   function emdPopup(e, wx){
     var w = emdWx(e, wx), h = '<h4>'+esc(e.n)+'<small>'+esc(e.g)+'</small></h4>';
     if (!w || w.t==null) h += '<div class="nt">날씨 자료를 아직 받지 못했습니다.</div>';
@@ -1075,8 +1074,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       s = { temp:w.t, icon:w.ic, weather:w.wx, feels:w.fl, humid:w.reh, effHumid:(w.eh!=null ? w.eh : s.effHumid), wind:w.wsd, rain:w.rn1, cum12h:w.r12, tmax:w.tmax, tmin:w.tmin };
       f = (w.hr||[]).map(function(r){ return { hour:r.h+'시', temp:r.t, feels:r.fl, rain:r.rn, pop:r.pop, wind:r.ws, deg:r.vec, weather:r.wx, icon:r.ic }; });
       o = { base_time:w.base }; day = w.rday; deg = w.vec;
-      if (w.aws && !w.rep) gw = { wss:w.wss };                 // 동 안 관측소가 잰 순간풍속
-      else if (!w.aws) gw = { wss:w.gust ? w.gust.wss : null };  // 가까운 관측소 값(10km 안에 없으면 비움)
+      if (!w.rep) gw = { wss:w.wss };   // 실황과 같은 AWS 의 순간풍속(AWS 가 없으면 비움)
       title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 대표 날씨로</button>';
     }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
@@ -1089,22 +1087,20 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     var src = '';
-    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<span><b>'+k+'</b> '+v+'</span>'); }, FC = '기상청 동네예보';   /* 기상청 용어 그대로 — AWS · 초단기실황 · 동네예보 */
+    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<span><b>'+k+'</b> '+v+'</span>'); }, FC = '기상청 동네예보';   /* 기상청 용어 그대로 — AWS · 동네예보 */
       if (W0.rep) ln.push('<span>'+esc(W0.rep)+' 대표 관측소'+(W0.aws!==W0.rep ? '('+esc(W0.aws)+')' : '')+' 값</span>');
       else {
         it('실황', W0.aws ? esc(W0.aws)+' AWS' : '기상청 초단기실황');
         it('예보', FC);
-        it('순간풍속', W0.aws ? esc(W0.aws)+' AWS' : W0.gust ? esc(W0.gust.name)+' AWS' : GUST_KM+'km 안 AWS 없음');
-        it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' AWS' : '초단기실황')+' 습도로 계산' : esc(n)+' 관서 값');
-        if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '기록 모으는 중');
+        it('실효습도', W0.eh!=null ? (W0.aws ? esc(W0.aws)+' AWS' : '')+' 습도로 계산' : esc(n)+' 관서 값');
+        if (W0.r12==null || W0.tmax==null) it(W0.r12==null ? '누적 강수, 최고·최저' : '최고·최저', '기록 모으는 중');
       }
       /* ⓘ 누르면 왜 이런 기준인지(1분마다 다시 그려도 펼친 채로 둔다) */
       var why = W0.rep ? [['대표 관측소', '관서 대표 날씨, 상황판과 숫자가 같도록 예보까지 대표 값을 씀']]
-        : [['AWS', '기상청 자동기상관측소가 1분마다 잰 값. 동 안에 있으면 실황은 이 값'],
-           ['초단기실황', '기상청이 5km 칸마다 대표 AWS 관측값을 정리한 것. 정시 값이라 AWS보다 최대 1시간 늦음. 같은 칸의 이웃 동은 값이 같음'],
-           ['동네예보', '기상청 5km 칸별 예보. 6시간까지 초단기예보, 그 뒤 단기예보'],
-           ['순간풍속', '초단기실황에 없어 '+GUST_KM+'km 안 가장 가까운 AWS 값'],
-           ['실효습도', '습도 5일치로 계산(기상청 식). 기록이 5일치 모이기 전에는 관서 값']];
+        : [['실황', W0.aws ? '기상청 AWS(자동기상관측소)가 1분마다 잰 값. 동 안에 AWS가 있으면 그 값, 없으면 가장 가까운 AWS 값(날씨누리 현재 날씨와 같은 방식)'
+                           : '쓸 수 있는 AWS 값이 없어 기상청 초단기실황(5km 칸별 정시 값)'],
+           ['예보', '기상청 동네예보. 5km 칸별 예보로, 6시간까지 초단기예보, 그 뒤 단기예보'],
+           ['실효습도', '실황과 같은 AWS의 습도 5일치로 계산(기상청 식). 기록이 5일치 모이기 전에는 관서 값']];
       src = '<div class="emd-src"><button type="button" class="why" id="emdWhy" aria-expanded="'+(emdWhyOpen?'true':'false')+'" title="왜 이런 기준인지">자료 기준 <span class="i">ⓘ</span></button>'+ln.join('')+'</div>'
         + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.map(function(x){ return '<b>'+x[0]+'</b><span>'+x[1]+'</span>'; }).join('')+'</div>'; }
     function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } };
