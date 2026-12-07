@@ -842,7 +842,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         var st = locStation(lat, lon);
         if (!st) return locMsg('지금 위치가 충청북도 밖입니다');
         focus = st; choose(st);
-        if (fIn && fIn.showMe) { fIn.showMe(lat, lon); var c = $('fwrap'); if (c && c.scrollIntoView) c.scrollIntoView({ block:'nearest' }); locMsg(accMsg); }
+        if (fIn && fIn.showMe) { fIn.showMe(lat, lon); locMsg(accMsg); }   // 화면은 그대로 — 휴대폰은 위쪽 현재 실황 카드가 그 동 값으로 바뀐다
         else locMsg('관서 지도를 열 수 없습니다');
       });
       setTimeout(done, 8000);   // 파일을 못 받으면 단추만 되돌린다
