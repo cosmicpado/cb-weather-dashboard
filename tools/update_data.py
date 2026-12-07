@@ -4403,16 +4403,19 @@ def push_only():
 EMD_GRIDS_PATH = ROOT / 'emd-geo' / 'grids.json'     # tools/build_emd_geo.py 가 만든 격자 목록
 EMD_WX_PATH = ROOT / 'data-emd.js'
 EMD_CACHE_PATH = TMP / 'emd_wx_cache.json'          # 발표시각별 응답(초단기·단기예보) + 지금 실황
-EMD_HIST_PATH = TMP / 'emd_hist.json'               # 격자별 매시 실황 [기온, 1시간 강수] — 누적 강수·오늘 최고/최저
+EMD_HIST_PATH = TMP / 'emd_hist.json'               # 격자별 매시 실황 [기온, 1시간 강수, 습도] — 누적 강수·오늘 최고/최저·실효습도
+EMD_HIST_HOURS = 4 * 24 + 2                         # 실효습도에 4일 전 같은 시각 습도까지 쓴다
 EMD_BACKFILL = 3                                    # 한 번 돌 때 격자마다 채우는 지난 시각 수(처음 켰을 때 하루치를 나눠 받는다)
 
 
-def build_emd_weather():
+def build_emd_weather(aws=None):
     """읍·면·동이 속한 기상청 격자마다 관서 '현재 실황' 칸과 같은 자료를 만든다 → data-emd.js.
       지금 = 초단기실황, 1~6시간 = 초단기예보, 7~12시간 = 단기예보(강수확률은 단기예보) — 관서 예보(blend_hourly)와 같은 방식.
       12시간·오늘 누적 강수와 오늘 최고/최저는 격자별 매시 실황 기록으로 계산한다(기록이 모자라면 null).
     호출 — 같은 발표시각이면 캐시: 실황·초단기예보는 격자당 1시간에 1번, 단기예보는 하루 8번(격자 121개 → 하루 약 2,900·2,900·970번).
-    순간풍속·실효습도는 격자 자료에 없다(화면이 관서 관측값을 출처와 함께 쓴다)."""
+      실효습도는 관서와 같은 기상청 식(같은 시각 5일 습도, r=0.7)으로 격자마다, 그리고 AWS 관측소마다(aws = data['aws']) 계산한다.
+      5일치 기록이 다 있을 때만 낸다(없으면 화면이 관서 값을 쓴다).
+    순간풍속은 격자 자료에 없다(화면이 관측소·관서 값을 출처와 함께 쓴다)."""
     if not DATA_KEY or not EMD_GRIDS_PATH.exists():
         return None
     from concurrent.futures import ThreadPoolExecutor
@@ -4476,7 +4479,7 @@ def build_emd_weather():
                 o = cache.get(ck) or ncst_items(g, b)
                 if o:
                     cache[ck] = o
-                    h[hk] = [o['t'], o.get('rn1', 0)]
+                    h[hk] = [o['t'], o.get('rn1', 0), o.get('reh')]
                     out['now'] = dict(o, base=b.strftime('%H') + ':00')
                     break
         except Exception:
@@ -4485,11 +4488,11 @@ def build_emd_weather():
         try:
             last = datetime.strptime(max(h), '%Y%m%d%H') if h else now
             need = [last - timedelta(hours=i) for i in range(1, 25)]
-            need = [b for b in need if b.strftime('%Y%m%d%H') not in h][:EMD_BACKFILL]
+            need = [b for b in need if len(h.get(b.strftime('%Y%m%d%H')) or []) < 3][:EMD_BACKFILL]   # 없거나 습도가 빠진 시각
             for b in need:
                 o = ncst_items(g, b)
                 if o:
-                    h[b.strftime('%Y%m%d%H')] = [o['t'], o.get('rn1', 0)]
+                    h[b.strftime('%Y%m%d%H')] = [o['t'], o.get('rn1', 0), o.get('reh')]
         except Exception:
             pass
         # ③ 초단기예보(6시간)
@@ -4524,6 +4527,30 @@ def build_emd_weather():
     def sky_pty(sky, pty, hour):
         ic, tx = _sky_icon(str(int(pty or 0)), str(int(sky)) if sky is not None else '1', hour)
         return ic, tx
+
+    def eff(rec, hk):
+        """실효습도 — hk 시각과 1~4일 전 같은 시각 습도가 다 있을 때만(apply_effective_humidity 와 같은 식)"""
+        t0 = datetime.strptime(hk, '%Y%m%d%H')
+        vals = [rec.get((t0 - timedelta(days=n)).strftime('%Y%m%d%H')) for n in range(5)]
+        if any(v is None for v in vals):
+            return None
+        return round((1 - EFF_R) * sum((EFF_R ** n) * v for n, v in enumerate(vals)))
+
+    # AWS 관측소 매시 습도 — 관측 시각을 가까운 정시로(관서 실효습도와 같은 방식)
+    ahist = hist.setdefault('aws', {})
+    aeh = {}
+    for area in (aws or {}).values():
+        for stn, so in ((area or {}).get('stations') or {}).items():
+            tm = str((so or {}).get('tm') or '')
+            if so.get('hm') is None or len(tm) < 12:
+                continue
+            t = datetime.strptime(tm[:12], '%Y%m%d%H%M')
+            t = t.replace(minute=0) + timedelta(hours=1 if t.minute >= 30 else 0)
+            rec = ahist.setdefault(str(stn), {})
+            rec[t.strftime('%Y%m%d%H')] = float(so['hm'])
+            v = eff(rec, t.strftime('%Y%m%d%H'))
+            if v is not None:
+                aeh[str(stn)] = v
 
     cur_h = now.strftime('%Y%m%d%H')
     body_g = {}
@@ -4569,16 +4596,19 @@ def build_emd_weather():
                [num(vf[k].get('TMN')) for k in vf if k.startswith(today) and vf[k].get('TMN')]
         ts = [x for x in obs_t + fc_t if x is not None]
         ic, tx = (rows[0]['ic'], rows[0]['wx']) if rows else sky_pty(None, o.get('pty', 0), now.hour)
+        hk0 = now.strftime('%Y%m%d') + o['base'][:2]
+        eh = eff({k: v[2] for k, v in h.items() if len(v) > 2 and v[2] is not None}, hk0) if hk0 in h else None
         body_g[gk] = {'base': o['base'], 't': o['t'], 'rn1': o.get('rn1', 0), 'reh': o.get('reh'), 'wsd': o.get('wsd'), 'vec': o.get('vec'),
                       'pty': o.get('pty', 0), 'ic': ic, 'wx': tx, 'fl': feels_like(o['t'], o.get('reh'), o.get('wsd')),
                       'r12': r12, 'rday': rday, 'tmax': max(ts) if full and ts else None, 'tmin': min(ts) if full and ts else None,
-                      'pop': max([r['pop'] for r in rows if r['pop'] is not None] or [0]), 'hr': rows}
+                      'eh': eh, 'pop': max([r['pop'] for r in rows if r['pop'] is not None] or [0]), 'hr': rows}
     if not body_g:
         print('  · 읍·면·동 날씨: 받은 격자 없음 — 이전 파일 유지')
         return None
-    # 기록 정리 — 실황 기록은 30시간, 응답 캐시는 지금 쓰는 발표분만
-    keep_h = (now - timedelta(hours=30)).strftime('%Y%m%d%H')
-    hist = {gk: {k: v for k, v in h.items() if k >= keep_h} for gk, h in hist.items()}
+    # 기록 정리 — 실황 기록은 4일 남짓(실효습도), 응답 캐시는 지금 쓰는 발표분만
+    keep_h = (now - timedelta(hours=EMD_HIST_HOURS)).strftime('%Y%m%d%H')
+    hist = {gk: {k: v for k, v in h.items() if k >= keep_h} for gk, h in hist.items() if gk != 'aws'}
+    hist['aws'] = {stn: {k: v for k, v in rec.items() if k >= keep_h} for stn, rec in ahist.items()}
     keep_n = {(now - timedelta(hours=x)).strftime('%Y%m%d%H') for x in range(3)}
     cache = {k: v for k, v in cache.items() if (k[0] == 'n' and k[-10:] in keep_n)
              or (k[0] == 'u' and k.endswith(fb_date + fb_time)) or (k[0] == 'v' and k.endswith(vb_date + vb_time))}
@@ -4587,11 +4617,12 @@ def build_emd_weather():
             _atomic_write_text(path, json.dumps(obj, ensure_ascii=False, separators=(',', ':')))
         except Exception:
             pass
-    body = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'fcst': fb_time[:2] + ':30', 'vfcst': vb_time[:2] + ':00', 'g': body_g}
+    body = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'fcst': fb_time[:2] + ':30', 'vfcst': vb_time[:2] + ':00', 'aeh': aeh, 'g': body_g}
     _atomic_write_text(EMD_WX_PATH, '/* 구·읍·면·동 날씨(기상청 초단기실황·초단기예보·단기예보, 5km 격자) — tools/update_data.py 가 만든다 */\n'
                        'window.EMD_WX = ' + json.dumps(body, ensure_ascii=False, separators=(',', ':')) + ';\n')
     n12 = sum(1 for v in body_g.values() if v['r12'] is not None)
-    print(f'  ✓ 읍·면·동 날씨: 격자 {len(body_g)}/{len(grids)}곳 · 12시간 누적 계산 가능 {n12}곳')
+    neh = sum(1 for v in body_g.values() if v['eh'] is not None)
+    print(f'  ✓ 읍·면·동 날씨: 격자 {len(body_g)}/{len(grids)}곳 · 12시간 누적 계산 가능 {n12}곳 · 실효습도 격자 {neh}곳·관측소 {len(aeh)}곳')
     return len(body_g)
 
 
@@ -4960,7 +4991,7 @@ def main():
 
     print('[구·읍·면·동 날씨]')
     try:
-        build_emd_weather()
+        build_emd_weather(data.get('aws'))
     except Exception as e:
         print(f'  · 읍·면·동 날씨 오류: {type(e).__name__}')
 
