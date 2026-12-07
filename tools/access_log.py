@@ -145,8 +145,10 @@ def _rows(since):
 
 # ── 지금 켜진 화면(2026-12-07) ── 화면이 보이는 동안 5분마다 보내는 '켜져 있음' 신호(access-hit.js, live)를 메모리에만 둔다.
 # 파일로 남기지 않고, 서버를 다시 켜면 비워진다. 최근 LIVE_MIN 분 안에 신호가 온 기기를 '켜져 있음'으로 센다.
+# 휴대폰은 한 번에 한 화면만 보이므로 마지막으로 신호를 보낸 화면 하나에만 센다(화면을 넘겨 보면 화면마다 잡히지 않게).
+# PC 는 모니터 여러 대에 화면을 함께 띄워 두므로 화면마다 센다.
 LIVE_MIN = 10
-_live = {}            # (방문자 번호, 화면 이름) → (마지막 신호 시각, 기기)
+_live = {}            # 휴대폰: 방문자 번호 · PC: (방문자 번호, 화면 이름) → (마지막 신호 시각, 기기, 화면 이름, 방문자 번호)
 
 
 def alive(page_file, ua, vid):
@@ -161,20 +163,21 @@ def alive(page_file, ua, vid):
                 del _live[k]
             if len(_live) > 5000:
                 _live.clear()
-        _live[(vid, page)] = (now, _device(ua))
+        dev = _device(ua)
+        _live[vid if dev == '휴대폰' else (vid, page)] = (now, dev, page, vid)
 
 
 def live():
     """{'pages': [{'page': 화면, 'n': 기기 수, 'PC': n, '휴대폰': n}], 'n': 켜 둔 기기 수(화면 무관), 'min': LIVE_MIN}"""
     cut = datetime.now() - timedelta(minutes=LIVE_MIN)
     with _lock:
-        cur = [(k, v) for k, v in _live.items() if v[0] >= cut]
+        cur = [v for v in _live.values() if v[0] >= cut]
     pages = []
     for name in PAGES.values():
-        ds = [v[1] for k, v in cur if k[1] == name]
+        ds = [v[1] for v in cur if v[2] == name]
         if ds:
             pages.append({'page': name, 'n': len(ds), 'PC': ds.count('PC'), '휴대폰': ds.count('휴대폰')})
-    return {'pages': pages, 'n': len({k[0] for k, _ in cur}), 'min': LIVE_MIN}
+    return {'pages': pages, 'n': len({v[3] for v in cur}), 'min': LIVE_MIN}
 
 
 def stats(days=30):

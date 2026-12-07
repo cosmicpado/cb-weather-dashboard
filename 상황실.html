@@ -154,7 +154,7 @@ html.hd-slim #wall-mlist,html.hd-slim #wall-urg{order:4;}
 html.hd-slim #wall-msel .nm{height:40px;}
 html.hd-slim #wall-msel .msts{display:block;align-self:center;font:400 13.5px 'Pretendard Variable',Pretendard,system-ui,sans-serif;color:var(--dim,#8e9bb0);white-space:nowrap;}
 html.hd-slim #wall-urg{padding-bottom:6px;}html.hd-slim #wall-urg .u-l{display:none;}
-html.hd-slim #wall-urg .u-c{display:flex;justify-content:center;align-items:center;gap:16px;padding:6px 12px;}html.hd-slim #wall-urg .u-c .h{padding:0 12px 0 0;font-size:13.5px;}
+html.hd-slim #wall-urg .u-c{display:flex;justify-content:center;align-items:center;gap:16px;padding:6px 12px;}html.hd-slim #wall-urg .u-c .h{padding:0 12px 0 0;font-size:13.5px;word-break:keep-all;}html.hd-slim #wall-urg .u-c .h br{display:none;}   /* 한 줄로 — 자리가 모자라면 '충북 / 현황' 두 줄로 */
 html.hd-slim #wall-urg .u-c .k{display:flex;flex-direction:row-reverse;align-items:baseline;gap:4px;border:0;}
 html.hd-slim #wall-urg .u-c .k b{display:inline;font-size:15px;}html.hd-slim #wall-urg .u-c .k span{font-size:13.5px;}
 html.wall-m [data-card="season"]{--fz:.8!important;}
@@ -2911,7 +2911,7 @@ window.cbWindySite = function(overlay){
     /* 충북 재난문자 수 = 모든 관서 목록을 합쳐 같은 문자(시각+본문)는 한 번만 */
     var seen={}, nAll=0; Object.keys(D.msgs||{}).forEach(function(k){ (D.msgs[k]||[]).forEach(function(m){ var key=(m[2]||'')+'|'+(m[3]||''); if(!seen[key]){ seen[key]=1; nAll++; } }); });
     var k=function(v,lab,col,cls){ return '<div class="k'+(cls?' '+cls:'')+'"><b style="color:'+(v?col:'inherit')+'">'+v+'</b><span>'+lab+'</span></div>'; };
-    var h='<div class="u-box" data-go="특보·재난문자" title="누르면 특보·재난문자 목록"><div class="u-c"><div class="h">충북<br>현황</div>'+k(c.p,'예비','#94a3b8')+k(c.a,'주의보','#fb923c')+k(c.w,'경보','#f87171')+k(nAll,'재난문자','#60a5fa','m')+'</div>';
+    var h='<div class="u-box" data-go="특보·재난문자" title="누르면 특보·재난문자 목록"><div class="u-c"><div class="h">충북<br> 현황</div>'+k(c.p,'예비','#94a3b8')+k(c.a,'주의보','#fb923c')+k(c.w,'경보','#f87171')+k(nAll,'재난문자','#60a5fa','m')+'</div>';
     var hc=document.documentElement.classList; hc.toggle('m-w', ws.length>0); hc.toggle('m-m', ms.length>0); hc.toggle('m-any', ws.length+ms.length>0); if(window.cbWallDots) window.cbWallDots(); if(window.cbWallFit) window.cbWallFit();   /* 특보 줄이 늘면 다시 맞춘다 */
     /* 특보 칸 아래로 재난문자 칸을 내려 쌓는다(특보 칸 높이 + 간격) */
     var wc=document.querySelector('[data-card="warn"]'), mc=document.querySelector('[data-card="msg"]');
