@@ -171,7 +171,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .mc{background:var(--soft);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
 .mc span{font-size:13.5px;color:var(--ink3);font-weight:500;display:flex;justify-content:space-between;gap:6px}.mc span i{font-style:normal;font-weight:500}
 .mc b{font-size:22px;font-weight:700;margin-top:2px}.fsrc{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px}
-.rain.drl{grid-template-columns:minmax(80px,auto) 1fr}.drl .rl{white-space:nowrap}.drl .dv{grid-column:2/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);min-width:0}.drl .tag{padding:2px 10px;flex:none}.mc b small{font-size:13.5px;color:var(--ink3);margin-left:2px;font-weight:500}
+.mc b small{font-size:13.5px;color:var(--ink3);margin-left:2px;font-weight:500}
 .ar{display:inline-block;width:16px;height:16px;vertical-align:-2px;color:var(--brand);flex:none}.mc b .ar{width:18px;height:18px;margin-left:4px;vertical-align:-3px}
 .rain{display:grid;grid-template-columns:80px repeat(3,1fr);gap:8px;align-items:center;margin:8px 16px 0;background:var(--soft);border-radius:10px;padding:8px 12px}
 .rain .rl{font-weight:700;font-size:15px}.rain small{display:block;font-size:13.5px;color:var(--ink3);font-weight:500}.rain b{font-size:19px;font-weight:700}.rain b i{font-style:normal;font-size:13.5px;color:var(--ink3);margin-left:2px}
@@ -299,7 +299,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .dn th,.dn td{padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
 .dn thead th{color:var(--ink3);font-size:13.5px;font-weight:500;border-bottom:1px solid var(--border2)}
 .dn tbody th{font-weight:500;padding-left:8px}.dn tbody tr{cursor:pointer}.dn tbody tr.me>*{background:var(--me)}
-.dn .tag{display:inline-block;padding:2px 8px}
+.dn .tag{display:inline-block;padding:2px 8px}.dn tbody tr.sub>*{background:var(--soft);border-bottom-color:var(--line)}.dn tbody tr.sub th{padding-left:14px;color:var(--ink2)}.dn tbody tr.sub th small{color:var(--ink3);font-size:13px;margin-left:4px}
 .dn .v{text-align:center;min-width:32px}.dn td.v{color:var(--ink2)}.dn tbody tr>td.v.x{background:var(--sevFill);color:var(--sevOn);font-weight:700}
 .fl .r[data-n],.pm2 .r[data-n]{cursor:pointer}
 .fl .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}.fl .t span{font-size:14.5px;color:var(--ink3)}
@@ -776,7 +776,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     try { if (fIn) fIn.remove(); } catch (err) {}
     fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (err) { el._leaflet_id = undefined; }
     emdSel = null; renderDong();
-    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); renderDong(); }); }
+    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); renderDong(); if (tab==='drone') renderTabs(); }); }
     catch (err) { fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (e2) {} if (window.console) console.error(err); }
   }
   /* 관서 지도 제목 옆 읍·면·동 목록 — 구가 둘인 관서는 구별로 묶는다. ✕ = 관서 대표 날씨로 */
@@ -1161,15 +1161,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span>';
     }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
-    /* 소방드론 — 소방드론 탭과 같은 기준(호우·대설 특보 또는 풍속 10m/s 이상이면 제한, 12시간 안에 10m/s 이상 예상이면 주의).
-       풍속·예보는 이 카드 값(동을 고르면 그 동 AWS 풍속과 그 동 예보). 풍속이 이유면 위 숫자가 말하니 이유는 특보·시각만 */
-    var dsp = warnsOf(n).map(function(x){ return String(x.type||''); }).filter(function(t, i, a){ return /호우|대설/.test(t) && !/예비/.test(t) && a.indexOf(t)===i; });
-    var dWind = s.wind!=null && +s.wind>=10;
-    var dSoon = !dsp.length && !dWind ? f.filter(function(x, i){ return i && x.wind!=null && +x.wind>=10; })[0] : null;
-    var dWhy = dsp.length ? esc(dsp.join(', '))+' 발효'+(dWind ? ', 풍속 10m/s 이상' : '') : dWind ? '풍속 10m/s 이상'
-      : dSoon ? '지금은 가능, '+esc(dSoon.hour)+'부터 풍속 10m/s 이상 예상' : '호우·대설 특보 없음, 풍속 10m/s 미만';
-    var drone1 = '<div class="rain drl"><span class="rl">소방드론</span><div class="dv"><span class="tag" style="'+tagSt(dsp.length||dWind ? 'var(--sev)' : dSoon ? 'var(--warn)' : 'var(--ok)')+'">'
-      + (dsp.length||dWind ? '비행 제한' : dSoon ? '주의' : '비행 가능')+'</span><span>'+dWhy+'</span></div></div>';
     var obsAt = E ? (E.w.aws ? esc(E.w.aws)+' AWS ' : '기상청 초단기실황 ') : (((RC.awsRep||{})[n]||{}).name ? esc(RC.awsRep[n].name)+' AWS ' : '');   // 어느 AWS 값인지 관측 시각 옆에
     var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' '+obsAt+'관측</span></div>'
       + '<div class="cur"><div class="big"><div class="t">'+num(s.temp)+'<small>°C</small></div><div class="wx">'+esc(s.icon||'')+' '+esc(s.weather||'')+' · 체감 '+num(s.feels,0)+'°</div></div>'
@@ -1177,7 +1168,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="mc"><span>풍속'+(gw.wss!=null?' <i title="'+(E ? '실황과 같은 AWS의 순간풍속' : '관서 안 AWS 중 가장 센 순간풍속'+(gw.station?' ('+esc(gw.station)+')':''))+'">순간 '+num(gw.wss)+'</i>':'')+'</span><b>'+num(s.wind)+'<small>m/s</small></b></div>'
       + '<div class="mc"><span>풍향</span><b>'+esc(s.windDir||dirName(deg)||'-')+' '+arrow(deg)+'</b></div></div></div>'
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
-      + drone1   // 소방드론 — 강수량 줄과 같은 모양의 한 줄
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 <small class="fsrc">기상청 동네예보</small></h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; return; }
@@ -1278,6 +1268,19 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       var y = t.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8;
       window.scrollTo(0, Math.max(0, Math.round(y))); }
     go(); requestAnimationFrame(function(){ requestAnimationFrame(go); });
+  }
+  /* 소방드론 탭 — 관서 지도에서 동을 골랐으면 그 관서 줄 아래에 동 줄(그 동 AWS 풍속 · 그 동 동네예보, 특보는 관서와 같다) */
+  function droneEmdRow(n, dr){
+    var E = emdCur(); if (!E || E.e.s !== n) return '';
+    var w = E.w, hr = (w.hr||[]).slice(0, 12), spw = dr.why.filter(function(t){ return /발효/.test(t); });
+    var wNo = w.wsd!=null && +w.wsd>=10, no = spw.length>0 || wNo;
+    var soon = no ? null : hr.filter(function(x, i){ return i && x.ws!=null && +x.ws>=10; })[0];
+    var why = spw.length ? (/대설/.test(spw[0]) ? '대설' : '호우') : wNo ? '강풍' : '';
+    return '<tr class="sub" title="'+esc(E.e.n)+' — '+esc(w.aws ? w.aws+' AWS 풍속 '+num(w.wsd)+'m/s' : '풍속 '+num(w.wsd)+'m/s')+', 예보는 이 동의 기상청 동네예보">'
+      + '<th>└ '+esc(E.e.n)+(w.aws ? ' <small>'+esc(w.aws)+'</small>' : '')+'</th>'
+      + '<td><span class="tag" style="'+tagSt(no?'var(--sev)':soon?'var(--warn)':'var(--ok)')+'" title="'+esc(no ? (spw.concat(wNo?['풍속 '+num(w.wsd)+'m/s']:[])).join(' · ') : soon ? '지금은 가능 · '+soon.h+'시부터 풍속 10m/s 이상 예상' : '호우·대설 특보 없음 · 풍속 10m/s 미만')+'">'
+      + (why ? why+' 제한' : soon ? '주의' : '가능')+'</span></td>'
+      + (hr.length ? hr.map(function(x, i){ var v = i ? x.ws : w.wsd; return '<td class="v'+(v!=null && +v>=10?' x':'')+'">'+(v!=null?num(v):'-')+'</td>'; }).join('') : '<td class="v" colspan="12">예보 없음</td>')+'</tr>';
   }
   function renderTabs(){
     $('tabs').innerHTML = TABS.map(function(t){ return '<button data-t="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>'; }).join('');
@@ -1380,7 +1383,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (soon) nSoon++;
         return '<tr class="'+(n===me?'me':'')+'" data-n="'+esc(n)+'" title="누르면 '+esc(n)+' 관서로 · 지금 풍속 '+num(s.wind)+'m/s'+(gw.wss!=null?' (순간 '+num(gw.wss)+')':'')+'">'
           + '<th>'+esc(n)+'</th><td><span class="tag" style="'+tagSt(dr.no?'var(--sev)':soon?'var(--warn)':'var(--ok)')+'" title="'+esc(dr.no ? dr.why.join(' · ') : soon ? '지금은 가능 · '+soon.hour+'부터 풍속 10m/s 이상 예상' : '호우·대설 특보 없음 · 풍속 10m/s 미만')+'">'+(why ? why+' 제한' : soon ? '주의' : '가능')+'</span></td>'
-          + (f.length ? f.map(function(x){ var w = x.wind; return '<td class="v'+(w!=null && +w>=10?' x':'')+'">'+(w!=null?num(w):'-')+'</td>'; }).join('') : '<td class="v" colspan="12">예보 없음</td>')+'</tr>'; }).join('');
+          + (f.length ? f.map(function(x){ var w = x.wind; return '<td class="v'+(w!=null && +w>=10?' x':'')+'">'+(w!=null?num(w):'-')+'</td>'; }).join('') : '<td class="v" colspan="12">예보 없음</td>')+'</tr>'
+          + droneEmdRow(n, dr); }).join('');
       var sum = !nNo.length && !nSoon ? '<b style="color:var(--ok)">12시간 모든 관서 비행 가능 예상</b>'
         : [nNo.length ? '<b style="color:var(--sev)">지금 제한 '+nNo.length+'곳</b>' : '', nSoon ? '<b style="color:var(--warn)">주의 '+nSoon+'곳(나중에 강풍)</b>' : ''].filter(Boolean).join(' · ');
       p.innerHTML = '<div class="ch" style="padding:0 0 12px"><h3>소방드론 비행 판단</h3><span>'+sum+'</span></div>'
