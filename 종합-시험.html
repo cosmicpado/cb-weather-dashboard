@@ -1002,7 +1002,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       var ws = warnsOf(r.name), ac = ws.filter(function(w){ return !chronic(w); }), sel = r.name===me;
       /* 위쪽 띠와 같은 규칙 — 경보 진한 빨강 · 주의보 옅은 주황 · 폭염·한파·건조 등만 걸리면 옅은 노랑 */
       var fill = ac.some(isBo) ? '#f0716b' : ac.length ? '#fbc28e' : ws.length ? '#fde68a' : (sel ? 'var(--mapSel)' : 'var(--mapFill)');
-      h += '<path data-n="'+esc(r.name)+'" d="'+r.d+'" fill="'+fill+'"'+(sel?' style="stroke:#1d4ed8;stroke-width:3.5;stroke-linejoin:round"':'')+'><title>(시험) 충북소방 기상정보통합플랫폼</title></path>';
+      h += '<path data-n="'+esc(r.name)+'" d="'+r.d+'" fill="'+fill+'"'+(sel?' style="stroke:#1d4ed8;stroke-width:3.5;stroke-linejoin:round"':'')+'><title>'+esc(r.name)+'</title></path>';
     });
     (G.regions||[]).forEach(function(r){ var s=station(r.name), wet=(+s.rain||0)>0 && s.name===r.name;
       h += '<text class="lbl2" x="'+r.cx+'" y="'+(r.cy-14)+'">'+esc(r.name)+'</text><text class="lbl" x="'+r.cx+'" y="'+(r.cy+14)+'">'+(s.name===r.name?num(s.temp)+'°':'')+(wet?' ☔':'')+'</text>'; });
