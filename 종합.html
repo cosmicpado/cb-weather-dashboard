@@ -980,7 +980,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       tb.onclick = function(e){ var el=e.target.closest && e.target.closest('[data-n]'); if(el) chooseHere(el); };
       return;
     }
-    var fold = lsGet('cbNewTblFold')==='1';
+    var fv = lsGet('cbNewTblFold'), fold = fv==='1' || (fv==null && !!(window.matchMedia && matchMedia('(max-width:820px)').matches));   // 휴대폰은 처음에 접어 둔다(한 번 펼치거나 접으면 그대로 기억)
     tb.className = 'tbl' + (fold ? ' fold' : '');
     if (fold) { tb.innerHTML = '<button class="tf" type="button">관서 목록 펼치기 ▸</button>'; tb.onclick = function(){ lsSet('cbNewTblFold','0'); renderMap(); }; return; }
     var t = '<button class="tf tfl" type="button" title="목록 접기">◂ 접기</button><div class="r hd"><span>관서</span><span>기온</span><span>강수</span><span>특보</span></div>';
