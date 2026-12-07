@@ -884,7 +884,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (auto && (me !== was[0] || focus !== was[1] || emdSel !== was[2])) return;
         var st = locStation(lat, lon);
         if (!st) return auto ? null : locMsg('지금 위치가 충청북도 밖입니다');
-        focus = st; choose(st);
+        focus = st; choose(st, auto);
         if (fIn && fIn.showMe) { fIn.showMe(lat, lon); locMsg(accMsg); }   // 화면은 그대로 — 휴대폰은 위쪽 현재 실황 카드가 그 동 값으로 바뀐다
         else if (!auto) locMsg('관서 지도를 열 수 없습니다');
       });
@@ -957,7 +957,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       if (!ne) return; var dy = ne.getBoundingClientRect().top - top; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
     fix(); requestAnimationFrame(function(){ requestAnimationFrame(fix); });
   }
-  function choose(n){ me = n; if (focus) focus = (n===WIDE ? null : n); try{ localStorage.setItem(KEY, n); }catch(e){} render(); }
+  function choose(n, noSave){ me = n; if (focus) focus = (n===WIDE ? null : n); if (!noSave) try{ localStorage.setItem(KEY, n); }catch(e){} render(); }   // noSave = 자동 위치로 바뀐 관서(직접 고른 관서만 기억)
 
   function renderBand(){
     var d = D(), sg = window.cbStage ? window.cbStage(d.warnings, d.prelim, d.typhoon) : { rank:0, big:'평상', cnt:{p:0,a:0,w:0} };
