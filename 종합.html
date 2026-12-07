@@ -206,6 +206,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .fwrap{padding:8px 12px 12px}.fwrap[hidden]{display:none}
 .c-map .ch{padding-right:12px}   /* 오른쪽 '내 위치' 단추 끝을 아래 지도 줄 단추(크게)·지도 끝과 맞춘다(둘 다 12px) */
 .fbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.c-map.fopen>.ch{display:none}.c-map.fopen .fwrap{padding-top:12px}.fback{padding:7px 12px;font-size:16px}
+.fbm .locmsg{font-size:13.5px;color:var(--warn);align-self:center}.fbm .locmsg:empty{display:none}
+.bm-ctl{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.3);overflow:hidden}.bm-ctl button{border:0;background:#fff;color:#344054;font:700 13.5px Pretendard,sans-serif;padding:7px 11px;cursor:pointer}.bm-ctl button.on{background:#1d4ed8;color:#fff}
 .fdong{display:inline-flex;align-items:center;gap:6px}.fdong select{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:180px;cursor:pointer}.fdong .btn{padding:7px 10px}.fbar b{font-size:17px}.fbm{margin-left:auto;display:flex;gap:6px}
 #fBig{display:none}   /* 크게 보기는 휴대폰에서만(PC 는 카드 지도가 이미 크고, 창에서는 오른쪽 카드가 바뀌지 않는다) */
 #fmapIn{height:680px;border-radius:12px;overflow:hidden;background:#e8f0fa}
@@ -390,8 +393,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     <section class="card c-map">
       <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span><button class="btn loc" id="locBtn" type="button" title="지금 있는 곳의 읍·면·동 날씨"><span class="lic"></span><span class="lt">내 위치</span></button></span></div>
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
-      <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b><span class="fdong" id="fDong" hidden></span>
-        <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
+      <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn fback" id="fBack" type="button" title="충북 전체 지도로" aria-label="충북 전체 지도로">←</button><b id="fTitle"></b><span class="fdong" id="fDong" hidden></span>
+        <span class="fbm" id="fbarR"><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
         <div id="fmapIn"></div><div class="fleg"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 지금 보는 실황 값)</span></div></div>
     </section>
     <div class="side">
@@ -631,6 +634,14 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       ? [mk('https://api.vworld.kr/req/wmts/1.0.0/'+K+'/Satellite/{z}/{y}/{x}.jpeg'), mk('https://api.vworld.kr/req/wmts/1.0.0/'+K+'/Hybrid/{z}/{y}/{x}.png')]
       : [mk('https://api.vworld.kr/req/wmts/1.0.0/'+K+'/Base/{z}/{y}/{x}.png')]; layers.forEach(function(l){ l.addTo(map); l.bringToBack(); }); }
     base('Base');
+    /* 일반·위성 — 지도 안 오른쪽 위(지도 앱들과 같은 자리) */
+    var bmCtl = L.control({ position:'topright' });
+    bmCtl.onAdd = function(){ var d = L.DomUtil.create('div', 'bm-ctl'); d.innerHTML = '<button type="button" data-b="Base" class="on">일반</button><button type="button" data-b="Hybrid">위성</button>';
+      L.DomEvent.disableClickPropagation(d);
+      d.onclick = function(ev){ var b = ev.target.closest && ev.target.closest('[data-b]'); if (!b) return; base(b.getAttribute('data-b'));
+        [].forEach.call(d.querySelectorAll('[data-b]'), function(x){ x.classList.toggle('on', x===b); }); };
+      return d; };
+    bmCtl.addTo(map);
     var ring = (String(reg.d).match(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g)||[]).map(function(pr){ var a = pr.split(','); return svgToLatLng(+a[0], +a[1]); });
     if (ring.length) { var poly = L.polygon(ring, { color:'#1d4ed8', weight:3, fill:true, fillOpacity:.06, interactive:false }).addTo(map); map.fitBounds(poly.getBounds(), { padding:[20,20] }); }
     /* 법정 구·읍·면·동 경계와 이름·기온. 관서 바깥선도 같은 자료의 정밀한 선으로 바꾼다(처음엔 전체 지도용 선으로 그려 둔다).
@@ -780,23 +791,25 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   function renderFocus(){
     var on = !!focus && !!window.L;
     $('fwrap').hidden = !on; $('svg').parentNode.style.display = on ? 'none' : '';
-    $('mapHint').textContent = on ? '클릭 시 읍·면·동 날씨' : '클릭 시 관서 지도';   // 지금 지도에서 누르면 무엇이 나오는지
+    /* 관서 지도를 열면 한 줄로 — 상황도 제목 줄은 숨기고 내 위치(안내 글 포함)를 관서 지도 줄 오른쪽으로 옮긴다 */
+    var card = $('fwrap').parentNode, home = card.querySelector('.ch .chr'), right = $('fbarR');
+    card.classList.toggle('fopen', on);
+    if (on) { right.appendChild($('locMsg')); right.appendChild($('locBtn')); }
+    else { home.insertBefore($('locMsg'), $('mapHint')); home.appendChild($('locBtn')); }
     if (!on) { emdSel = null; if (fIn) { fIn.remove(); fIn = null; $('fmapIn').innerHTML = ''; } return; }
     $('fTitle').textContent = focus + ' 관서 지도';
     if (!fIn || fIn.name !== focus) { newFocus(); }
     else { try { fIn.redraw(); } catch (err) { newFocus(); } }   // 다시 그리다 오류가 나면 지도를 새로 만든다(새로고침 없이 회복)
     $('fBack').onclick = function(){ focus = null; renderFocus(); renderNow(); };
-    $('fwrap').querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fIn) fIn.base(bt.getAttribute('data-bm')); }; });
     $('fBig').onclick = function(){ focusMap(focus); };
   }
   /* ⛶ 크게 — 같은 지도를 팝업으로 */
   function focusMap(n){
     var fm = null;
-    var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="btn" data-bm="Base">일반</button><button class="btn" data-bm="Hybrid">위성</button>'
-      + '<span class="fleg" style="margin:0 0 0 auto"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 지금 보는 실황 값)</span></span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
+    var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">'
+      + '<span class="fleg" style="margin:0"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 지금 보는 실황 값)</span></span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
       function(){ if (fm) fm.remove(); });
     fm = makeFocus(body.querySelector('#fmap'), n);
-    body.querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fm) fm.base(bt.getAttribute('data-bm')); }; });
   }
   /* 내 위치 — 브라우저 위치(GPS)로 관서를 찾아 관서 지도를 열고, 그 읍·면·동 날씨 팝업을 띄운다.
      위치는 이 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않는다. https 주소에서만 된다(브라우저 규칙) */
