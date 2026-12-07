@@ -673,7 +673,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
     function paintWx(){ loadEmdWx(function(wx){ if (!alive) return;
       labels.forEach(function(x){ x.m.setIcon(emdLabel(x.e, emdWx(x.e, wx))); });
-      declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로 }); }
+      declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로
+    }); }
     loadEmd(n, function(d){ if (!alive) return; emdD = d;
       if (poly && d.st && d.st.length) poly.setLatLngs(d.st);
       d.list.forEach(function(e){
