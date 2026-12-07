@@ -355,6 +355,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 /* 내 위치 */
 .chr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
+.emd-src{margin:8px 16px 0;font-size:13px;color:var(--ink3);line-height:1.5}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
 .fmap-near .emd-lb.gu{display:none}
 
@@ -549,10 +550,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         + '<span>강수</span><b'+(w.rn1>0?' style="color:var(--blue)"':'')+'>'+(w.rn1>0 ? '1시간 '+num(w.rn1)+'mm' : (w.pty ? esc(PTY[w.pty]||'') : '없음'))+'</b>'
         + '<span>습도</span><b>'+(w.reh==null?'-':Math.round(w.reh)+'%')+'</b>'
         + '<span>바람</span><b>'+(w.wsd==null?'-':dir16(w.vec)+' '+num(w.wsd)+'m/s')+'</b></div>';
-      var f = (w.f||[]).slice(0, 6);
-      if (f.length) h += '<div class="fc">'+f.map(function(r){ var wet = r.rn>0 || r.pty;
+      var f = (w.hr||[]).slice(1, 7);
+      if (f.length) h += '<div class="fc">'+f.map(function(r){ var wet = r.rn>0 || /비|눈|소나기/.test(r.wx||'');
           return '<div><span>'+(+r.h)+'시</span>'+(r.t==null?'-':'<b'+(r.t<0?' style="color:var(--blue)"':'')+'>'+num(r.t,0)+'°</b>')
-            +'<br><span style="border:0;color:'+(wet?'var(--blue)':'#5f6d85')+'">'+(r.rn>0 ? num(r.rn)+'mm' : (r.pty ? esc(PTY[r.pty]||'') : '-'))+'</span></div>'; }).join('')+'</div>';
+            +'<br><span style="border:0;color:'+(wet?'var(--blue)':'#5f6d85')+'">'+(r.rn>0 ? num(r.rn)+'mm' : (wet ? esc(r.wx) : '-'))+'</span></div>'; }).join('')+'</div>';
       h += '<div class="nt">기상청 초단기실황 '+esc(w.base||'')+' · 예보 '+esc(wx.fcst||'')+' 발표. 5km 격자 값이라 이웃 읍·면·동과 같게 나올 수 있습니다.</div>';
     }
     if (e.li && e.li.length) h += '<div class="li"><b>리</b> '+esc(e.li.join(', '))+'</div>';
@@ -560,7 +561,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   }
   function svgToLatLng(x, y){ var g = window.MAPGEO, p = g && g.proj; if (!p) return [36.75, 127.75]; var py = p.padY!=null ? p.padY : p.pad; return [p.maxLat-(y-py)/p.scale, p.minLon+(x-p.pad)/(p.scale*p.kx)]; }
   /* 지도 한 장 만들기 — 바탕(일반·위성) · 관서 경계 · 하천·댐 수위 점 · 기상 관측소 점. 자료가 바뀌면 redraw() 로 점만 다시 */
-  function makeFocus(el, n){
+  function makeFocus(el, n, onPick){   /* onPick(e) — 읍·면·동을 골랐을 때(관서 지도 칸은 오른쪽 '현재 실황'을 그곳으로 바꾼다) */
     var L = window.L, K = window.VWORLD_KEY; if (!L || !K) return null;
     var reg = ((window.MAPGEO||{}).regions||[]).filter(function(x){ return x.name===n; })[0]; if (!reg) return null;
     var map = L.map(el, { attributionControl:false }), layers = [], grp = L.layerGroup().addTo(map);
@@ -586,15 +587,19 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (hit) el.style.visibility = 'hidden'; else kept.push({ left:r.left-4, right:r.right+4, top:r.top-2, bottom:r.bottom+2 });
       });
     }
-    function openEmd(e, at){ loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
+    var picked = null;
+    function pick(e){ if (picked) picked.setStyle({ color:'#344054', weight:1, opacity:.35, dashArray:'4 3' }); picked = null;
+      if (e && e.poly) { picked = e.poly.setStyle({ color:'#1d4ed8', weight:3, opacity:1, dashArray:null }); }
+      if (onPick) { if (e) loadEmdWx(function(){ if (alive) onPick(e); }); else onPick(null); } }
+    function openEmd(e, at){ pick(e); loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
     function paintWx(){ loadEmdWx(function(wx){ if (!alive) return;
       labels.forEach(function(x){ x.m.setIcon(emdLabel(x.e, (wx.g||{})[x.e.xy.join(',')])); });
-      declutter();
+      declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로
       var u = document.getElementById('emdUpd'); if (u) u.textContent = wx.updated ? ' (읍·면·동 날씨 '+String(wx.updated).slice(11,16)+' 기준)' : ''; }); }
     loadEmd(n, function(d){ if (!alive) return; emdD = d;
       if (poly && d.st && d.st.length) poly.setLatLngs(d.st);
       d.list.forEach(function(e){
-        L.polygon(e.r, { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fill:true, fillOpacity:0, bubblingMouseEvents:false }).addTo(emd)   /* 동 경계는 연하게 — 구·관서 선과 이름표가 먼저 보이게 */
+        e.poly = L.polygon(e.r, { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fill:true, fillOpacity:0, bubblingMouseEvents:false }).addTo(emd)   /* 동 경계는 연하게 — 구·관서 선과 이름표가 먼저 보이게 */
           .on('click', function(ev){ openEmd(e, ev.latlng); });
         var bb = L.latLngBounds(e.r[0][0]), area = (bb.getNorth()-bb.getSouth()) * (bb.getEast()-bb.getWest());
         labels.push({ e:e, area:area, m: L.marker(e.p, { interactive:false, keyboard:false, icon: emdLabel(e, null) }).addTo(emd) });
@@ -634,19 +639,19 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }
     redraw();
     setTimeout(function(){ map.invalidateSize(); }, 50);
-    return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, remove:function(){ alive = false; map.remove(); } };
+    return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, remove:function(){ alive = false; map.remove(); } };
   }
   /* 지도 칸 안의 관서 확대 지도 — focus = 보고 있는 관서(없으면 도 전체 지도) */
-  var focus = null, fIn = null;
+  var focus = null, fIn = null, emdSel = null;   /* emdSel = 관서 지도에서 고른 읍·면·동 {st, e} — 오른쪽 '현재 실황'이 그곳 값을 보여 준다 */
   function renderFocus(){
     var on = !!focus && !!window.L;
     $('fwrap').hidden = !on; $('svg').parentNode.style.display = on ? 'none' : '';
     $('mapHint').textContent = on ? '클릭 시 읍·면·동 날씨' : '클릭 시 관서 지도';   // 지금 지도에서 누르면 무엇이 나오는지
-    if (!on) { if (fIn) { fIn.remove(); fIn = null; $('fmapIn').innerHTML = ''; } return; }
+    if (!on) { emdSel = null; if (fIn) { fIn.remove(); fIn = null; $('fmapIn').innerHTML = ''; } return; }
     $('fTitle').textContent = focus + ' 관서 지도';
-    if (!fIn || fIn.name !== focus) { if (fIn) fIn.remove(); $('fmapIn').innerHTML = ''; fIn = makeFocus($('fmapIn'), focus); }
+    if (!fIn || fIn.name !== focus) { if (fIn) fIn.remove(); $('fmapIn').innerHTML = ''; emdSel = null; fIn = makeFocus($('fmapIn'), focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); }); }
     else fIn.redraw();
-    $('fBack').onclick = function(){ focus = null; renderFocus(); };
+    $('fBack').onclick = function(){ focus = null; renderFocus(); renderNow(); };
     $('fwrap').querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fIn) fIn.base(bt.getAttribute('data-bm')); }; });
     $('fBig').onclick = function(){ focusMap(focus); };
   }
@@ -982,18 +987,36 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var dot = f ? '<b style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+f+';margin-right:5px"></b>' : '';
     return ' <i style="cursor:help'+(f?';color:var(--ink);font-weight:500':'')+'" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35%, 경보 기준 25%">'+dot+'실효 '+e+'%</i>';
   }
+  /* 관서 지도에서 고른 읍·면·동의 격자 날씨(data-emd.js) — 없거나 다른 관서를 보고 있으면 null */
+  function emdCur(){
+    if (!emdSel || !focus || emdSel.st !== focus) return null;
+    var w = ((window.EMD_WX||{}).g||{})[emdSel.e.xy.join(',')];
+    return w && w.t!=null ? { e:emdSel.e, w:w } : null;
+  }
   function renderNow(){
     var n = me===WIDE ? (RC.home||ORDER[0]) : me, s = station(n), f = (s.forecast||[]).slice(0,12), o = s.obs || {}, aw = s.aws || {}, gw = aw.wind || {};
     var day = aw.rnday!=null ? aw.rnday : s.cum12h, deg = s.vec!=null ? s.vec : (o.vec!=null ? o.vec : null);
+    /* 읍·면·동을 골랐으면 그곳 값으로 — 순간풍속·실효습도는 격자 자료에 없어 관서 관측값을 쓰고 아래에 밝힌다 */
+    var E = emdCur(), title = esc(n)+' 현재 실황'+(me===WIDE?' <span style="font-weight:500;color:var(--ink3);font-size:14.5px">(대표 관서)</span>':'');
+    if (E) { var w = E.w;
+      s = { temp:w.t, icon:w.ic, weather:w.wx, feels:w.fl, humid:w.reh, effHumid:s.effHumid, wind:w.wsd, rain:w.rn1, cum12h:w.r12, tmax:w.tmax, tmin:w.tmin };
+      f = (w.hr||[]).map(function(r){ return { hour:r.h+'시', temp:r.t, feels:r.fl, rain:r.rn, pop:r.pop, wind:r.ws, deg:r.vec, weather:r.wx, icon:r.ic }; });
+      o = { base_time:w.base }; day = w.rday; deg = w.vec;
+      title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 관서로</button>';
+    }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
-    var h = '<div class="ch"><h3>'+esc(n)+' 현재 실황'+(me===WIDE?' <span style="font-weight:500;color:var(--ink3);font-size:14.5px">(대표 관서)</span>':'')+'</h3><span>'+esc(o.base_time||'')+' 관측</span></div>'
+    var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' 관측</span></div>'
       + '<div class="cur"><div class="big"><div class="t">'+num(s.temp)+'<small>°C</small></div><div class="wx">'+esc(s.icon||'')+' '+esc(s.weather||'')+' · 체감 '+num(s.feels,0)+'°</div></div>'
       + '<div class="cg"><div class="mc"><span>습도'+effTag(s.effHumid)+'</span><b>'+(s.humid!=null?Math.round(s.humid):'-')+'<small>%</small></b></div>'
       + '<div class="mc"><span>풍속'+(gw.wss!=null?' <i>순간 '+num(gw.wss)+'</i>':'')+'</span><b>'+num(s.wind)+'<small>m/s</small></b></div>'
       + '<div class="mc"><span>풍향</span><b>'+esc(s.windDir||dirName(deg)||'-')+' '+arrow(deg)+'</b></div></div></div>'
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
+      /* 읍·면·동 값의 출처 — 격자 값이라 이웃과 같을 수 있다는 것과, 관서 관측값을 빌려 쓴 칸 */
+      + (E ? '<div class="emd-src">기상청 5km 격자 값입니다. 이웃 읍·면·동과 같게 나올 수 있습니다. 순간풍속·실효습도는 '+esc(n)+' 관서 관측값입니다.'
+          + (E.w.r12==null || E.w.tmax==null ? ' 누적 강수·최고·최저는 서버 기록이 하루치 모이면 나옵니다.' : '') + '</div>' : '')
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
-    if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; return; }
+    function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
+    if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; bindOff(); return; }
     var ts = f.map(function(x){ return +x.temp; }), mx = Math.max.apply(null, ts), mn = Math.min.apply(null, ts), W = f.length*100;
     var pts = f.map(function(x,i){ return [i*100+50, 26+(mx-(+x.temp))/((mx-mn)||1)*44]; });
     var line = pts.map(function(p){ return p.join(','); }).join(' ');
@@ -1007,7 +1030,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + row('강수확률', f.map(function(x){ var p=x.pop!=null?+x.pop:0; return '<b'+(p>=60?' class="hi"':'')+'>'+(x.pop!=null?x.pop:'-')+'%</b><i class="pb"><i style="width:'+p+'%"></i></i>'; }), 'pp')
       + row('바람', f.map(function(x){ return '<i class="wc">'+arrow(x.deg)+'</i>'+num(x.wind); }), 'wd')
       + '</div>';
-    $('now').innerHTML = h;
+    $('now').innerHTML = h; bindOff();
     /* 점·기온 숫자는 늘어난 그래프 위에 HTML 로(원·글자가 찌그러지지 않게). 가장 높은 시각 빨강 · 낮은 시각 파랑 */
     var box = $('gsv').parentNode;
     pts.forEach(function(p,i){ var x = 'calc(100% * '+(p[0]/W)+')';

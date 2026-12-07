@@ -4399,24 +4399,31 @@ def push_only():
     print(f'[{now_str()}] 푸시 완료')
 
 
-# ── 구·읍·면·동 날씨(관서 지도) ─────────────────────────────────────────
+# ── 구·읍·면·동 날씨(관서 지도 · 현재 실황 칸) ───────────────────────────
 EMD_GRIDS_PATH = ROOT / 'emd-geo' / 'grids.json'     # tools/build_emd_geo.py 가 만든 격자 목록
 EMD_WX_PATH = ROOT / 'data-emd.js'
-EMD_CACHE_PATH = TMP / 'emd_wx_cache.json'
+EMD_CACHE_PATH = TMP / 'emd_wx_cache.json'          # 발표시각별 응답(초단기·단기예보) + 지금 실황
+EMD_HIST_PATH = TMP / 'emd_hist.json'               # 격자별 매시 실황 [기온, 1시간 강수] — 누적 강수·오늘 최고/최저
+EMD_BACKFILL = 3                                    # 한 번 돌 때 격자마다 채우는 지난 시각 수(처음 켰을 때 하루치를 나눠 받는다)
 
 
 def build_emd_weather():
-    """읍·면·동이 속한 기상청 격자마다 초단기실황(지금 값)과 초단기예보(6시간) → data-emd.js.
-    격자 121개 · 같은 발표시각이면 캐시를 쓴다 → 실황·예보 각각 격자당 1시간에 1번(하루 약 2,900번씩).
-    값은 5km 격자 값이라 같은 격자에 든 이웃 동은 숫자가 같다(화면에 그렇게 적는다)."""
+    """읍·면·동이 속한 기상청 격자마다 관서 '현재 실황' 칸과 같은 자료를 만든다 → data-emd.js.
+      지금 = 초단기실황, 1~6시간 = 초단기예보, 7~12시간 = 단기예보(강수확률은 단기예보) — 관서 예보(blend_hourly)와 같은 방식.
+      12시간·오늘 누적 강수와 오늘 최고/최저는 격자별 매시 실황 기록으로 계산한다(기록이 모자라면 null).
+    호출 — 같은 발표시각이면 캐시: 실황·초단기예보는 격자당 1시간에 1번, 단기예보는 하루 8번(격자 121개 → 하루 약 2,900·2,900·970번).
+    순간풍속·실효습도는 격자 자료에 없다(화면이 관서 관측값을 출처와 함께 쓴다)."""
     if not DATA_KEY or not EMD_GRIDS_PATH.exists():
         return None
     from concurrent.futures import ThreadPoolExecutor
     grids = [tuple(g) for g in json.loads(EMD_GRIDS_PATH.read_text(encoding='utf-8'))]
-    try:
-        cache = json.loads(EMD_CACHE_PATH.read_text(encoding='utf-8'))
-    except Exception:
-        cache = {}
+
+    def load(path):
+        try:
+            return json.loads(path.read_text(encoding='utf-8'))
+        except Exception:
+            return {}
+    cache, hist = load(EMD_CACHE_PATH), load(EMD_HIST_PATH)
     now = datetime.now()
     api = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/'
 
@@ -4435,84 +4442,157 @@ def build_emd_weather():
         except (TypeError, ValueError):
             return None
 
-    # 실황 — 매 정시 발표(10분쯤 뒤 안정). 15분 지났으면 이번 정시, 없으면 직전 정시
-    ncst_bases = ([now] if now.minute >= 15 else []) + [now - timedelta(hours=1)]
-
-    def ncst(g):
-        for b in ncst_bases:
-            ck = f'n{g[0]},{g[1]},{b.strftime("%Y%m%d%H")}'
-            if ck in cache:
-                return cache[ck]
-            items = call('getUltraSrtNcst', b.strftime('%Y%m%d'), b.strftime('%H00'), g[0], g[1], 30)
-            if items:
-                o = {'base': b.strftime('%H') + ':00'}
-                for it in items:
-                    c, v = it['category'], it['obsrValue']
-                    if c == 'T1H': o['t'] = num(v)
-                    elif c == 'RN1': o['rn1'] = num(v) or 0
-                    elif c == 'REH': o['reh'] = num(v)
-                    elif c == 'WSD': o['wsd'] = num(v)
-                    elif c == 'VEC': o['vec'] = num(v)
-                    elif c == 'PTY': o['pty'] = int(num(v) or 0)
-                cache[ck] = o
-                return o
-        return None
-
-    # 초단기예보 — 매시 30분 발표, 앞으로 6시간
-    fb_date, fb_time = _ultra_base()
-
-    def fcst(g):
-        ck = f'f{g[0]},{g[1]},{fb_date}{fb_time}'
-        if ck in cache:
-            return cache[ck]
-        items = call('getUltraSrtFcst', fb_date, fb_time, g[0], g[1], 60)
+    def ncst_items(g, b):
+        """초단기실황 한 시각 → {t, rn1, reh, wsd, vec, pty} 또는 None(미발표)."""
+        items = call('getUltraSrtNcst', b.strftime('%Y%m%d'), b.strftime('%H00'), g[0], g[1], 30)
         if not items:
             return None
-        by = {}
+        o = {}
         for it in items:
-            by.setdefault(it['fcstDate'] + it['fcstTime'], {})[it['category']] = it['fcstValue']
-        rows = []
-        for t in sorted(by):
-            c = by[t]
-            rows.append({'h': t[8:10], 't': num(c.get('T1H')), 'rn': parse_pcp(c.get('RN1', '강수없음')),
-                         'pty': int(num(c.get('PTY')) or 0), 'sky': num(c.get('SKY')), 'wsd': num(c.get('WSD'))})
-        cache[ck] = rows
-        return rows
+            c, v = it['category'], it['obsrValue']
+            if c == 'T1H': o['t'] = num(v)
+            elif c == 'RN1': o['rn1'] = num(v) or 0
+            elif c == 'REH': o['reh'] = num(v)
+            elif c == 'WSD': o['wsd'] = num(v)
+            elif c == 'VEC': o['vec'] = num(v)
+            elif c == 'PTY': o['pty'] = int(num(v) or 0)
+        return o if o.get('t') is not None else None
+
+    # 실황 — 매 정시 발표(10분쯤 뒤 안정). 15분 지났으면 이번 정시, 없으면 직전 정시
+    ncst_bases = ([now] if now.minute >= 15 else []) + [now - timedelta(hours=1)]
+    fb_date, fb_time = _ultra_base()             # 초단기예보 — 매시 30분 발표
+    vb_date, vb_time = fcst_base_time()          # 단기예보 — 02·05·…·23시 발표
+    today = now.strftime('%Y%m%d')
 
     def one(g):
+        gk = f'{g[0]},{g[1]}'
+        h = hist.setdefault(gk, {})
         out = {}
+        # ① 지금 실황
         try:
-            o = ncst(g)
-            if o:
-                out.update(o)
+            for b in ncst_bases:
+                hk = b.strftime('%Y%m%d%H')
+                ck = f'n{gk},{hk}'
+                o = cache.get(ck) or ncst_items(g, b)
+                if o:
+                    cache[ck] = o
+                    h[hk] = [o['t'], o.get('rn1', 0)]
+                    out['now'] = dict(o, base=b.strftime('%H') + ':00')
+                    break
         except Exception:
             pass
+        # ② 지난 시각 채우기 — 누적 강수(오늘 0시부터·12시간)와 오늘 최고/최저에 쓴다
         try:
-            f = fcst(g)
-            if f:
-                out['f'] = f
+            last = datetime.strptime(max(h), '%Y%m%d%H') if h else now
+            need = [last - timedelta(hours=i) for i in range(1, 25)]
+            need = [b for b in need if b.strftime('%Y%m%d%H') not in h][:EMD_BACKFILL]
+            for b in need:
+                o = ncst_items(g, b)
+                if o:
+                    h[b.strftime('%Y%m%d%H')] = [o['t'], o.get('rn1', 0)]
+        except Exception:
+            pass
+        # ③ 초단기예보(6시간)
+        try:
+            ck = f'u{gk},{fb_date}{fb_time}'
+            if ck not in cache:
+                items = call('getUltraSrtFcst', fb_date, fb_time, g[0], g[1], 60)
+                if items:
+                    by = {}
+                    for it in items:
+                        by.setdefault(it['fcstDate'] + it['fcstTime'][:2], {})[it['category']] = it['fcstValue']
+                    cache[ck] = by
+        except Exception:
+            pass
+        # ④ 단기예보(약 하루치) — 7~12시간 칸 · 강수확률 · 오늘 최고/최저 예보
+        try:
+            ck = f'v{gk},{vb_date}{vb_time}'
+            if ck not in cache:
+                items = call('getVilageFcst', vb_date, vb_time, g[0], g[1], 400)
+                if items:
+                    by = {}
+                    for it in items:
+                        by.setdefault(it['fcstDate'] + it['fcstTime'][:2], {})[it['category']] = it['fcstValue']
+                    cache[ck] = by
         except Exception:
             pass
         return g, out
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         res = dict(ex.map(one, grids))
-    ok = sum(1 for v in res.values() if 't' in v)
-    if not ok:
+
+    def sky_pty(sky, pty, hour):
+        ic, tx = _sky_icon(str(int(pty or 0)), str(int(sky)) if sky is not None else '1', hour)
+        return ic, tx
+
+    cur_h = now.strftime('%Y%m%d%H')
+    body_g = {}
+    for g, out in res.items():
+        gk = f'{g[0]},{g[1]}'
+        o = out.get('now')
+        if not o:
+            continue
+        uf = cache.get(f'u{gk},{fb_date}{fb_time}') or {}
+        vf = cache.get(f'v{gk},{vb_date}{vb_time}') or {}
+        h = hist.get(gk, {})
+        # 시간대별 12칸 — 지금(실황) + 초단기 + 단기
+        rows = []
+        for i in range(12):
+            t = now + timedelta(hours=i)
+            k = t.strftime('%Y%m%d%H')
+            u, v = uf.get(k, {}), vf.get(k, {})
+            if i == 0:
+                temp, rn, sky, pty, wsd, vec, reh = o['t'], o.get('rn1', 0), num(u.get('SKY') or v.get('SKY')), o.get('pty', 0), o.get('wsd'), o.get('vec'), o.get('reh')
+            elif u:
+                temp, rn, sky, pty = num(u.get('T1H')), parse_pcp(u.get('RN1', '강수없음')), num(u.get('SKY')), int(num(u.get('PTY')) or 0)
+                wsd, vec, reh = num(u.get('WSD')), num(u.get('VEC')), num(u.get('REH'))
+            elif v:
+                temp, rn, sky, pty = num(v.get('TMP')), parse_pcp(v.get('PCP', '강수없음')), num(v.get('SKY')), int(num(v.get('PTY')) or 0)
+                wsd, vec, reh = num(v.get('WSD')), num(v.get('VEC')), num(v.get('REH'))
+            else:
+                break
+            ic, tx = sky_pty(sky, pty, t.hour)
+            rows.append({'h': t.hour, 'ic': ic, 'wx': tx, 't': temp, 'fl': feels_like(temp, reh, wsd), 'rn': rn,
+                         'pop': num(v.get('POP')), 'ws': wsd, 'vec': vec, 'reh': reh})
+        # 누적 강수 — 기록이 다 있을 때만(빠진 시각을 0으로 치면 실제보다 적게 나온다)
+        last12 = [(now - timedelta(hours=i)).strftime('%Y%m%d%H') for i in range(12)]
+        if cur_h not in h:                                   # 이번 정시 실황이 아직이면 직전 정시부터
+            last12 = [(now - timedelta(hours=i + 1)).strftime('%Y%m%d%H') for i in range(12)]
+        r12 = round(sum(h[k][1] or 0 for k in last12), 1) if all(k in h for k in last12) else None
+        day_keys = [today + f'{x:02d}' for x in range(1, now.hour + 1) if (today + f'{x:02d}') <= max(h or [''])]
+        rday = (round(sum(h[k][1] or 0 for k in day_keys), 1) if all(k in h for k in day_keys) else None) if day_keys else 0.0
+        # 오늘 최고/최저 — 오늘 실황 기록 + 남은 시각 예보(단기 TMP·TMX·TMN). 오늘 0시부터 기록이 다 있어야 낸다
+        obs_t = [h[k][0] for k in sorted(h) if k.startswith(today) and h[k][0] is not None]
+        full = all((today + f'{x:02d}') in h for x in range(0, int(max(h)[8:10]) + 1)) if h and max(h).startswith(today) else False
+        fc_t = [num(vf[k].get('TMP')) for k in vf if k.startswith(today) and k > max(h or [''])] + \
+               [num(vf[k].get('TMX')) for k in vf if k.startswith(today) and vf[k].get('TMX')] + \
+               [num(vf[k].get('TMN')) for k in vf if k.startswith(today) and vf[k].get('TMN')]
+        ts = [x for x in obs_t + fc_t if x is not None]
+        ic, tx = (rows[0]['ic'], rows[0]['wx']) if rows else sky_pty(None, o.get('pty', 0), now.hour)
+        body_g[gk] = {'base': o['base'], 't': o['t'], 'rn1': o.get('rn1', 0), 'reh': o.get('reh'), 'wsd': o.get('wsd'), 'vec': o.get('vec'),
+                      'pty': o.get('pty', 0), 'ic': ic, 'wx': tx, 'fl': feels_like(o['t'], o.get('reh'), o.get('wsd')),
+                      'r12': r12, 'rday': rday, 'tmax': max(ts) if full and ts else None, 'tmin': min(ts) if full and ts else None,
+                      'pop': max([r['pop'] for r in rows if r['pop'] is not None] or [0]), 'hr': rows}
+    if not body_g:
         print('  · 읍·면·동 날씨: 받은 격자 없음 — 이전 파일 유지')
         return None
-    keep = {(now - timedelta(hours=h)).strftime('%Y%m%d%H') for h in range(3)}
-    cache = {k: v for k, v in cache.items() if (k[0] == 'n' and k[-10:] in keep) or (k[0] == 'f' and k.endswith(fb_date + fb_time))}
-    try:
-        _atomic_write_text(EMD_CACHE_PATH, json.dumps(cache, ensure_ascii=False))
-    except Exception:
-        pass
-    body = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'fcst': fb_time[:2] + ':30',
-            'g': {f'{g[0]},{g[1]}': v for g, v in res.items() if v}}
-    _atomic_write_text(EMD_WX_PATH, '/* 구·읍·면·동 날씨(기상청 초단기실황·초단기예보, 5km 격자) — tools/update_data.py 가 만든다 */\n'
+    # 기록 정리 — 실황 기록은 30시간, 응답 캐시는 지금 쓰는 발표분만
+    keep_h = (now - timedelta(hours=30)).strftime('%Y%m%d%H')
+    hist = {gk: {k: v for k, v in h.items() if k >= keep_h} for gk, h in hist.items()}
+    keep_n = {(now - timedelta(hours=x)).strftime('%Y%m%d%H') for x in range(3)}
+    cache = {k: v for k, v in cache.items() if (k[0] == 'n' and k[-10:] in keep_n)
+             or (k[0] == 'u' and k.endswith(fb_date + fb_time)) or (k[0] == 'v' and k.endswith(vb_date + vb_time))}
+    for path, obj in ((EMD_CACHE_PATH, cache), (EMD_HIST_PATH, hist)):
+        try:
+            _atomic_write_text(path, json.dumps(obj, ensure_ascii=False, separators=(',', ':')))
+        except Exception:
+            pass
+    body = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'fcst': fb_time[:2] + ':30', 'vfcst': vb_time[:2] + ':00', 'g': body_g}
+    _atomic_write_text(EMD_WX_PATH, '/* 구·읍·면·동 날씨(기상청 초단기실황·초단기예보·단기예보, 5km 격자) — tools/update_data.py 가 만든다 */\n'
                        'window.EMD_WX = ' + json.dumps(body, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    print(f'  ✓ 읍·면·동 날씨: 격자 {ok}/{len(grids)}곳 실황 · 예보 {sum(1 for v in res.values() if "f" in v)}곳')
-    return ok
+    n12 = sum(1 for v in body_g.values() if v['r12'] is not None)
+    print(f'  ✓ 읍·면·동 날씨: 격자 {len(body_g)}/{len(grids)}곳 · 12시간 누적 계산 가능 {n12}곳')
+    return len(body_g)
 
 
 def main():
