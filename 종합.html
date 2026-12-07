@@ -567,7 +567,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       w.rep = a.m.st; w.tmax = s.tmax; w.tmin = s.tmin;
       if ((s.forecast||[]).length) w.hr = s.forecast.slice(0, 12).map(function(x){ return { h:parseInt(x.hour, 10), t:x.temp, fl:x.feels, rn:x.rain, pop:x.pop, ws:x.wind, vec:x.deg, wx:x.weather, ic:x.icon }; });
       return w; }
-    w.t = o.ta; w.base = a.base;
+    w.t = o.ta; w.base = a.base; w.wss = o.wss;
     if (o.hm!=null) w.reh = Math.round(o.hm);
     if (o.ws10!=null) w.wsd = o.ws10;
     if (o.wd10!=null) w.vec = o.wd10;
@@ -596,9 +596,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       if (f.length) h += '<div class="fc">'+f.map(function(r){ var wet = r.rn>0 || /비|눈|소나기/.test(r.wx||'');
           return '<div><span>'+(+r.h)+'시</span>'+(r.t==null?'-':'<b'+(r.t<0?' style="color:var(--blue)"':'')+'>'+num(r.t,0)+'°</b>')
             +'<br><span style="border:0;color:'+(wet?'var(--blue)':'#5f6d85')+'">'+(r.rn>0 ? num(r.rn)+'mm' : (wet ? esc(r.wx) : '-'))+'</span></div>'; }).join('')+'</div>';
-      h += w.rep ? '<div class="nt">'+esc(w.rep)+' 대표 관측소('+esc(w.aws)+')가 있는 곳이라 '+esc(w.rep)+' 대표 날씨와 같은 값입니다.</div>'
-        : w.aws ? '<div class="nt">지금 값은 '+esc(w.aws)+' 관측소 실측 '+esc(w.base||'')+'. 예보는 기상청 5km 격자 예보 '+esc(wx.fcst||'')+' 발표입니다.</div>'
-        : '<div class="nt">기상청 초단기실황 '+esc(w.base||'')+' · 예보 '+esc(wx.fcst||'')+' 발표. 5km 격자 값이라 이웃 읍·면·동과 같게 나올 수 있습니다.</div>';
+      h += '<div class="nt">'+(w.rep ? esc(w.rep)+' 대표 관측소('+esc(w.aws)+')가 있는 곳이라 '+esc(w.rep)+' 대표 날씨와 같은 값입니다.'
+        : w.aws ? '지금 값은 '+esc(w.aws)+' 관측소 실측값입니다('+esc(w.base||'')+').<br>예보는 기상청 5km 격자 예보입니다('+esc(wx.fcst||'')+' 발표).'
+        : '기상청 초단기실황 '+esc(w.base||'')+', 예보 '+esc(wx.fcst||'')+' 발표입니다.<br>5km 격자 값이라 이웃 읍·면·동과 같게 나올 수 있습니다.')+'</div>';
     }
     if (e.li && e.li.length) h += '<div class="li"><b>리</b> '+esc(e.li.join(', '))+'</div>';
     return h;
@@ -1051,6 +1051,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       s = { temp:w.t, icon:w.ic, weather:w.wx, feels:w.fl, humid:w.reh, effHumid:s.effHumid, wind:w.wsd, rain:w.rn1, cum12h:w.r12, tmax:w.tmax, tmin:w.tmin };
       f = (w.hr||[]).map(function(r){ return { hour:r.h+'시', temp:r.t, feels:r.fl, rain:r.rn, pop:r.pop, wind:r.ws, deg:r.vec, weather:r.wx, icon:r.ic }; });
       o = { base_time:w.base }; day = w.rday; deg = w.vec;
+      if (w.aws && !w.rep && w.wss!=null) gw = { wss:w.wss };   // 동 안 관측소가 잰 순간풍속
       title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 대표 날씨로</button>';
     }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
@@ -1061,10 +1062,12 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="mc"><span>풍향</span><b>'+esc(s.windDir||dirName(deg)||'-')+' '+arrow(deg)+'</b></div></div></div>'
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
       /* 읍·면·동 값의 출처 — 격자 값이라 이웃과 같을 수 있다는 것과, 관서 관측값을 빌려 쓴 칸 */
-      + (E ? '<div class="emd-src">'+(E.w.rep ? esc(E.w.rep)+' 대표 관측소('+esc(E.w.aws)+')가 있는 곳이라 지금 값과 예보 모두 '+esc(E.w.rep)+' 대표 날씨와 같습니다.' : E.w.aws ? '지금 값은 이 동에 있는 '+esc(E.w.aws)+' 관측소 실측값이고, 시간대별 예보는 기상청 5km 격자 예보입니다.' : '기상청 5km 격자 값입니다. 이웃 읍·면·동과 같게 나올 수 있습니다.')
-          + (E.w.rep ? '' : ' 순간풍속·실효습도는 '+esc(n)+' 관서 관측값입니다.')
-          + (!E.w.rep && (E.w.r12==null || E.w.tmax==null) ?' 누적 강수·최고·최저는 서버 기록이 하루치 모이면 나옵니다.' : '')
-          + (E.e.li && E.e.li.length ? '<br><b style="color:var(--ink2)">리</b> '+esc(E.e.li.join(', ')) : '') + '</div>' : '')
+      /* 한 문장에 한 줄 */
+      + (E ? '<div class="emd-src">'+(E.w.rep ? [esc(E.w.rep)+' 대표 관측소('+esc(E.w.aws)+')가 있는 곳이라 지금 값과 예보 모두 '+esc(E.w.rep)+' 대표 날씨와 같습니다.']
+            : E.w.aws ? ['지금 값은 이 동에 있는 '+esc(E.w.aws)+' 관측소 실측값입니다.', '시간대별 예보는 기상청 5km 격자 예보입니다.', '실효습도는 격자 자료에 없어 '+esc(n)+' 관서 값을 씁니다.']
+            : ['기상청 5km 격자 값입니다.', '이웃 읍·면·동과 같게 나올 수 있습니다.', '순간풍속·실효습도는 격자 자료에 없어 '+esc(n)+' 관서 값을 씁니다(순간풍속은 관서 최대).'])
+          .concat(!E.w.rep && (E.w.r12==null || E.w.tmax==null) ? ['누적 강수·최고·최저는 서버 기록이 하루치 모이면 나옵니다.'] : [])
+          .concat(E.e.li && E.e.li.length ? ['<b style="color:var(--ink2)">리</b> '+esc(E.e.li.join(', '))] : []).join('<br>') + '</div>' : '')
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; bindOff(); return; }
