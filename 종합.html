@@ -617,8 +617,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
           return '<div><span>'+(+r.h)+'시</span>'+(r.t==null?'-':'<b'+(r.t<0?' style="color:var(--blue)"':'')+'>'+num(r.t,0)+'°</b>')
             +'<br><span style="border:0;color:'+(wet?'var(--blue)':'#5f6d85')+'">'+(r.rn>0 ? num(r.rn)+'mm' : (wet ? esc(r.wx) : '-'))+'</span></div>'; }).join('')+'</div>';
       h += '<div class="nt">'+(w.rep ? esc(w.rep)+' 대표 관측소('+esc(w.aws)+')가 있는 곳이라 '+esc(w.rep)+' 대표 날씨와 같은 값입니다.'
-        : w.aws ? '지금 값은 '+esc(w.aws)+' 관측소 실측값입니다('+esc(w.base||'')+').<br>예보는 기상청 5km 격자 예보입니다('+esc(wx.fcst||'')+' 발표).'
-        : '기상청 초단기실황 '+esc(w.base||'')+', 예보 '+esc(wx.fcst||'')+' 발표입니다.<br>5km 격자 값이라 이웃 읍·면·동과 같게 나올 수 있습니다.')+'</div>';
+        : w.aws ? '실황 '+esc(w.aws)+' 관측소 '+esc(w.base||'')+'<br>예보 격자 예보 '+esc(wx.fcst||'')+' 발표'
+        : '실황 격자 값 '+esc(w.base||'')+', 예보 격자 예보 '+esc(wx.fcst||'')+' 발표<br>격자 값은 기상청이 5km 칸마다 계산한 날씨라 같은 칸의 이웃 동은 값이 같습니다.')+'</div>';
     }
     return h;
   }
@@ -1085,20 +1085,21 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     var src = '';
-    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<span><b>'+k+'</b> '+v+'</span>'); }, GRID = '<i title="이웃 읍·면·동과 같게 나올 수 있습니다">기상청 5km 격자</i>';
+    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<span><b>'+k+'</b> '+v+'</span>'); }, GRID = '격자 값';   /* 말 맞춤 — '격자 값'(기상청 5km 칸 계산값) · '○○ 관측소'(측정값) */
       if (W0.rep) ln.push('<span>'+esc(W0.rep)+' 대표 관측소'+(W0.aws!==W0.rep ? '('+esc(W0.aws)+')' : '')+' 값</span>');
       else {
-        if (W0.aws) { it('실황', esc(W0.aws)+' 관측소'); it('예보', GRID); }
-        else it('실황, 예보', GRID);
+        if (W0.aws) { it('실황', esc(W0.aws)+' 관측소'); it('예보', '격자 예보'); }
+        else { it('실황', GRID); it('예보', '격자 예보'); }
         it('순간풍속', W0.aws ? esc(W0.aws)+' 관측소' : W0.gust ? esc(W0.gust.name)+' 관측소' : GUST_KM+'km 안 관측소 없음');
-        it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' 관측소' : '격자')+' 습도로 계산' : esc(n)+' 관서 값');
+        it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' 관측소' : '격자 값')+' 습도로 계산' : esc(n)+' 관서 값');
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '기록 모으는 중');
       }
       /* ⓘ 누르면 왜 이런 기준인지(1분마다 다시 그려도 펼친 채로 둔다) */
       var why = W0.rep ? ['관서 대표 날씨, 상황판과 숫자가 같도록 지금 값과 예보 모두 대표 관측소 값을 씁니다.']
-        : ['<b>실황</b> 동 안에 기상청 관측소가 있으면 그 관측소가 잰 값을 씁니다. 없으면 기상청이 5km 칸마다 계산한 값(초단기실황)을 씁니다. 같은 칸에 든 이웃 동은 값이 같습니다.',
-           '<b>예보</b> 관측소는 예보를 내지 않습니다. 동이 속한 5km 칸의 초단기예보(6시간)와 단기예보(7~12시간)를 씁니다.',
-           '<b>순간풍속</b> 기상청 격자 자료에는 순간풍속이 없어서, 동 가운데에서 '+GUST_KM+'km 안에 있는 가장 가까운 관측소 값을 씁니다.',
+        : ['<b>격자 값</b> 기상청이 충북을 가로세로 5km 칸으로 나눠 칸마다 계산한 날씨입니다. 관측소가 없는 곳도 알 수 있지만, 같은 칸에 든 이웃 동은 값이 같습니다.',
+           '<b>관측소</b> 기상청 관측소가 그 자리에서 잰 값입니다. 격자 값보다 정확해서, 동 안에 관측소가 있으면 실황은 관측소 값을 씁니다.',
+           '<b>예보</b> 관측소는 예보를 내지 않아서 예보는 늘 격자 예보입니다(6시간까지 초단기예보, 그 뒤 단기예보).',
+           '<b>순간풍속</b> 격자 값에는 순간풍속이 없어서, 동 가운데에서 '+GUST_KM+'km 안에 있는 가장 가까운 관측소 값을 씁니다.',
            '<b>실효습도</b> 같은 시각 습도 5일치로 계산하는 건조 지표입니다(기상청 식). 이곳 습도 기록이 5일치 모이기 전에는 관서 값을 씁니다.'];
       src = '<div class="emd-src"><button type="button" class="why" id="emdWhy" aria-expanded="'+(emdWhyOpen?'true':'false')+'" title="왜 이런 기준인지">자료 기준 <span class="i">ⓘ</span></button>'+ln.join('')+'</div>'
         + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.join('<br>')+'</div>'; }
