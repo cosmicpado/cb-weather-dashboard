@@ -357,11 +357,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
 /* 지도 도형을 누르면 브라우저가 그리는 검은 포커스 테두리 — 고른 곳은 파란 테두리로 따로 보여 주므로 끈다 */
 .leaflet-container path.leaflet-interactive:focus{outline:none}
-.emd-src{margin:14px 16px 0;font-size:13px;color:var(--ink3);line-height:1.6;display:flex;flex-wrap:wrap;column-gap:22px;row-gap:2px}
+.emd-src{margin:14px 16px 12px;font-size:13px;color:var(--ink3);line-height:1.6;display:flex;flex-wrap:wrap;column-gap:22px;row-gap:2px}
 .emd-src b{color:var(--ink2);font-weight:600}.emd-src i{font-style:normal}
 .emd-src .why{all:unset;cursor:pointer;font-weight:700;color:var(--ink2);white-space:nowrap}.emd-src .why .i{font-weight:500;margin-left:2px}
 .emd-src .why:focus-visible{outline:2px solid var(--ink2);outline-offset:2px;border-radius:4px}
-.emd-why{margin:6px 16px 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--ink2);line-height:1.6}.emd-why[hidden]{display:none}.emd-why b{color:var(--ink);margin-right:6px}
+.emd-why{margin:6px 16px 16px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--ink2);line-height:1.6;display:grid;grid-template-columns:auto 1fr;column-gap:12px}.emd-why[hidden]{display:none}.emd-why b{color:var(--ink);white-space:nowrap}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
 .fmap-near .emd-lb.gu{display:none}
 
@@ -672,9 +672,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         var bb = L.latLngBounds(e.r[0][0]), area = (bb.getNorth()-bb.getSouth()) * (bb.getEast()-bb.getWest());
         labels.push({ e:e, area:area, m: L.marker(e.p, { interactive:false, keyboard:false, icon: emdLabel(e, null) }).addTo(emd) });
       });
-      /* 구가 둘인 관서(청주동부·청주서부) — 구 경계는 굵은 실선, 둘째 구는 옅은 회색 바탕, 구 이름은 크게 */
-      (d.gu||[]).forEach(function(e, i){
-        L.polygon(e.r, { color:'#1f2937', weight:2.5, opacity:.9, fill: i===1, fillColor:'#475467', fillOpacity:.1, interactive:false }).addTo(emd);
+      /* 구가 둘인 관서(청주동부·청주서부) — 구 경계는 굵은 실선, 구 이름은 크게 */
+      (d.gu||[]).forEach(function(e){
+        L.polygon(e.r, { color:'#1f2937', weight:2.5, opacity:.9, fill:false, interactive:false }).addTo(emd);
         L.marker(e.p, { interactive:false, keyboard:false, zIndexOffset:-100, icon: L.divIcon({ className:'emd-lb gu', iconSize:null, html:'<span>'+esc(e.g)+'</span>' }) }).addTo(emd);
       });
       if (poly) poly.bringToFront(); emdZoom(); paintWx(); if (meAt) showMe(meAt[0], meAt[1]); });
@@ -1095,14 +1095,14 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '기록 모으는 중');
       }
       /* ⓘ 누르면 왜 이런 기준인지(1분마다 다시 그려도 펼친 채로 둔다) */
-      var why = W0.rep ? ['관서 대표 날씨, 상황판과 숫자가 같도록 지금 값과 예보 모두 대표 관측소 값을 씁니다.']
-        : ['<b>격자 값</b> 기상청이 충북을 가로세로 5km 칸으로 나눠 칸마다 계산한 날씨입니다. 관측소가 없는 곳도 알 수 있지만, 같은 칸에 든 이웃 동은 값이 같습니다.',
-           '<b>관측소</b> 기상청 관측소가 그 자리에서 잰 값입니다. 격자 값보다 정확해서, 동 안에 관측소가 있으면 실황은 관측소 값을 씁니다.',
-           '<b>예보</b> 관측소는 예보를 내지 않아서 예보는 늘 격자 예보입니다(6시간까지 초단기예보, 그 뒤 단기예보).',
-           '<b>순간풍속</b> 격자 값에는 순간풍속이 없어서, 동 가운데에서 '+GUST_KM+'km 안에 있는 가장 가까운 관측소 값을 씁니다.',
-           '<b>실효습도</b> 같은 시각 습도 5일치로 계산하는 건조 지표입니다(기상청 식). 이곳 습도 기록이 5일치 모이기 전에는 관서 값을 씁니다.'];
+      var why = W0.rep ? [['대표 관측소', '관서 대표 날씨, 상황판과 숫자가 같도록 예보까지 대표 값을 씀']]
+        : [['격자 값', '기상청이 5km 칸마다 계산한 날씨. 같은 칸의 이웃 동은 값이 같음'],
+           ['관측소', '그 자리에서 잰 값. 동 안에 있으면 실황에 씀'],
+           ['예보', '늘 격자 예보 (관측소는 예보를 내지 않음)'],
+           ['순간풍속', '격자 값에 없어 '+GUST_KM+'km 안 가장 가까운 관측소 값'],
+           ['실효습도', '습도 5일치로 계산(기상청 식). 기록이 5일치 모이기 전에는 관서 값']];
       src = '<div class="emd-src"><button type="button" class="why" id="emdWhy" aria-expanded="'+(emdWhyOpen?'true':'false')+'" title="왜 이런 기준인지">자료 기준 <span class="i">ⓘ</span></button>'+ln.join('')+'</div>'
-        + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.join('<br>')+'</div>'; }
+        + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.map(function(x){ return '<b>'+x[0]+'</b><span>'+x[1]+'</span>'; }).join('')+'</div>'; }
     function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } };
       var q = $('emdWhy'); if (q) q.onclick = function(){ emdWhyOpen = !emdWhyOpen; q.setAttribute('aria-expanded', emdWhyOpen?'true':'false'); $('emdWhyTx').hidden = !emdWhyOpen; }; }
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>' + src; bindOff(); return; }
