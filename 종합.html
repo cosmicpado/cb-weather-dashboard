@@ -262,6 +262,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .btn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px;color:var(--ink2);background:var(--card);cursor:pointer}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.aws-t[aria-pressed="true"]{background:#0e7490;border-color:#0e7490;color:#fff}
+.aws-zl>span{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:700 13px Pretendard,sans-serif;color:#0e7490;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .click{cursor:pointer}
 /* 하천 탭 */
 .rv2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
@@ -391,7 +393,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span><button class="btn loc" id="locBtn" type="button" title="지금 있는 곳의 읍·면·동 날씨">내 위치</button></span></div>
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
       <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b>
-        <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
+        <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn aws-t" data-aws type="button" aria-pressed="false" title="실황을 같은 AWS에서 가져오는 읍·면·동 묶음">AWS 구역</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
         <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div></div>
     </section>
     <div class="side">
@@ -574,7 +576,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
      예보·오늘 최고/최저는 기상청 동네예보(data-emd.js, 5km 칸). AWS 가 하나도 없으면 초단기실황 그대로.
      관서 대표 관측소가 있는 동은 관서 대표 날씨와 같은 값(예보까지)을 그대로 쓴다 */
   function emdWx(e, wx){
-    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = awsIn(e) || awsNear(e);
+    var pre = e.a!=null ? awsPts().filter(function(m){ return m.stn===e.a; })[0] : null;   // 경계 자료가 정해 둔 AWS(지도의 AWS 구역)
+    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = (pre && awsNow(pre)) || awsIn(e) || awsNear(e);
     if (!a) return g;
     var w = Object.assign({}, g||{}), o = a.o; w.aws = a.m.name;
     if (a.m.rep && inPolys(a.m.lat, a.m.lon, e.r)) { var s = station(a.m.st), so = s.obs || {}, aw = s.aws || {};
@@ -649,8 +652,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (hit) el.style.visibility = 'hidden'; else kept.push({ left:r.left-4, right:r.right+4, top:r.top-2, bottom:r.bottom+2 });
       });
     }
+    /* AWS 구역 — 실황을 같은 AWS 에서 가져오는 동 묶음의 바깥선(단추로 켜고 끈다). 고른 동의 구역은 굵게 */
+    var awz = L.layerGroup(), zones = [];
+    function awsZones(on){ if (on) awz.addTo(map); else awz.remove(); }
+    function zoneMark(a){ zones.forEach(function(z){ z.l.setStyle({ weight: z.a===a ? 4 : 2.5 }); }); }
     var picked = null;
     function pick(e){ if (picked) picked.setStyle({ color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fillOpacity:0 }); picked = null;
+      zoneMark(e ? e.a : null);
       /* 고른 동은 칸을 칠한다(관서는 굵은 선) — 선 = 관서, 칠한 칸 = 고른 동 */
       if (e && e.poly) { picked = e.poly.setStyle({ color:'#1d4ed8', weight:1.5, opacity:.9, dashArray:null, fillColor:'#3b82f6', fillOpacity:.22 }); }
       if (onPick) { if (e) loadEmdWx(function(){ if (alive) onPick(e); }); else onPick(null); } }
@@ -677,6 +685,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         L.polygon(e.r, { color:'#1f2937', weight:2.5, opacity:.9, fill:false, interactive:false }).addTo(emd);
         L.marker(e.p, { interactive:false, keyboard:false, zIndexOffset:-100, icon: L.divIcon({ className:'emd-lb gu', iconSize:null, html:'<span>'+esc(e.g)+'</span>' }) }).addTo(emd);
       });
+      var here = {}; ((RC.awsStations||{})[n]||[]).forEach(function(m){ here[m.stn] = 1; });
+      (d.aw||[]).forEach(function(z){
+        zones.push({ a:z.a, l: L.polygon(z.r, { color:'#0e7490', weight:2.5, opacity:.95, dashArray:'8 5', fill:false, interactive:false }).addTo(awz) });
+        if (here[z.a]) return;                       // 이 관서 AWS 는 지도에 이름표가 이미 있다
+        var big = null, ba = -1;                     // 이웃 관서 AWS 는 구역 안 가장 넓은 동 자리에 이름
+        d.list.forEach(function(e){ if (e.a!==z.a) return; var b = L.latLngBounds(e.r[0][0]), ar = (b.getNorth()-b.getSouth())*(b.getEast()-b.getWest()); if (ar > ba) { ba = ar; big = e; } });
+        if (big) L.marker(big.p, { interactive:false, keyboard:false, zIndexOffset:-50, icon: L.divIcon({ className:'aws-zl', iconSize:null, html:'<span>'+esc(z.n)+' AWS 구역</span>' }) }).addTo(awz);
+      });
+      awsZones(awsZoneOn);
       if (poly) poly.bringToFront(); emdZoom(); paintWx(); if (meAt) showMe(meAt[0], meAt[1]); });
     map.on('zoomend', emdZoom);
     /* 내 위치 — 파란 점을 찍고 그 읍·면·동 날씨 팝업을 연다(위치는 이 브라우저 안에서만 쓰고 어디에도 보내지 않는다) */
@@ -710,9 +727,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }
     redraw();
     setTimeout(function(){ map.invalidateSize(); }, 50);
-    return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, remove:function(){ alive = false; map.remove(); } };
+    return { name:n, map:map, base:base, aws:awsZones, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, remove:function(){ alive = false; map.remove(); } };
   }
   /* 지도 칸 안의 관서 확대 지도 — focus = 보고 있는 관서(없으면 도 전체 지도) */
+  var awsZoneOn = false;   /* 관서 지도 'AWS 구역' 단추 — 켠 상태는 관서를 바꾸거나 크게 봐도 이어진다 */
+  function bindAwsBtn(root, get){ root.querySelectorAll('[data-aws]').forEach(function(bt){
+    bt.setAttribute('aria-pressed', awsZoneOn ? 'true' : 'false');
+    bt.onclick = function(){ awsZoneOn = !awsZoneOn; document.querySelectorAll('[data-aws]').forEach(function(x){ x.setAttribute('aria-pressed', awsZoneOn ? 'true' : 'false'); }); var m = get(); if (m) m.aws(awsZoneOn); }; }); }
   var focus = null, fIn = null, emdSel = null;   /* emdSel = 관서 지도에서 고른 읍·면·동 {st, e} — 오른쪽 '현재 실황'이 그곳 값을 보여 준다 */
   function renderFocus(){
     var on = !!focus && !!window.L;
@@ -725,15 +746,17 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     $('fBack').onclick = function(){ focus = null; renderFocus(); renderNow(); };
     $('fwrap').querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fIn) fIn.base(bt.getAttribute('data-bm')); }; });
     $('fBig').onclick = function(){ focusMap(focus); };
+    bindAwsBtn($('fwrap'), function(){ return fIn; });
   }
   /* ⛶ 크게 — 같은 지도를 팝업으로 */
   function focusMap(n){
     var fm = null;
-    var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="btn" data-bm="Base">일반</button><button class="btn" data-bm="Hybrid">위성</button>'
+    var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="btn" data-bm="Base">일반</button><button class="btn" data-bm="Hybrid">위성</button><button class="btn aws-t" data-aws type="button" aria-pressed="false">AWS 구역</button>'
       + '<span style="margin-left:auto;font-size:13.5px;color:var(--ink3)">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소</span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
       function(){ if (fm) fm.remove(); });
     fm = makeFocus(body.querySelector('#fmap'), n);
     body.querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fm) fm.base(bt.getAttribute('data-bm')); }; });
+    bindAwsBtn(body, function(){ return fm; });
   }
   /* 내 위치 — 브라우저 위치(GPS)로 관서를 찾아 관서 지도를 열고, 그 읍·면·동 날씨 팝업을 띄운다.
      위치는 이 브라우저 안에서만 계산하고 서버로 보내거나 저장하지 않는다. https 주소에서만 된다(브라우저 규칙) */
