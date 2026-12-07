@@ -170,7 +170,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .cur .cg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mc{background:var(--soft);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
 .mc span{font-size:13.5px;color:var(--ink3);font-weight:500;display:flex;justify-content:space-between;gap:6px}.mc span i{font-style:normal;font-weight:500}
-.mc b{font-size:22px;font-weight:700;margin-top:2px}.rain.drl{grid-template-columns:minmax(80px,auto) 1fr}.drl .rl{white-space:nowrap}.drl .dv{grid-column:2/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);min-width:0}.drl .tag{padding:2px 10px;flex:none}.mc b small{font-size:13.5px;color:var(--ink3);margin-left:2px;font-weight:500}
+.mc b{font-size:22px;font-weight:700;margin-top:2px}.fsrc{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px}
+.rain.drl{grid-template-columns:minmax(80px,auto) 1fr}.drl .rl{white-space:nowrap}.drl .dv{grid-column:2/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);min-width:0}.drl .tag{padding:2px 10px;flex:none}.mc b small{font-size:13.5px;color:var(--ink3);margin-left:2px;font-weight:500}
 .ar{display:inline-block;width:16px;height:16px;vertical-align:-2px;color:var(--brand);flex:none}.mc b .ar{width:18px;height:18px;margin-left:4px;vertical-align:-3px}
 .rain{display:grid;grid-template-columns:80px repeat(3,1fr);gap:8px;align-items:center;margin:8px 16px 0;background:var(--soft);border-radius:10px;padding:8px 12px}
 .rain .rl{font-weight:700;font-size:15px}.rain small{display:block;font-size:13.5px;color:var(--ink3);font-weight:500}.rain b{font-size:19px;font-weight:700}.rain b i{font-style:normal;font-size:13.5px;color:var(--ink3);margin-left:2px}
@@ -360,11 +361,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
 /* 지도 도형을 누르면 브라우저가 그리는 검은 포커스 테두리 — 고른 곳은 파란 테두리로 따로 보여 주므로 끈다 */
 .leaflet-container path.leaflet-interactive:focus{outline:none}
-.emd-src{margin:14px 16px 12px;font-size:13px;color:var(--ink3);line-height:1.6;display:flex;flex-wrap:wrap;column-gap:22px;row-gap:2px}
-.emd-src b{color:var(--ink2);font-weight:600}.emd-src i{font-style:normal}
-.emd-src .why{all:unset;cursor:pointer;font-weight:700;color:var(--ink2);white-space:nowrap}.emd-src .why .i{font-weight:500;margin-left:2px}
-.emd-src .why:focus-visible{outline:2px solid var(--ink2);outline-offset:2px;border-radius:4px}
-.emd-why{margin:6px 16px 16px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--ink2);line-height:1.6;display:grid;grid-template-columns:auto 1fr;column-gap:12px}.emd-why[hidden]{display:none}.emd-why b{color:var(--ink);white-space:nowrap}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
 .fmap-near .emd-lb.gu{display:none}
 
@@ -1091,7 +1087,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     return ' <i style="cursor:help'+(f?';color:var(--ink);font-weight:500':'')+'" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35%, 경보 기준 25%">'+dot+'실효 '+e+'%</i>';
   }
   /* 관서 지도에서 고른 읍·면·동의 격자 날씨(data-emd.js) — 없거나 다른 관서를 보고 있으면 null */
-  var emdWhyOpen = false;   /* 읍·면·동 '자료 기준' 설명을 펼쳤나 */
   function emdCur(){
     if (!emdSel || !focus || emdSel.st !== focus) return null;
     var w = emdWx(emdSel.e, window.EMD_WX);
@@ -1119,44 +1114,18 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       : dSoon ? '지금은 가능, '+esc(dSoon.hour)+'부터 풍속 10m/s 이상 예상' : '호우·대설 특보 없음, 풍속 10m/s 미만';
     var drone1 = '<div class="rain drl"><span class="rl">소방드론</span><div class="dv"><span class="tag" style="'+tagSt(dsp.length||dWind ? 'var(--sev)' : dSoon ? 'var(--warn)' : 'var(--ok)')+'">'
       + (dsp.length||dWind ? '비행 제한' : dSoon ? '주의' : '비행 가능')+'</span><span>'+dWhy+'</span></div></div>';
-    var obsAt = E ? (E.w.aws ? esc(E.w.aws)+' AWS ' : '') : (((RC.awsRep||{})[n]||{}).name ? esc(RC.awsRep[n].name)+' AWS ' : '');   // 어느 AWS 값인지 관측 시각 옆에
+    var obsAt = E ? (E.w.aws ? esc(E.w.aws)+' AWS ' : '기상청 초단기실황 ') : (((RC.awsRep||{})[n]||{}).name ? esc(RC.awsRep[n].name)+' AWS ' : '');   // 어느 AWS 값인지 관측 시각 옆에
     var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' '+obsAt+'관측</span></div>'
       + '<div class="cur"><div class="big"><div class="t">'+num(s.temp)+'<small>°C</small></div><div class="wx">'+esc(s.icon||'')+' '+esc(s.weather||'')+' · 체감 '+num(s.feels,0)+'°</div></div>'
       + '<div class="cg"><div class="mc"><span>습도'+effTag(s.effHumid)+'</span><b>'+(s.humid!=null?Math.round(s.humid):'-')+'<small>%</small></b></div>'
-      + '<div class="mc"><span>풍속'+(gw.wss!=null?' <i>순간 '+num(gw.wss)+'</i>':'')+'</span><b>'+num(s.wind)+'<small>m/s</small></b></div>'
+      + '<div class="mc"><span>풍속'+(gw.wss!=null?' <i title="'+(E ? '실황과 같은 AWS의 순간풍속' : '관서 안 AWS 중 가장 센 순간풍속'+(gw.station?' ('+esc(gw.station)+')':''))+'">순간 '+num(gw.wss)+'</i>':'')+'</span><b>'+num(s.wind)+'<small>m/s</small></b></div>'
       + '<div class="mc"><span>풍향</span><b>'+esc(s.windDir||dirName(deg)||'-')+' '+arrow(deg)+'</b></div></div></div>'
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
       + drone1   // 소방드론 — 강수량 줄과 같은 모양의 한 줄
-      + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
+      + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간 <small class="fsrc">기상청 동네예보</small></h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
-    var src = '', ln = [], why, it = function(k, v){ ln.push('<span><b>'+k+'</b> '+v+'</span>'); }, FC = '기상청 동네예보';   /* 기상청 용어 그대로 — AWS · 동네예보 */
-    if (!E || E.w.rep) {
-      /* 관서 대표 날씨(대표 관측소가 있는 동도 같은 값) */
-      var RP = ((RC.awsRep||{})[n]||{}).name || '';
-      it('예보', FC);
-      if (E) it('순간풍속', esc(E.w.aws)+' AWS'); else if (gw.station) it('순간풍속', esc(gw.station)+' AWS (관서 최대)');
-      it('실효습도', esc(RP)+' AWS 습도로 계산');
-      why = [['실황', '관서 대표 관측소 AWS가 1분마다 잰 값. 대표 관측소는 네이버 지역 날씨와 숫자가 맞는 곳으로 정함'],
-             ['예보', '기상청 동네예보. 5km 칸별 예보로, 6시간까지 초단기예보, 그 뒤 단기예보'],
-             E ? ['순간풍속', '이 동의 AWS 값. 관서 대표 날씨는 관서 안 AWS 중 가장 센 값이라 다를 수 있음']
-               : ['순간풍속', '관서 안 AWS 중 가장 센 값. 대표 관측소 하나만 보면 관할의 센 돌풍을 놓칠 수 있어서'],
-             ['실효습도', '대표 관측소 습도 5일치로 계산(기상청 식)']];
-    } else { var W0 = E.w;
-      if (!W0.aws) it('실황', '기상청 초단기실황');
-      it('예보', FC);
-      it('실효습도', W0.eh!=null ? (W0.aws ? esc(W0.aws)+' AWS' : '')+' 습도로 계산' : esc(n)+' 관서 값');
-      if (W0.r12==null || W0.tmax==null) it(W0.r12==null ? '누적 강수, 최고·최저' : '최고·최저', '기록 모으는 중');
-      why = [['실황', W0.aws ? '기상청 AWS(자동기상관측소)가 1분마다 잰 값. 동 안에 AWS가 있으면 그 값, 없으면 가장 가까운 AWS 값(날씨누리 현재 날씨와 같은 방식)'
-                             : '쓸 수 있는 AWS 값이 없어 기상청 초단기실황(5km 칸별 정시 값)'],
-             ['예보', '기상청 동네예보. 5km 칸별 예보로, 6시간까지 초단기예보, 그 뒤 단기예보'],
-             ['실효습도', '실황과 같은 AWS의 습도 5일치로 계산(기상청 식). 기록이 5일치 모이기 전에는 관서 값']];
-    }
-    /* ⓘ 누르면 왜 이런 기준인지(1분마다 다시 그려도 펼친 채로 둔다) */
-    src = '<div class="emd-src"><button type="button" class="why" id="emdWhy" aria-expanded="'+(emdWhyOpen?'true':'false')+'" title="왜 이런 기준인지">자료 기준 <span class="i">ⓘ</span></button>'+ln.join('')+'</div>'
-      + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.map(function(x){ return '<b>'+x[0]+'</b><span>'+x[1]+'</span>'; }).join('')+'</div>';
-    function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } };
-      var q = $('emdWhy'); if (q) q.onclick = function(){ emdWhyOpen = !emdWhyOpen; q.setAttribute('aria-expanded', emdWhyOpen?'true':'false'); $('emdWhyTx').hidden = !emdWhyOpen; }; }
-    if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>' + src; bindOff(); return; }
+    function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
+    if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; bindOff(); return; }
     var ts = f.map(function(x){ return +x.temp; }), mx = Math.max.apply(null, ts), mn = Math.min.apply(null, ts), W = f.length*100;
     var pts = f.map(function(x,i){ return [i*100+50, 26+(mx-(+x.temp))/((mx-mn)||1)*44]; });
     var line = pts.map(function(p){ return p.join(','); }).join(' ');
@@ -1170,7 +1139,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + row('강수확률', f.map(function(x){ var p=x.pop!=null?+x.pop:0; return '<b'+(p>=60?' class="hi"':'')+'>'+(x.pop!=null?x.pop:'-')+'%</b><i class="pb"><i style="width:'+p+'%"></i></i>'; }), 'pp')
       + row('바람', f.map(function(x){ return '<i class="wc">'+arrow(x.deg)+'</i>'+num(x.wind); }), 'wd')
       + '</div>';
-    $('now').innerHTML = h + src; bindOff();
+    $('now').innerHTML = h; bindOff();
     /* 점·기온 숫자는 늘어난 그래프 위에 HTML 로(원·글자가 찌그러지지 않게). 가장 높은 시각 빨강 · 낮은 시각 파랑 */
     var box = $('gsv').parentNode;
     pts.forEach(function(p,i){ var x = 'calc(100% * '+(p[0]/W)+')';
