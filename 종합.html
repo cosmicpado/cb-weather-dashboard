@@ -261,7 +261,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .txt{white-space:pre-wrap;line-height:1.7;font-size:14.5px;color:var(--ink2);max-height:520px;overflow:auto}
 .foot{font-size:14.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:12px}
 /* 팝업 */
-.mbg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:9500;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.mbg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:9500;display:flex;align-items:flex-start;justify-content:center;padding:calc(4vh + env(safe-area-inset-top,0px)) 16px calc(4vh + env(safe-area-inset-bottom,0px));overflow:auto}   /* 아이폰: 창 윗줄이 상태 표시줄(시계·배터리) 밑으로 들어가 흐리게 보이지 않게 */
 .mdl{background:var(--card);border-radius:16px;max-width:860px;width:100%;box-shadow:0 30px 80px rgba(16,24,40,.35)}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px;border-bottom:1px solid var(--line)}
 .mh h3{font-size:17px;font-weight:700;flex:1;min-width:0}.mh .btns.top{margin:0;flex-wrap:nowrap}.mh .btns.top .btn{padding:8px 12px;white-space:nowrap}.mh button{border:0;background:var(--soft);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer;flex:none}
