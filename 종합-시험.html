@@ -211,7 +211,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .bm-ctl{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.3);overflow:hidden}.bm-ctl button{border:0;background:#fff;color:#344054;font:700 13.5px Pretendard,sans-serif;padding:7px 11px;cursor:pointer}.bm-ctl button.on{background:#1d4ed8;color:#fff}
 .fdong{display:inline-flex;align-items:center;gap:6px}.fdong select{font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:180px;cursor:pointer}.fdong .btn{padding:7px 10px}.fbar b{font-size:15px;font-weight:700;white-space:nowrap}.fbm{margin-left:auto;display:flex;gap:6px}
 .bm-ctl .bigb{display:none}   /* 크게 보기는 휴대폰에서만(PC 는 카드 지도가 이미 크고, 창에서는 오른쪽 카드가 바뀌지 않는다) */
-.scope .locT{display:none}
+.scope .locT{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer}.scope .locT .ic{width:18px;height:18px}
+.scope .locT:hover{background:var(--ui-card)}.scope .locT.busy{opacity:.5;cursor:wait}
 #fmapIn{height:680px;border-radius:12px;overflow:hidden;background:#e8f0fa}
 .fleg{font-size:13.5px;color:var(--ink3);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}.fleg span{display:inline-flex;align-items:center;gap:6px}
 .fleg .lg-dot{width:11px;height:11px;border-radius:50%;background:#37bb62;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35)}
@@ -343,8 +344,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   .ch{flex-wrap:wrap}.ch span{text-align:left}
   .band .st b{font-size:24px}.bsum .s{font-size:13.5px}
   .fbar{flex-wrap:wrap}.fbm{margin-left:0}#fmapIn{height:420px}.bm-ctl .bigb{display:block;font-size:15px;padding:7px 10px;border-left:1px solid #e4e7ec}
-  .scope .locT{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer}.scope .locT .ic{width:19px;height:19px}
-  #locBtn{display:none}   /* 휴대폰은 윗줄 관서 칸 옆 위치 단추를 쓴다 */
+  .scope .locT{width:40px;height:40px}.scope .locT .ic{width:19px;height:19px}
   html.hd-slim .scope .locT{height:32px;width:36px}
   .now .m{grid-template-columns:repeat(2,auto)}
   .riv .r{grid-template-columns:1fr 64px 60px 42px}
@@ -366,7 +366,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .emd-pop .nt{margin-top:8px;font-size:13px;color:#5f6d85}
 /* 내 위치 */
 .chr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
-.btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
+.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
 /* 지도 도형을 누르면 브라우저가 그리는 검은 포커스 테두리 — 고른 곳은 파란 테두리로 따로 보여 주므로 끈다 */
 .leaflet-container path.leaflet-interactive:focus{outline:none}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
@@ -395,7 +395,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   <div class="band" id="band"></div>
   <div class="main">
     <section class="card c-map">
-      <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span><button class="btn loc" id="locBtn" type="button" title="지금 있는 곳의 읍·면·동 날씨"><span class="lic"></span><span class="lt">내 위치</span></button></span></div>
+      <div class="ch"><h3>충청북도 관서 상황도</h3><span class="chr"><span id="locMsg" class="locmsg" role="status"></span><span id="mapHint">클릭 시 관서 지도</span></span></div>
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
       <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn fback" id="fBack" type="button" title="충북 전체 지도로" aria-label="충북 전체 지도로">←</button><b id="fTitle"></b><span class="fdong" id="fDong" hidden></span>
         <span class="fbm" id="fbarR"></span></div>
@@ -799,11 +799,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   function renderFocus(){
     var on = !!focus && !!window.L;
     $('fwrap').hidden = !on; $('svg').parentNode.style.display = on ? 'none' : '';
-    /* 관서 지도를 열면 한 줄로 — 상황도 제목 줄은 숨기고 내 위치(안내 글 포함)를 관서 지도 줄 오른쪽으로 옮긴다 */
+    /* 관서 지도를 열면 한 줄로 — 상황도 제목 줄은 숨긴다 */
     var card = $('fwrap').parentNode, home = card.querySelector('.ch .chr'), right = $('fbarR');
     card.classList.toggle('fopen', on);
-    if (on) { right.appendChild($('locMsg')); right.appendChild($('locBtn')); }
-    else { home.insertBefore($('locMsg'), $('mapHint')); home.appendChild($('locBtn')); }
+    if (on) right.appendChild($('locMsg')); else home.insertBefore($('locMsg'), $('mapHint'));   // 위치 안내 글은 보이는 지도 줄에
     if (!on) { emdSel = null; if (fIn) { fIn.remove(); fIn = null; $('fmapIn').innerHTML = ''; } return; }
     $('fTitle').textContent = focus + ' 관서 지도';
     if (!fIn || fIn.name !== focus) { newFocus(); }
@@ -830,12 +829,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     return best;
   }
   function locateMe(){
-    var b = $('locBtn');
+    var b = $('locTop');
     if (!navigator.geolocation) return locMsg('이 브라우저는 위치 정보를 지원하지 않습니다');
     if (window.isSecureContext === false) return locMsg('위치는 https 주소로 열었을 때만 쓸 수 있습니다');
-    var lt = b.querySelector('.lt') || b, t2 = $('locTop');
-    function done(){ b.disabled = false; lt.textContent = '내 위치'; if (t2) t2.disabled = false; }
-    b.disabled = true; lt.textContent = '찾는 중…'; if (t2) t2.disabled = true; locMsg('');
+    function done(){ b.disabled = false; b.classList.remove('busy'); }
+    b.disabled = true; b.classList.add('busy'); locMsg('찾는 중…');
     navigator.geolocation.getCurrentPosition(function(pos){
       var lat = pos.coords.latitude, lon = pos.coords.longitude;
       /* PC(마우스) 는 GPS 가 없어 인터넷 주소로 짐작한다 — 행정망 PC 는 늘 같은 출구 근처로 잡힌다. 오차 값은 믿기 어려워 PC 면 늘 알린다 */
@@ -851,8 +849,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }, function(err){ done(); locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
     { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
   }
-  if ($('locTop')) $('locTop').onclick = locateMe;   // 휴대폰 윗줄 관서 칸 옆 위치 단추(같은 일)
-  if ($('locBtn')) { $('locBtn').onclick = locateMe; var lI = $('locBtn').querySelector('.lic'); if (lI && window.cbIcon) lI.innerHTML = cbIcon('mapPin', null, true); }
+  if ($('locTop')) $('locTop').onclick = locateMe;   // 윗줄 관서 칸 옆 위치 단추
   function riverByName(n){ return (D().rivers||[]).filter(function(x){ return x.name === n; })[0]; }
   function fmtTm(t){ var m = String(t||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/); return m ? (+m[2])+'.'+(+m[3])+' '+m[4]+':'+m[5] : ''; }
   function num(v, d){ return (v==null || isNaN(v)) ? '-' : (+v).toFixed(d==null?1:d); }
