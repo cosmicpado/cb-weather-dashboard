@@ -346,7 +346,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .emd-lb>span{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font:600 13px 'Pretendard Variable',Pretendard,system-ui,sans-serif;color:#344054;pointer-events:none;
   text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 2px #fff}
 .emd-lb.gu>span{font-size:18px;font-weight:800;color:#101828;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 3px #fff,0 0 3px #fff}
-.emd-far .emd-lb.dong{display:none}
+.emd-far .emd-lb.dong{display:none}.emd-far .emd-lb.dong.sel{display:block}
+.emd-lb.sel>span{font-size:16px;font-weight:800;color:#0b2a7a}
 /* 읍·면·동 날씨 팝업 */
 .emd-pop .leaflet-popup-content{margin:12px 14px;font:500 14px/1.5 'Pretendard Variable',Pretendard,system-ui,sans-serif;color:#101828;min-width:240px}
 .emd-pop h4{font-size:16px;font-weight:800;margin:0 0 6px}.emd-pop h4 small{font-size:13.5px;font-weight:500;color:#5f6d85;margin-left:6px}
@@ -641,11 +642,15 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     function emdZoom(){ var z = map.getZoom(), c = map.getContainer().classList; c.toggle('emd-far', z < 13); c.toggle('fmap-near', z >= 13); declutter(); }
     /* 이름표가 겹치면 넓은 읍·면·동의 이름을 남기고 작은 곳 이름은 숨긴다(확대하면 자리가 나는 만큼 다시 보인다) */
     function declutter(){
-      var kept = [];
-      labels.slice().sort(function(a, b){ return b.area - a.area; }).forEach(function(x){
+      /* AWS 이름표가 먼저 자리를 잡는다(겹치는 동 이름은 숨김). 고른 동 이름은 늘 보인다 */
+      var kept = [], box = function(r){ return { left:r.left-4, right:r.right+4, top:r.top-2, bottom:r.bottom+2 }; };
+      (typeof awsMk!=='undefined' ? awsMk : []).forEach(function(x){ var el = x.mk.getElement(), d = el && el.firstChild; if (d) { var r = d.getBoundingClientRect(); if (r.width) kept.push(box(r)); } });
+      var isSel = function(x){ var el = x.m.getElement(); return el && el.classList.contains('sel') ? 1 : 0; };
+      labels.slice().sort(function(a, b){ return isSel(b) - isSel(a) || b.area - a.area; }).forEach(function(x){
         var el = x.m.getElement(), sp = el && el.firstChild; if (!sp) return;
         el.style.visibility = '';
         var r = sp.getBoundingClientRect(); if (!r.width) return;            // 멀리서 숨긴 동 이름 등
+        if (isSel(x)) { kept.push(box(r)); return; }
         var hit = kept.some(function(k){ return r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top; });
         if (hit) el.style.visibility = 'hidden'; else kept.push({ left:r.left-4, right:r.right+4, top:r.top-2, bottom:r.bottom+2 });
       });
@@ -654,7 +659,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var away = [], selA = null, awsMk = [];   /* away = 이웃 관서 AWS 를 쓰는 구역의 이름표 자리 · awsMk = AWS 이름표 */
     /* AWS 이름표 — 이름과 지금 기온·1시간 강수. 진한 파랑 = 지금 '현재 실황'이 값을 받는 AWS(동을 고르지 않았으면 관서 대표 관측소) */
     function awsTag(name, o, sel){ var rn = (o.rn60||0) > 0 ? ' <span style="color:'+(sel?'#bfdbfe':'#1d4ed8')+'">'+num(o.rn60)+'mm</span>' : '';
-      return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);padding:2px 8px;border-radius:6px;background:'+(sel?'#1d4ed8':'#93c5fd')+';color:'+(sel?'#fff':'#0f1b2d')+';font:800 13.5px Pretendard,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)">'+esc(name)+(o.ta!=null?' '+num(o.ta)+'°':'')+rn+'</div>' }); }
+      return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);padding:2px 8px;border-radius:6px;background:'+(sel?'#1d4ed8':'#fff')+';color:'+(sel?'#fff':'#0f1b2d')+';border:1px solid '+(sel?'#1d4ed8':'#98a2b3')+';font:800 13.5px Pretendard,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)">'+esc(name)+(o.ta!=null?' '+num(o.ta)+'°':'')+rn+'</div>' }); }
     function markAws(){ var cur = selA!=null ? selA : ((RC.awsRep||{})[n]||{}).stn;
       awsMk.forEach(function(x){ var on = cur===x.stn; x.mk.setIcon(awsTag(x.name, x.o, on)); x.mk.setZIndexOffset(on ? 800 : x.z); }); }
     var picked = null, lit = [], EMD_LINE = { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fillOpacity:0 };
@@ -662,8 +667,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     function pick(e){ lit.forEach(function(x){ x.setStyle(EMD_LINE); }); lit = []; picked = null;
       selA = e ? e.a : null; markAws();   // 고른 동이 값을 받는 AWS 이름표를 진하게(다시 그리지 않고 색만)
       if (e && e.poly) {
-        (emdD ? emdD.list : []).forEach(function(x){ if (x.poly && x !== e && x.a===e.a) lit.push(x.poly.setStyle({ fillColor:'#3b82f6', fillOpacity:.14 })); });
-        picked = e.poly.setStyle({ color:'#1d4ed8', weight:2.5, opacity:1, dashArray:null, fillColor:'#3b82f6', fillOpacity:.3 }); lit.push(picked); }
+        (emdD ? emdD.list : []).forEach(function(x){ if (x.poly && x !== e && x.a===e.a) lit.push(x.poly.setStyle({ fillColor:'#3b82f6', fillOpacity:.08 })); });
+        picked = e.poly.setStyle({ color:'#1d4ed8', weight:3.5, opacity:1, dashArray:null, fillColor:'#3b82f6', fillOpacity:.32 }); lit.push(picked); }
+      labels.forEach(function(x){ var el = x.m.getElement(); if (el) el.classList.toggle('sel', !!e && x.e===e); });   // 고른 동 이름은 늘 굵게 보이게
+      declutter();
       if (onPick) { if (e) loadEmdWx(function(){ if (alive) onPick(e); }); else onPick(null); } }
     /* 읍·면·동 고르기 — 옆에 '현재 실황' 칸이 보이는 넓은 화면(관서 지도 칸)은 테두리와 오른쪽 칸만 바꾸고,
        휴대폰(칸이 지도 아래로 멀리 있음)과 크게 보기 창(오른쪽 칸 없음)은 팝업을 띄운다 */
@@ -1112,7 +1119,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       : dSoon ? '지금은 가능, '+esc(dSoon.hour)+'부터 풍속 10m/s 이상 예상' : '호우·대설 특보 없음, 풍속 10m/s 미만';
     var drone1 = '<div class="rain drl"><span class="rl">소방드론</span><div class="dv"><span class="tag" style="'+tagSt(dsp.length||dWind ? 'var(--sev)' : dSoon ? 'var(--warn)' : 'var(--ok)')+'">'
       + (dsp.length||dWind ? '비행 제한' : dSoon ? '주의' : '비행 가능')+'</span><span>'+dWhy+'</span></div></div>';
-    var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' 관측</span></div>'
+    var obsAt = E ? (E.w.aws ? esc(E.w.aws)+' AWS ' : '') : (((RC.awsRep||{})[n]||{}).name ? esc(RC.awsRep[n].name)+' AWS ' : '');   // 어느 AWS 값인지 관측 시각 옆에
+    var h = '<div class="ch"><h3>'+title+'</h3><span>'+esc(o.base_time||'')+' '+obsAt+'관측</span></div>'
       + '<div class="cur"><div class="big"><div class="t">'+num(s.temp)+'<small>°C</small></div><div class="wx">'+esc(s.icon||'')+' '+esc(s.weather||'')+' · 체감 '+num(s.feels,0)+'°</div></div>'
       + '<div class="cg"><div class="mc"><span>습도'+effTag(s.effHumid)+'</span><b>'+(s.humid!=null?Math.round(s.humid):'-')+'<small>%</small></b></div>'
       + '<div class="mc"><span>풍속'+(gw.wss!=null?' <i>순간 '+num(gw.wss)+'</i>':'')+'</span><b>'+num(s.wind)+'<small>m/s</small></b></div>'
@@ -1125,7 +1133,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     if (!E || E.w.rep) {
       /* 관서 대표 날씨(대표 관측소가 있는 동도 같은 값) */
       var RP = ((RC.awsRep||{})[n]||{}).name || '';
-      it('실황', esc(RP)+' AWS'); it('예보', FC);
+      it('예보', FC);
       if (E) it('순간풍속', esc(E.w.aws)+' AWS'); else if (gw.station) it('순간풍속', esc(gw.station)+' AWS (관서 최대)');
       it('실효습도', esc(RP)+' AWS 습도로 계산');
       why = [['실황', '관서 대표 관측소 AWS가 1분마다 잰 값. 대표 관측소는 네이버 지역 날씨와 숫자가 맞는 곳으로 정함'],
@@ -1134,7 +1142,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
                : ['순간풍속', '관서 안 AWS 중 가장 센 값. 대표 관측소 하나만 보면 관할의 센 돌풍을 놓칠 수 있어서'],
              ['실효습도', '대표 관측소 습도 5일치로 계산(기상청 식)']];
     } else { var W0 = E.w;
-      it('실황', W0.aws ? esc(W0.aws)+' AWS' : '기상청 초단기실황');
+      if (!W0.aws) it('실황', '기상청 초단기실황');
       it('예보', FC);
       it('실효습도', W0.eh!=null ? (W0.aws ? esc(W0.aws)+' AWS' : '')+' 습도로 계산' : esc(n)+' 관서 값');
       if (W0.r12==null || W0.tmax==null) it(W0.r12==null ? '누적 강수, 최고·최저' : '최고·최저', '기록 모으는 중');
@@ -1167,7 +1175,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var box = $('gsv').parentNode;
     pts.forEach(function(p,i){ var x = 'calc(100% * '+(p[0]/W)+')';
       var dot = document.createElement('span'); var R = i ? 5 : 6.5; dot.style.cssText = 'position:absolute;box-sizing:border-box;width:'+2*R+'px;height:'+2*R+'px;border-radius:50%;background:'+(i?'var(--card)':'var(--nowc)')+';border:2.5px solid '+(i?'var(--tl)':'#fff')+';'+(i?'':'box-shadow:0 0 0 1.5px var(--nowc);')+'left:calc('+x+' - '+R+'px);top:'+(p[1]-R)+'px';
-      var lb = document.createElement('span'); lb.textContent = Math.round(ts[i])+'°';
+      var lb = document.createElement('span'); lb.textContent = (i ? Math.round(ts[i]) : Math.round(ts[i]*10)/10)+'°';   // '지금'은 위 큰 숫자와 같게 소수 한 자리
       lb.style.cssText = 'position:absolute;left:'+x+';top:'+(p[1]-24)+'px;transform:translateX(-50%);font-size:14.5px;font-weight:500;white-space:nowrap;text-shadow:0 0 3px var(--card),0 0 3px var(--card);color:'+(i?'var(--ink)':'var(--nowc)');
       box.appendChild(dot); box.appendChild(lb); });
   }
