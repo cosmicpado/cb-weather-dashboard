@@ -221,9 +221,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             j = {}
         page = j.get('page') if isinstance(j, dict) else None
         site = self.headers.get('Sec-Fetch-Site', 'same-origin')       # 다른 사이트에서 보낸 가짜 알림은 무시
-        if page in access_log.PAGES and page != '관리자.html' and site == 'same-origin' and self._hit_ok():
+        ok = page in access_log.PAGES and page != '관리자.html' and site == 'same-origin'
+        if ok and j.get('live'):
+            # '켜져 있음' 신호(5분마다) — 기록 파일에 적지 않고 메모리에만(지금 켜진 화면). 하루 건수 제한에도 넣지 않는다
+            vid, ip, ua = self._give_cookie()
+            access_log.alive(page, ua, vid)
+        elif ok and self._hit_ok():
             vid, ip, ua = self._give_cookie()
             access_log.log(page, ip, ua, vid)
+            access_log.alive(page, ua, vid)
         self.send_response(204)
         self.end_headers()
 

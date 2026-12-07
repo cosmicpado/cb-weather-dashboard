@@ -50,3 +50,6 @@ tools/caddy/logs/
 
 # 새 판 번호 — 서버(update-code.sh)가 만든다
 version.json
+
+# 서버가 만드는 구·읍·면·동 날씨(tools/update_data.py)
+data-emd.js

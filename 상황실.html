@@ -1757,11 +1757,6 @@ class Component extends DCLogic {
 
     // impacts
     const imp = [];
-    imp.push({ icon:'🪜', title:'고가·굴절 사다리차 운용',
-      level: s.gust>10 ? '전개 제한' : (s.gust>8 ? '주의' : '정상'),
-      note: '순간풍속 '+s.gust+'m/s · 10m/s 초과 시 전개 제한',
-      color: s.gust>10 ? 'var(--cRed,#ff5a5a)' : (s.gust>8 ? 'var(--cAmber,#ffb020)' : 'var(--cSafe,#aeb8c8)'),
-      bg: s.gust>10 ? 'rgba(255,77,77,.12)' : (s.gust>8 ? 'rgba(255,176,32,.1)' : 'rgba(142,155,176,.07)') });
     imp.push({ icon:'🔥', title:'산불·화재 확산',
       level:s.fireText,
       note:'국립산림과학원 · 습도 '+s.humid+'% · 풍속 '+s.wind+'m/s · 풍향 '+(s.windDeg==null ? '—' : ['북','북동','동','남동','남','남서','서','북서'][Math.floor(((s.windDeg+22.5)%360)/45)]),
@@ -1951,8 +1946,8 @@ class Component extends DCLogic {
       windArrow: (s.windDeg==null ? '' : '↑'),
       acc1: s.rain1h.toFixed(1), acc12: (s.rn12!=null ? s.rn12.toFixed(1) : '—'), accDay: (s.rdayObs!=null ? s.rdayObs.toFixed(1) : '—'),
       acc1Color: (s.rain1h>0?'var(--cBlue,#54aaff)':'var(--fg,#f2f5fa)'), acc12Color: ((s.rn12||0)>0?'var(--cBlue,#54aaff)':'var(--fg,#f2f5fa)'), accDayColor: ((s.rdayObs||0)>0?'var(--cBlue,#54aaff)':'var(--fg,#f2f5fa)'),
-      gustColor: s.gust>=14 ? 'var(--cRed,#ff5a5a)' : (s.gust>=10 ? 'var(--cAmber,#ffb020)' : 'var(--dim,#8e9bb0)'),   /* 사다리차 전개 제한 10m/s 기준. 평소는 회색 — 흰 굵은 글씨라 혼자 튀었다(2026-11-16) */
-      gustWeight: s.gust>=10 ? 700 : 540,
+      gustColor: s.gust>=26 ? 'var(--cRed,#ff5a5a)' : (s.gust>=20 ? 'var(--cAmber,#ffb020)' : 'var(--dim,#8e9bb0)'),   /* 기상청 강풍 기준 순간풍속 — 주의보 20m/s · 경보 26m/s(재해 화면 강풍 칸과 같다). 평소는 회색 */
+      gustWeight: s.gust>=20 ? 700 : 540,
       hours: hourList, tMax, tMin, dayMax:(s.tmax!=null?Math.round(s.tmax):'—'), dayMin:(s.tmin!=null?Math.round(s.tmin):'—'), meteo: this.meteoEl(hours, tMin, tMax), pop: Math.max.apply(null, hours.map(function(h){return h.pop||0;})),
       warns:_wb.warns, warnCount:_wb.warnCount, prelimCount:_wb.prelimCount, prelimRows:_wb.prelimRows, alertRows:_wb.alertRows, quietRows:_wb.quietRows, warnZ:1,
       noWarn:_wb.noWarn, warnHead:_wb.warnHead,

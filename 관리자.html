@@ -78,6 +78,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .ac-box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-top:12px;min-width:0}
   .ac-box h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .ac-box h3 small{font-size:13px;font-weight:600;color:var(--ink3)}
+  .ac-lv{display:flex;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.ac-lv:first-of-type{border-top:0}
+  .ac-lv span{min-width:120px;font-weight:600}.ac-lv b{font-size:20px}.ac-lv b small{font-size:13px;font-weight:600;margin-left:2px}.ac-lv em{font-style:normal;font-size:13px;color:var(--ink3)}
   .ac-two{display:grid;grid-template-columns:3fr 2fr;gap:12px}.ac-two>.ac-box{margin-top:12px}
   @media (max-width:900px){.ac-two{grid-template-columns:1fr}.ac-cards{grid-template-columns:1fr}}
   .ac-t{width:100%;border-collapse:collapse;font-size:14px}.ac-t th,.ac-t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
@@ -650,6 +652,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
       el.innerHTML='<table class="ac-t"><tr><th>시각</th><th>화면</th><th>오류</th><th>위치</th></tr>'+j.items.map(function(x){ return '<tr><td>'+esc(x.ts)+'</td><td>'+esc(x.page)+'</td><td title="'+esc(x.stack||'')+'">'+esc(x.msg)+'</td><td>'+esc((x.src||'').split('/').pop()+(x.line?':'+x.line:''))+'</td></tr>'; }).join('')+'</table>';
     }).catch(function(){ var el=$('acErr'); if(el) el.textContent='서버에 연결하지 못했습니다'; });
   }
+  /* 지금 켜진 화면 — 화면이 보이는 동안 5분마다 오는 신호(access-hit.js)로, 최근 10분 안에 신호가 온 기기 수. 서버 메모리에만 있다 */
+  function acLive(lv){
+    if(!lv) return '<div class="ac-box"><h3>지금 켜진 화면</h3><div class="ac-note">서버가 예전 버전입니다. 서버.bat 을 다시 켜면 나옵니다.</div></div>';
+    var rows=(lv.pages||[]).map(function(p){
+      return '<div class="ac-lv"><span>'+esc(p.page)+'</span><b>'+p.n+'<small>곳</small></b><em>PC '+p.PC+' · 휴대폰 '+p['휴대폰']+'</em></div>'; }).join('');
+    return '<div class="ac-box"><h3>지금 켜진 화면<small>최근 '+lv.min+'분 안에 신호가 온 기기(화면이 보이는 동안 5분마다). 서버를 다시 켜면 몇 분 뒤부터 다시 잡힙니다</small></h3>'
+      +(rows||'<div class="ac-note">지금 켜 둔 화면이 없습니다.</div>')+'</div>';
+  }
   var AC_NEW='2026-11-23';   /* 이날부터 '화면이 3초 넘게 보였을 때만' 센다 — 그 앞 날은 흐리게(실제보다 많음) */
   function acDraw(all){
     acLast=all;
@@ -695,7 +705,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
     var lg=split?'<span class="ac-lg"><span><i style="background:var(--brand)"></i>PC</span><span><i style="background:#f59e0b"></i>휴대폰</span></span>':'';
     $('acBody').classList.toggle('mob', acDev==='휴대폰');
     $('acBody').innerHTML=
-      '<div class="ac-cards">'+card('오늘','today')+card('최근 7일','d7')+card('최근 30일','d30')+'</div>'
+      acLive(all.live)
+      +'<div class="ac-cards">'+card('오늘','today')+card('최근 7일','d7')+card('최근 30일','d30')+'</div>'
       +'<div class="ac-box"><h3>날짜별 방문자'+who+lg+'<small>흐린 막대 = 11월 23일 이전(예전 방식이라 실제보다 많음)</small></h3>'+daily+'</div>'
       +'<div class="ac-two">'
         +'<div class="ac-box"><h3>화면별 방문자'+who+'</h3><div class="ac-tw"><table class="ac-t"><tr><th>화면</th><th class="n">오늘</th><th class="n">7일</th><th class="n">30일</th></tr>'

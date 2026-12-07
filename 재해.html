@@ -1339,43 +1339,13 @@ class Component extends DCLogic {
      → 상황판이 없는 기준을 만들어내면 지휘관이 그걸 믿고 판단하게 된다. 경고만 한다. */
   aerialWarnBody(){
     const R=React.createElement;
-    const b=(x)=>R('b',null,x);
+    // 경고는 풍속 숫자 바로 밑에 둔다(떨어지면 숫자만 읽는다). 해외 기준 수치(12.5 등)는 장비에서 잰 값이라 지상값과 비교하게 되므로 싣지 않는다
     return R('div',{style:{marginTop:'12px', paddingTop:'12px', borderTop:'1px dashed var(--border2)'}},
-      // ★ 경고는 AWS 숫자 '바로 밑'에 붙인다 — 숫자와 떨어지면 숫자만 읽는다.
-      //   임계값(12.5)은 여기 두지 않는다. 지상값 옆에 놓이는 순간 '아직 12.5 안 됐네'로 오독된다.
-      R('div',{style:{background:'var(--cautionSoft)', border:'1px solid var(--caution)', borderRadius:'10px', padding:'8px 12px'}},
-        R('div',{style:{fontSize:'13.5px', fontWeight:500, color:'var(--ink)', marginBottom:'4px'}},
-          '⚠ 이 숫자로 사다리차 가부를 판단하지 마십시오'),
-        R('div',{style:{fontSize:'13.5px', color:'var(--ink2)', lineHeight:1.6}},
-          '판단은 ', b('사다리 선단 풍속계 실측'), '으로 하십시오. 바람은 높이 올라갈수록 강해집니다 — ',
-          R('b',{style:{color:'var(--severe)'}}, '지상 20m 높이에서 지상보다 50%까지 빠를 수 있습니다'),
-          ' (뉴질랜드 정부 WorkSafe NZ).')),
-      R('details',{style:{marginTop:'8px'}},
-        R('summary',{style:{fontSize:'13.5px', color:'var(--brand)', cursor:'pointer', fontWeight:500}},
-          cbIconEl('book'), '선진국 기준 보기'),
-        R('div',{style:{fontSize:'13.5px', color:'var(--ink2)', lineHeight:1.7, marginTop:'8px'}},
-          R('div',{style:{fontWeight:500, color:'var(--ink)', marginBottom:'6px'}},
-            '아래 수치는 전부 「장비에서 잰 풍속」입니다 — 위 지상 관측값과 같은 자로 잰 값이 아닙니다.'),
-          b('· 유럽 EN 14043:2014 §1.3 — 고가사다리차'), R('br'),
-          '사다리에 작용하는 풍속 12.5 m/s 이하를 전제로 설계. ',
-          R('b',{style:{color:'var(--severe)'}}, '초과 시 즉시 중지가 아닙니다'),
-          ' — 지지로프 등 추가조치를 붙여 사용(§7.1 k). 제조사에 따라 22 m/s까지 단계별 조치 후 운용하는 사례가 있습니다.',
-          R('br'), R('br'),
-          b('· 미국 NFPA 1900 (2024년, 구 NFPA 1901)'), R('br'),
-          '전국 통일 수치 없음 — ', b('기종별 하중표(명판)에 위임'), '. 제조사 매뉴얼: "풍속계는 장비 선단에 다는 것이 최선", "정격을 넘기기 전에 접어서 격납하라"(E-ONE). 미국 산업안전(OSHA) 고소작업차 규정에는 풍속 조항 자체가 없습니다.',
-          R('br'), R('br'),
-          b('· 미국·유럽 고소작업대(MEWP)는 12.5 m/s로 수렴'), R('br'),
-          'ANSI A92.20 = 28 mph = 12.5 m/s. (소방차가 아니라 일반 고소작업대 — 참고)',
-          R('br'), R('br'),
-          b('· 일본 — 관측값과 비교 가능한 유일한 선례'), R('br'),
-          '10분 평균 10 m/s 이상이면 2m 이상 고소작업 중지 (후생노동성 基発第309号). ',
-          '※ 소방이 아니라 산업안전 법령이고, 측정 지점 규정이 없습니다.',
-          R('br'), R('br'),
-          R('b',{style:{color:'var(--severe)'}}, '· 한국 소방청의 풍속 수치 지침은 확인되지 않았습니다.'),
-          ' 영국·일본 소방도 수치 기준이 없습니다 — 국제적으로 공통입니다.',
-          R('br'), R('br'),
-          R('div',{style:{padding:'8px 12px', background:'var(--brandSoft)', borderRadius:'8px', fontWeight:700, color:'var(--ink)'}},
-            '※ 우리 관서 차량의 실제 한계는 차량 명판에 있습니다. 기종마다 다릅니다. 표준을 아무리 뒤져도 "우리 차가 몇 m/s까지인지"는 나오지 않습니다.'))));
+      R('div',{style:{background:'var(--cautionSoft)', border:'1px solid var(--caution)', borderRadius:'10px', padding:'8px 12px', fontSize:'13.5px', lineHeight:1.6}},
+        R('div',{style:{fontWeight:700, color:'var(--ink)', marginBottom:'2px'}}, '이 풍속은 사다리차 운용 판단 기준이 아닙니다'),
+        R('div',{style:{color:'var(--ink2)'}},
+          '지상 10m에서 잰 값입니다. 바람은 높을수록 강해서 지상 20m에서는 50%까지 더 셀 수 있습니다(WorkSafe NZ). ',
+          '운용 여부는 사다리 끝 풍속계 값과 차량 명판의 허용 풍속으로 판단합니다.')));
   }
 
   /* 풍력계급(육상 상태) — 기상청 지상기상관측지침. 바람이 셀 때만 한 줄 붙인다.

@@ -4399,6 +4399,122 @@ def push_only():
     print(f'[{now_str()}] 푸시 완료')
 
 
+# ── 구·읍·면·동 날씨(관서 지도) ─────────────────────────────────────────
+EMD_GRIDS_PATH = ROOT / 'emd-geo' / 'grids.json'     # tools/build_emd_geo.py 가 만든 격자 목록
+EMD_WX_PATH = ROOT / 'data-emd.js'
+EMD_CACHE_PATH = TMP / 'emd_wx_cache.json'
+
+
+def build_emd_weather():
+    """읍·면·동이 속한 기상청 격자마다 초단기실황(지금 값)과 초단기예보(6시간) → data-emd.js.
+    격자 121개 · 같은 발표시각이면 캐시를 쓴다 → 실황·예보 각각 격자당 1시간에 1번(하루 약 2,900번씩).
+    값은 5km 격자 값이라 같은 격자에 든 이웃 동은 숫자가 같다(화면에 그렇게 적는다)."""
+    if not DATA_KEY or not EMD_GRIDS_PATH.exists():
+        return None
+    from concurrent.futures import ThreadPoolExecutor
+    grids = [tuple(g) for g in json.loads(EMD_GRIDS_PATH.read_text(encoding='utf-8'))]
+    try:
+        cache = json.loads(EMD_CACHE_PATH.read_text(encoding='utf-8'))
+    except Exception:
+        cache = {}
+    now = datetime.now()
+    api = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/'
+
+    def call(op, base_date, base_time, nx, ny, rows):
+        r = requests.get(api + op, params={'serviceKey': DATA_KEY, 'pageNo': 1, 'numOfRows': rows, 'dataType': 'JSON',
+                                           'base_date': base_date, 'base_time': base_time, 'nx': nx, 'ny': ny}, timeout=10)
+        r.raise_for_status()
+        resp = r.json()['response']
+        if str(resp.get('header', {}).get('resultCode', '')) != '00':
+            return None
+        return (resp.get('body', {}).get('items', {}) or {}).get('item') or None
+
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
+    # 실황 — 매 정시 발표(10분쯤 뒤 안정). 15분 지났으면 이번 정시, 없으면 직전 정시
+    ncst_bases = ([now] if now.minute >= 15 else []) + [now - timedelta(hours=1)]
+
+    def ncst(g):
+        for b in ncst_bases:
+            ck = f'n{g[0]},{g[1]},{b.strftime("%Y%m%d%H")}'
+            if ck in cache:
+                return cache[ck]
+            items = call('getUltraSrtNcst', b.strftime('%Y%m%d'), b.strftime('%H00'), g[0], g[1], 30)
+            if items:
+                o = {'base': b.strftime('%H') + ':00'}
+                for it in items:
+                    c, v = it['category'], it['obsrValue']
+                    if c == 'T1H': o['t'] = num(v)
+                    elif c == 'RN1': o['rn1'] = num(v) or 0
+                    elif c == 'REH': o['reh'] = num(v)
+                    elif c == 'WSD': o['wsd'] = num(v)
+                    elif c == 'VEC': o['vec'] = num(v)
+                    elif c == 'PTY': o['pty'] = int(num(v) or 0)
+                cache[ck] = o
+                return o
+        return None
+
+    # 초단기예보 — 매시 30분 발표, 앞으로 6시간
+    fb_date, fb_time = _ultra_base()
+
+    def fcst(g):
+        ck = f'f{g[0]},{g[1]},{fb_date}{fb_time}'
+        if ck in cache:
+            return cache[ck]
+        items = call('getUltraSrtFcst', fb_date, fb_time, g[0], g[1], 60)
+        if not items:
+            return None
+        by = {}
+        for it in items:
+            by.setdefault(it['fcstDate'] + it['fcstTime'], {})[it['category']] = it['fcstValue']
+        rows = []
+        for t in sorted(by):
+            c = by[t]
+            rows.append({'h': t[8:10], 't': num(c.get('T1H')), 'rn': parse_pcp(c.get('RN1', '강수없음')),
+                         'pty': int(num(c.get('PTY')) or 0), 'sky': num(c.get('SKY')), 'wsd': num(c.get('WSD'))})
+        cache[ck] = rows
+        return rows
+
+    def one(g):
+        out = {}
+        try:
+            o = ncst(g)
+            if o:
+                out.update(o)
+        except Exception:
+            pass
+        try:
+            f = fcst(g)
+            if f:
+                out['f'] = f
+        except Exception:
+            pass
+        return g, out
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        res = dict(ex.map(one, grids))
+    ok = sum(1 for v in res.values() if 't' in v)
+    if not ok:
+        print('  · 읍·면·동 날씨: 받은 격자 없음 — 이전 파일 유지')
+        return None
+    keep = {(now - timedelta(hours=h)).strftime('%Y%m%d%H') for h in range(3)}
+    cache = {k: v for k, v in cache.items() if (k[0] == 'n' and k[-10:] in keep) or (k[0] == 'f' and k.endswith(fb_date + fb_time))}
+    try:
+        _atomic_write_text(EMD_CACHE_PATH, json.dumps(cache, ensure_ascii=False))
+    except Exception:
+        pass
+    body = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'fcst': fb_time[:2] + ':30',
+            'g': {f'{g[0]},{g[1]}': v for g, v in res.items() if v}}
+    _atomic_write_text(EMD_WX_PATH, '/* 구·읍·면·동 날씨(기상청 초단기실황·초단기예보, 5km 격자) — tools/update_data.py 가 만든다 */\n'
+                       'window.EMD_WX = ' + json.dumps(body, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    print(f'  ✓ 읍·면·동 날씨: 격자 {ok}/{len(grids)}곳 실황 · 예보 {sum(1 for v in res.values() if "f" in v)}곳')
+    return ok
+
+
 def main():
     if '--push-only' in sys.argv:
         push_only()
@@ -4761,6 +4877,12 @@ def main():
     save_data(data)
     save_combined_html(data)
     print(f'[{now_str()}] ✓ {P["data_file"]} + {P["combined_file"]} 저장 완료')
+
+    print('[구·읍·면·동 날씨]')
+    try:
+        build_emd_weather()
+    except Exception as e:
+        print(f'  · 읍·면·동 날씨 오류: {type(e).__name__}')
 
     if NO_PUSH:
         # 여러 지역을 연달아 돌릴 때 앞 회차는 저장만 하고, 마지막 회차가 한꺼번에
