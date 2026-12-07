@@ -729,7 +729,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       away.forEach(function(z){ var m = awsPts().filter(function(x){ return x.stn===z.a; })[0], a = m && awsNow(m); if (!m) return;
         var o = a ? a.o : {};
         awsMk.push({ stn:m.stn, name:m.name, o:o, z:40,
-                     mk: L.marker(z.p, { icon: awsTag(m.name, o, false) }).addTo(grp).bindTooltip('<b>'+esc(m.name)+' AWS 값</b><br>동 가운데에서 가장 가까운 관측소('+esc(m.name)+', '+esc(m.st)+' 관서) 값입니다', { direction:'top', offset:[0,-12] }) });
+                     mk: L.marker(z.p, { icon: awsTag(m.name, o, false) }).addTo(grp).bindTooltip('<b>'+esc(m.name)+' AWS 값</b><br>동 가운데에서 가장 가까운 관측소('+esc(m.name)+', '+esc(m.st)+') 값입니다', { direction:'top', offset:[0,-12] }) });
       });
       markAws();
     }
