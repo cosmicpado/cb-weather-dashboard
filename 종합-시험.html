@@ -776,7 +776,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     try { if (fIn) fIn.remove(); } catch (err) {}
     fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (err) { el._leaflet_id = undefined; }
     emdSel = null; renderDong();
-    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); renderDong(); if (tab==='drone') renderTabs(); }); }
+    try { fIn = makeFocus(el, focus, function(e){ emdSel = e ? { st:focus, e:e } : null; renderNow(); renderDong(); if (tab==='drone' || tab==='sum') renderTabs(); }); }
     catch (err) { fIn = null; el.innerHTML = ''; try { delete el._leaflet_id; } catch (e2) {} if (window.console) console.error(err); }
   }
   /* 관서 지도 제목 옆 읍·면·동 목록 — 구가 둘인 관서는 구별로 묶는다. ✕ = 관서 대표 날씨로 */
@@ -1228,6 +1228,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     + '<path d="M18.5 25 H29.5 V27 A5.5 5.5 0 0 1 18.5 27 Z" stroke="none"/>'
     + '<path d="M16.5 25 Q13 28.5 10.5 34" fill="none" stroke-width="2.6"/><path d="M31.5 25 Q35 28.5 37.5 34" fill="none" stroke-width="2.6"/></svg>';
   function droneRef(){
+    /* 관서 지도에서 동을 골랐으면 그 동 기준(그 동 AWS 풍속 · 특보는 관서와 같다) — 소방드론 탭의 동 줄과 같은 판단 */
+    var E = me !== WIDE ? emdCur() : null;
+    if (E && E.e.s === me) { var w = E.w, sp = drone(me).why.filter(function(t){ return /발효/.test(t); }), wNo = w.wsd!=null && +w.wsd>=10, no = sp.length>0 || wNo;
+      return '<div class="ref" data-go="drone" title="누르면 관서별 비행 판단과 앞으로 12시간 풍속을 봅니다(고른 동은 그 관서 아래 줄)"><h4>'+DRONE_SVG+' 소방드론 · '+esc(E.e.n)+'</h4><b style="color:'+(no?'var(--sev)':'var(--ok)')+'">'+(no?'비행 제한':'비행 가능')+'</b><p>'
+        + (no ? esc(sp.concat(wNo ? ['풍속 '+num(w.wsd)+'m/s'] : []).join(', ')) : '호우·대설 특보 없음, '+(w.aws ? esc(w.aws)+' AWS ' : '')+'풍속 '+num(w.wsd)+'m/s')+'</p></div>'; }
     if (me !== WIDE) { var dr = drone(me);
       return '<div class="ref" data-go="drone" title="누르면 관서별 비행 판단과 앞으로 12시간 풍속을 봅니다"><h4>'+DRONE_SVG+' 소방드론 · '+esc(me)+'</h4><b style="color:'+(dr.no?'var(--sev)':'var(--ok)')+'">'+(dr.no?'비행 제한':'비행 가능')+'</b><p>'+(dr.no?esc(dr.why.join(', ')):'호우·대설 특보 없음, 풍속 '+num(station(me).wind)+'m/s')+'</p></div>'; }
     var bad = ORDER.filter(function(n){ return drone(n).no; });
