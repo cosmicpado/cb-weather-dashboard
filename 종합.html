@@ -844,7 +844,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     $('fTitle').textContent = focus + ' 관서 지도';
     if (!fIn || fIn.name !== focus) { newFocus(); }
     else { try { fIn.redraw(); renderZones(); } catch (err) { newFocus(); } }   // 다시 그리다 오류가 나면 지도를 새로 만든다(새로고침 없이 회복)
-    $('fBack').onclick = function(){ focus = null; renderFocus(); renderNow(); };
+    /* 뒤로 — 지도 칸이 줄어들며 브라우저가 화면을 아래(탭)로 끌고 가지 않게, 누르기 전 지도 칸 위치를 그대로 둔다 */
+    $('fBack').onclick = function(){ var top = card.getBoundingClientRect().top;
+      focus = null; renderFocus(); renderNow();
+      function keep(){ var d = card.getBoundingClientRect().top - top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+      keep(); requestAnimationFrame(keep); };
   }
   /* ⛶ 크게 — 같은 지도를 팝업으로 */
   function focusMap(n){
