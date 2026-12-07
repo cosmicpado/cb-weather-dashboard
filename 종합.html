@@ -651,8 +651,9 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       });
     }
     var picked = null;
-    function pick(e){ if (picked) picked.setStyle({ color:'#344054', weight:1, opacity:.35, dashArray:'4 3' }); picked = null;
-      if (e && e.poly) { picked = e.poly.setStyle({ color:'#1d4ed8', weight:3, opacity:1, dashArray:null }); }
+    function pick(e){ if (picked) picked.setStyle({ color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fillOpacity:0 }); picked = null;
+      /* 고른 동은 칸을 칠한다(관서는 굵은 선) — 선 = 관서, 칠한 칸 = 고른 동 */
+      if (e && e.poly) { picked = e.poly.setStyle({ color:'#1d4ed8', weight:1.5, opacity:.9, dashArray:null, fillColor:'#3b82f6', fillOpacity:.22 }); }
       if (onPick) { if (e) loadEmdWx(function(){ if (alive) onPick(e); }); else onPick(null); } }
     /* 읍·면·동 고르기 — 옆에 '현재 실황' 칸이 보이는 넓은 화면(관서 지도 칸)은 테두리와 오른쪽 칸만 바꾸고,
        휴대폰(칸이 지도 아래로 멀리 있음)과 크게 보기 창(오른쪽 칸 없음)은 팝업을 띄운다 */
