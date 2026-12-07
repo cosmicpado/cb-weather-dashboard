@@ -18,8 +18,8 @@
   list  [{ n: 읍·면·동, g: 구·시·군(청주는 '상당구' 식), s: 관서, c: 법정동 코드 8자리,
            p: [위도, 경도] 이름 놓을 자리, xy: [nx, ny] 기상청 격자(이름 자리 기준), r: Leaflet 다각형 [[[바깥 링], [구멍]...], ...] }]
   gu    관서 안에 구가 둘인 곳(청주동부·청주서부)의 구 경계 [{ g, s, p, r: [[링], ...] }]
-  aw    AWS 구역 — 실황을 같은 AWS 에서 가져오는 읍·면·동 묶음 [{ a: 관측소 번호, n: 이름, r: [[링], ...] }]
-        (list 의 a 도 그 동이 쓰는 관측소 번호. 동 안의 AWS(관서 대표 먼저), 없으면 동 이름 자리에서 가장 가까운 AWS)
+  list 의 a  그 동이 실황을 가져오는 AWS 관측소 번호 — 동 안의 AWS(관서 대표 먼저), 없으면 동 이름 자리에서 가장 가까운 AWS.
+             같은 a 의 동끼리가 'AWS 구역'(화면이 동을 고르면 구역을 함께 칠한다)
   st    관서 바깥 경계 [[링], ...] — 읍·면·동 선과 딱 맞게 같은 자료로 만든다 }
   emd-geo/grids.json  날씨를 받을 기상청 격자 목록 [[nx, ny], ...] (tools/update_data.py 가 읽는다)
   emd-geo/index.js    window.EMDIDX = { 관서: [[링], ...] } 가벼운 관서 바깥선(내 위치 → 관서 찾기)
@@ -234,7 +234,7 @@ def main():
         coslat = math.cos(math.radians(c[1]))
         return min(aws, key=lambda s: (aws[s][1] - c[1]) ** 2 + ((aws[s][2] - c[0]) * coslat) ** 2)
 
-    out, by_st, by_gu, by_aw, nv0, nv1 = [], {}, {}, {}, 0, 0
+    out, by_st, by_gu, nv0, nv1 = [], {}, {}, 0, 0
     for f in emd:
         pr = f['properties']
         code = str(pr['emd_cd'])
@@ -256,7 +256,6 @@ def main():
         by_gu.setdefault(st, {}).setdefault(g, []).extend(outer)
         c = area_centroid(outer)
         a = pick_aws(f['geometry'], c)
-        by_aw.setdefault(st, {}).setdefault(a, []).extend(outer)
         out.append({'n': pr['emd_kor_nm'], 'g': g, 's': st, 'c': code, 'p': [round(c[1], NDIGITS), round(c[0], NDIGITS)],
                     'xy': list(kma_grid(c[1], c[0])), 'a': a, 'r': polys})
     out.sort(key=lambda e: e['c'])
@@ -269,8 +268,6 @@ def main():
             r, p = outline(rings, owners)
             gu.append({'g': g, 's': st, 'p': p, 'r': r})
     stl = {st: outline(rings, owners)[0] for st, rings in by_st.items()}
-    awz = {st: [{'a': a, 'n': aws[a][0], 'r': outline(rings, owners)[0]} for a, rings in sorted(groups.items())]
-           for st, groups in by_aw.items()}
 
     outdir = ROOT / 'emd-geo'
     outdir.mkdir(exist_ok=True)
@@ -278,7 +275,7 @@ def main():
         old.unlink()
     total = 0
     for st in stl:
-        part = {'list': [e for e in out if e['s'] == st], 'gu': [e for e in gu if e['s'] == st], 'st': stl[st], 'aw': awz.get(st, [])}
+        part = {'list': [e for e in out if e['s'] == st], 'gu': [e for e in gu if e['s'] == st], 'st': stl[st]}
         body = json.dumps(part, ensure_ascii=False, separators=(',', ':'))
         f = outdir / f'{st}.js'
         f.write_text('/* ' + st + ' 법정 읍·면·동 경계 — tools/build_emd_geo.py 로 만든다(원본 브이월드 LT_C_ADEMD_INFO). '
