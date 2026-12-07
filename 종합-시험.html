@@ -247,6 +247,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .tabs button.on{color:var(--brand);border-color:var(--brand)}
 .pane{padding:16px}
 .refs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.awsr{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}
+.awsr h4{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink2);font-weight:500}.awsr h4 .cbi{box-sizing:border-box;width:22px;height:22px;padding:3.5px;border-radius:6px;background:var(--soft)}.awsr h4 span{margin-left:auto;font-size:13px;color:var(--ink3)}
+.awsr .none{font-size:14.5px;color:var(--ink3);margin-top:6px}
+.awl{margin-top:6px}.awl .r{display:grid;grid-template-columns:minmax(90px,1.2fr) 80px minmax(120px,2fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.awl .r:last-child{border:0}
+.awl .r.hd{font-size:13px;color:var(--ink3);padding-top:0}.awl .r span i{font-style:normal;font-size:13px;color:var(--ink3);margin-left:4px}
+.awl b{font-weight:700;text-align:right}.awl b small{font-size:13px;color:var(--ink3);font-weight:500;margin-left:2px}.awl b.wet{color:var(--blue)}
+.awl .rd{display:flex;align-items:center;gap:8px}.awl .rd>i{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--blue) 55%,transparent);flex:none;max-width:calc(100% - 64px);min-width:2px}.awl .rd b{flex:none;min-width:56px}
 .ref{border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}.ref{transition:border-color .15s ease,background-color .15s ease}
 /* 새 자료가 들어와 숫자가 바뀌면 그 숫자만 잠깐 옅은 파랑으로 빛났다 사라진다(flashChanged) */
 .flash{border-radius:4px;animation:cbFlash 1.6s ease-out}
@@ -1227,6 +1234,23 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     + '<rect x="11" y="14.5" width="26" height="4" stroke="none"/><rect x="14.5" y="13" width="19" height="13" rx="3.5" stroke="none"/>'
     + '<path d="M18.5 25 H29.5 V27 A5.5 5.5 0 0 1 18.5 27 Z" stroke="none"/>'
     + '<path d="M16.5 25 Q13 28.5 10.5 34" fill="none" stroke-width="2.6"/><path d="M31.5 25 Q35 28.5 37.5 34" fill="none" stroke-width="2.6"/></svg>';
+  /* 관서 안 AWS 강수 — 호우는 국지적이라 관서 대표 관측소 하나로는 관할 어디에 몰리는지 모른다. 숫자만(순위·위험 판단 없이 1시간 강수 순) */
+  function awsRainBox(){
+    if (me === WIDE) return '';
+    var aw = station(me).aws || {}, rep = ((RC.awsRep||{})[me]||{}).stn;
+    var rows = ((RC.awsStations||{})[me]||[]).map(function(m){ var o = (aw.stations||{})[m.stn] || {}; return { n:m.name, rep:m.stn===rep, r1:o.rn60, rd:o.rnday, tm:o.tm }; })
+      .filter(function(x){ return x.r1!=null || x.rd!=null; });
+    if (!rows.length) return '';
+    var tm = rows.map(function(x){ return String(x.tm||''); }).sort().pop() || '', at = tm.length>=12 ? tm.slice(8,10)+':'+tm.slice(10,12)+' 관측' : '';
+    var h = '<div class="awsr"><h4>'+cbIcon('rain')+'관서 안 AWS 강수<span>'+esc(at)+'</span></h4>';
+    if (rows.every(function(x){ return !(x.r1>0) && !(x.rd>0); })) return h + '<p class="none">관서 안 AWS '+rows.length+'곳 모두 오늘 비 없음</p></div>';
+    rows.sort(function(a, b){ return (b.r1||0) - (a.r1||0) || (b.rd||0) - (a.rd||0); });
+    var mx = Math.max.apply(null, rows.map(function(x){ return x.rd||0; })) || 1;
+    return h + '<div class="awl"><div class="r hd"><span>관측소</span><span>1시간</span><span>오늘 누적</span></div>'
+      + rows.map(function(x){ return '<div class="r"><span>'+esc(x.n)+(x.rep?' <i>대표</i>':'')+'</span><b'+(x.r1>0?' class="wet"':'')+'>'+(x.r1!=null?num(x.r1):'-')+'<small>mm</small></b>'
+          + '<span class="rd"><i style="width:'+Math.round((x.rd||0)/mx*100)+'%"></i><b>'+(x.rd!=null?num(x.rd):'-')+'<small>mm</small></b></span></div>'; }).join('')
+      + '</div></div>';
+  }
   function droneRef(){
     /* 관서 지도에서 동을 골랐으면 그 동 기준(그 동 AWS 풍속 · 특보는 관서와 같다) — 소방드론 탭의 동 줄과 같은 판단 */
     var E = me !== WIDE ? emdCur() : null;
@@ -1324,7 +1348,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
               : (own ? '그 밖의 시군 모두 좋음·보통' : '가장 높은 곳: '+fmt(oMax));
             return '<div class="ref" data-go="pm"><h4>'+cbIcon('haze')+'미세먼지 PM10</h4>'+head+'<p>'+sub+'</p></div>'; })()
         + droneRef()
-        + '<div class="ref" data-go="info"><h4>'+cbIcon('clip')+'날씨 해설 · 청주기상지청</h4><b style="font-size:15px">'+esc(it || '자료 없음')+'</b><p>'+esc(fmtTm(cm.tmFc))+' 발표</p></div></div>';
+        + '<div class="ref" data-go="info"><h4>'+cbIcon('clip')+'날씨 해설 · 청주기상지청</h4><b style="font-size:15px">'+esc(it || '자료 없음')+'</b><p>'+esc(fmtTm(cm.tmFc))+' 발표</p></div></div>'
+        + awsRainBox();
       p.onclick = function(e){ var el=e.target.closest && e.target.closest('[data-go]'); if(el){ tab=el.getAttribute('data-go'); renderTabs(); tabsToTop(); } };
     } else if (tab==='river') {
       var all = riverRows(me);
