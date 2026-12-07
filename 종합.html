@@ -651,11 +651,16 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       });
     }
     /* AWS 구역 — 실황을 같은 AWS 에서 가져오는 동 묶음(경계 자료의 e.a). selA = 고른 동의 AWS */
-    var away = [], selA = null;   /* away = 이웃 관서 AWS 를 쓰는 구역의 이름표 자리 */
+    var away = [], selA = null, awsMk = [];   /* away = 이웃 관서 AWS 를 쓰는 구역의 이름표 자리 · awsMk = AWS 이름표 */
+    /* AWS 이름표 — 이름과 지금 기온·1시간 강수. 진한 파랑 = 지금 '현재 실황'이 값을 받는 AWS(동을 고르지 않았으면 관서 대표 관측소) */
+    function awsTag(name, o, sel){ var rn = (o.rn60||0) > 0 ? ' <span style="color:'+(sel?'#bfdbfe':'#1d4ed8')+'">'+num(o.rn60)+'mm</span>' : '';
+      return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);padding:2px 8px;border-radius:6px;background:'+(sel?'#1d4ed8':'#93c5fd')+';color:'+(sel?'#fff':'#0f1b2d')+';font:800 13.5px Pretendard,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)">'+esc(name)+(o.ta!=null?' '+num(o.ta)+'°':'')+rn+'</div>' }); }
+    function markAws(){ var cur = selA!=null ? selA : ((RC.awsRep||{})[n]||{}).stn;
+      awsMk.forEach(function(x){ var on = cur===x.stn; x.mk.setIcon(awsTag(x.name, x.o, on)); x.mk.setZIndexOffset(on ? 800 : x.z); }); }
     var picked = null, lit = [], EMD_LINE = { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fillOpacity:0 };
     /* 고르기 — 같은 AWS 값을 쓰는 구역 전체를 옅게 칠하고(실황이 같은 곳), 누른 동은 진하게 + 테두리(예보는 동마다) */
     function pick(e){ lit.forEach(function(x){ x.setStyle(EMD_LINE); }); lit = []; picked = null;
-      selA = e ? e.a : null; redraw();   // 고른 동이 값을 받는 AWS 이름표도 표시
+      selA = e ? e.a : null; markAws();   // 고른 동이 값을 받는 AWS 이름표를 진하게(다시 그리지 않고 색만)
       if (e && e.poly) {
         (emdD ? emdD.list : []).forEach(function(x){ if (x.poly && x !== e && x.a===e.a) lit.push(x.poly.setStyle({ fillColor:'#3b82f6', fillOpacity:.14 })); });
         picked = e.poly.setStyle({ color:'#1d4ed8', weight:2.5, opacity:1, dashArray:null, fillColor:'#3b82f6', fillOpacity:.3 }); lit.push(picked); }
@@ -715,18 +720,18 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
           .on('click', function(){ riverModal(rv); });
       });
       /* AWS 이름표 — 이름과 지금 기온·1시간 강수. 같은 AWS 를 쓰는 구역의 동들이 이 값을 함께 쓴다 */
-      var s = station(n), aw = s.aws || {}, rep = ((RC.awsRep||{})[n]||{}).stn;
-      /* 진한 파랑 = 지금 오른쪽 '현재 실황'이 값을 받는 AWS(동을 고르지 않았으면 관서 대표 관측소) */
-      var cur = selA!=null ? selA : rep;
-      function awsTag(name, o, sel){ var rn = (o.rn60||0) > 0 ? ' <span style="color:'+(sel?'#bfdbfe':'#1d4ed8')+'">'+num(o.rn60)+'mm</span>' : '';
-        return L.divIcon({ className:'', iconSize:null, html:'<div style="transform:translate(-50%,-50%);padding:2px 8px;border-radius:6px;background:'+(sel?'#1d4ed8':'#93c5fd')+';color:'+(sel?'#fff':'#0f1b2d')+';font:800 13.5px Pretendard,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)">'+esc(name)+(o.ta!=null?' '+num(o.ta)+'°':'')+rn+'</div>' }); }
+      var aw = station(n).aws || {};
+      awsMk = [];
       ((RC.awsStations||{})[n]||[]).forEach(function(m){ var o = (aw.stations||{})[m.stn] || {};
-        L.marker([m.lat, m.lon], { interactive:false, keyboard:false, zIndexOffset: cur===m.stn ? 800 : 50, icon: awsTag(m.name, o, cur===m.stn) }).addTo(grp);   // 값은 이름표에 다 있어 마우스 설명은 두지 않는다
+        awsMk.push({ stn:m.stn, name:m.name, o:o, z:50,
+                     mk: L.marker([m.lat, m.lon], { interactive:false, keyboard:false, icon: awsTag(m.name, o, false) }).addTo(grp) });   // 값은 이름표에 다 있어 마우스 설명은 두지 않는다
       });
       away.forEach(function(z){ var m = awsPts().filter(function(x){ return x.stn===z.a; })[0], a = m && awsNow(m); if (!m) return;
-        L.marker(z.p, { zIndexOffset: cur===z.a ? 800 : 40, icon: awsTag(m.name, a ? a.o : {}, cur===z.a) }).addTo(grp)
-          .bindTooltip('<b>'+esc(m.name)+' AWS 값</b><br>'+esc(m.st)+' 관서 관측소('+esc(m.name)+')가 가장 가까워 이 구역 동들이 그 값을 씁니다', { direction:'top', offset:[0,-12] });
+        var o = a ? a.o : {};
+        awsMk.push({ stn:m.stn, name:m.name, o:o, z:40,
+                     mk: L.marker(z.p, { icon: awsTag(m.name, o, false) }).addTo(grp).bindTooltip('<b>'+esc(m.name)+' AWS 값</b><br>'+esc(m.st)+' 관서 관측소('+esc(m.name)+')가 가장 가까워 이 구역 동들이 그 값을 씁니다', { direction:'top', offset:[0,-12] }) });
       });
+      markAws();
     }
     redraw();
     setTimeout(function(){ map.invalidateSize(); }, 50);
