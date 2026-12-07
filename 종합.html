@@ -358,7 +358,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 /* 지도 도형을 누르면 브라우저가 그리는 검은 포커스 테두리 — 고른 곳은 파란 테두리로 따로 보여 주므로 끈다 */
 .leaflet-container path.leaflet-interactive:focus{outline:none}
 .emd-src{margin:14px 16px 0;font-size:13px;color:var(--ink3);line-height:1.6;display:flex;flex-wrap:wrap;column-gap:22px;row-gap:2px}
-.emd-src b{color:var(--ink2);font-weight:600}.emd-src b.h{font-weight:700}.emd-src i{font-style:normal}
+.emd-src b{color:var(--ink2);font-weight:600}.emd-src i{font-style:normal}
+.emd-src .why{all:unset;cursor:pointer;font-weight:700;color:var(--ink2);white-space:nowrap}.emd-src .why .i{font-weight:500;margin-left:2px}
+.emd-src .why:focus-visible{outline:2px solid var(--ink2);outline-offset:2px;border-radius:4px}
+.emd-why{margin:6px 16px 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--ink2);line-height:1.6}.emd-why[hidden]{display:none}.emd-why b{color:var(--ink);margin-right:6px}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
 .fmap-near .emd-lb.gu{display:none}
 
@@ -1053,6 +1056,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     return ' <i style="cursor:help'+(f?';color:var(--ink);font-weight:500':'')+'" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35%, 경보 기준 25%">'+dot+'실효 '+e+'%</i>';
   }
   /* 관서 지도에서 고른 읍·면·동의 격자 날씨(data-emd.js) — 없거나 다른 관서를 보고 있으면 null */
+  var emdWhyOpen = false;   /* 읍·면·동 '자료 기준' 설명을 펼쳤나 */
   function emdCur(){
     if (!emdSel || !focus || emdSel.st !== focus) return null;
     var w = emdWx(emdSel.e, window.EMD_WX);
@@ -1090,8 +1094,16 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' 관측소' : '격자')+' 습도로 계산' : esc(n)+' 관서 값');
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '기록 모으는 중');
       }
-      src = '<div class="emd-src"><b class="h">자료 기준</b>'+ln.join('')+'</div>'; }
-    function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
+      /* ⓘ 누르면 왜 이런 기준인지(1분마다 다시 그려도 펼친 채로 둔다) */
+      var why = W0.rep ? ['관서 대표 날씨, 상황판과 숫자가 같도록 지금 값과 예보 모두 대표 관측소 값을 씁니다.']
+        : ['<b>실황</b> 동 안에 기상청 관측소가 있으면 그 관측소가 잰 값을 씁니다. 없으면 기상청이 5km 칸마다 계산한 값(초단기실황)을 씁니다. 같은 칸에 든 이웃 동은 값이 같습니다.',
+           '<b>예보</b> 관측소는 예보를 내지 않습니다. 동이 속한 5km 칸의 초단기예보(6시간)와 단기예보(7~12시간)를 씁니다.',
+           '<b>순간풍속</b> 기상청 격자 자료에는 순간풍속이 없어서, 동 가운데에서 '+GUST_KM+'km 안에 있는 가장 가까운 관측소 값을 씁니다.',
+           '<b>실효습도</b> 같은 시각 습도 5일치로 계산하는 건조 지표입니다(기상청 식). 이곳 습도 기록이 5일치 모이기 전에는 관서 값을 씁니다.'];
+      src = '<div class="emd-src"><button type="button" class="why" id="emdWhy" aria-expanded="'+(emdWhyOpen?'true':'false')+'" title="왜 이런 기준인지">자료 기준 <span class="i">ⓘ</span></button>'+ln.join('')+'</div>'
+        + '<div class="emd-why" id="emdWhyTx"'+(emdWhyOpen?'':' hidden')+'>'+why.join('<br>')+'</div>'; }
+    function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } };
+      var q = $('emdWhy'); if (q) q.onclick = function(){ emdWhyOpen = !emdWhyOpen; q.setAttribute('aria-expanded', emdWhyOpen?'true':'false'); $('emdWhyTx').hidden = !emdWhyOpen; }; }
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>' + src; bindOff(); return; }
     var ts = f.map(function(x){ return +x.temp; }), mx = Math.max.apply(null, ts), mn = Math.min.apply(null, ts), W = f.length*100;
     var pts = f.map(function(x,i){ return [i*100+50, 26+(mx-(+x.temp))/((mx-mn)||1)*44]; });
