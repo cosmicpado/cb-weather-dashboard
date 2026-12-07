@@ -591,7 +591,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     function pick(e){ if (picked) picked.setStyle({ color:'#344054', weight:1, opacity:.35, dashArray:'4 3' }); picked = null;
       if (e && e.poly) { picked = e.poly.setStyle({ color:'#1d4ed8', weight:3, opacity:1, dashArray:null }); }
       if (onPick) { if (e) loadEmdWx(function(){ if (alive) onPick(e); }); else onPick(null); } }
-    function openEmd(e, at){ pick(e); loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
+    /* 읍·면·동 고르기 — 옆에 '현재 실황' 칸이 보이는 넓은 화면(관서 지도 칸)은 테두리와 오른쪽 칸만 바꾸고,
+       휴대폰(칸이 지도 아래로 멀리 있음)과 크게 보기 창(오른쪽 칸 없음)은 팝업을 띄운다 */
+    function sideCard(){ return !!onPick && !(window.matchMedia && matchMedia('(max-width:820px)').matches); }
+    function openEmd(e, at){ pick(e); if (sideCard()) { map.closePopup(); return; }
+      loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
     function paintWx(){ loadEmdWx(function(wx){ if (!alive) return;
       labels.forEach(function(x){ x.m.setIcon(emdLabel(x.e, (wx.g||{})[x.e.xy.join(',')])); });
       declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로
@@ -601,6 +605,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       d.list.forEach(function(e){
         e.poly = L.polygon(e.r, { color:'#344054', weight:1, opacity:.35, dashArray:'4 3', fill:true, fillOpacity:0, bubblingMouseEvents:false }).addTo(emd)   /* 동 경계는 연하게 — 구·관서 선과 이름표가 먼저 보이게 */
           .on('click', function(ev){ openEmd(e, ev.latlng); });
+        if (sideCard()) e.poly.bindTooltip(esc(e.n)+' <span style="color:#5f6d85">'+esc(e.g)+'</span>', { sticky:true, direction:'top', offset:[0,-8] });   // PC — 마우스를 올리면 이름
         var bb = L.latLngBounds(e.r[0][0]), area = (bb.getNorth()-bb.getSouth()) * (bb.getEast()-bb.getWest());
         labels.push({ e:e, area:area, m: L.marker(e.p, { interactive:false, keyboard:false, icon: emdLabel(e, null) }).addTo(emd) });
       });
@@ -1013,7 +1018,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
       /* 읍·면·동 값의 출처 — 격자 값이라 이웃과 같을 수 있다는 것과, 관서 관측값을 빌려 쓴 칸 */
       + (E ? '<div class="emd-src">기상청 5km 격자 값입니다. 이웃 읍·면·동과 같게 나올 수 있습니다. 순간풍속·실효습도는 '+esc(n)+' 관서 관측값입니다.'
-          + (E.w.r12==null || E.w.tmax==null ? ' 누적 강수·최고·최저는 서버 기록이 하루치 모이면 나옵니다.' : '') + '</div>' : '')
+          + (E.w.r12==null || E.w.tmax==null ? ' 누적 강수·최고·최저는 서버 기록이 하루치 모이면 나옵니다.' : '')
+          + (E.e.li && E.e.li.length ? '<br><b style="color:var(--ink2)">리</b> '+esc(E.e.li.join(', ')) : '') + '</div>' : '')
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>'; bindOff(); return; }
