@@ -869,28 +869,36 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     ks.forEach(function(k){ idx[k].forEach(function(r){ r.forEach(function(p){ var d = Math.hypot(p[0]-lat, p[1]-lon); if (d < bd) { bd = d; best = k; } }); }); });
     return best;
   }
-  function locateMe(){
-    var b = $('locTop');
+  function locateMe(auto){
+    auto = auto === true;   // 자동(화면을 열 때) — 실패해도 아무 말 않고, 그새 사람이 관서·동을 고쳤으면 끌고 가지 않는다
+    var b = $('locTop'), was = [me, focus, emdSel];
     if (!navigator.geolocation) return locMsg('이 브라우저는 위치 정보를 지원하지 않습니다');
     if (window.isSecureContext === false) return locMsg('위치는 https 주소로 열었을 때만 쓸 수 있습니다');
     function done(){ b.disabled = false; b.classList.remove('busy'); }
-    b.disabled = true; b.classList.add('busy'); locMsg('찾는 중…');
+    b.disabled = true; b.classList.add('busy'); if (!auto) locMsg('찾는 중…');
     navigator.geolocation.getCurrentPosition(function(pos){
       var lat = pos.coords.latitude, lon = pos.coords.longitude;
       /* PC(마우스) 는 GPS 가 없어 인터넷 주소로 짐작한다 — 행정망 PC 는 늘 같은 출구 근처로 잡힌다. 오차 값은 믿기 어려워 PC 면 늘 알린다 */
       var accMsg = window.matchMedia && matchMedia('(pointer:fine)').matches ? 'PC는 GPS가 없어 위치 오차가 큽니다. 실제 위치와 다를 수 있습니다' : '';
       loadJs('emd-geo/index.js', function(){ done();
+        if (auto && (me !== was[0] || focus !== was[1] || emdSel !== was[2])) return;
         var st = locStation(lat, lon);
-        if (!st) return locMsg('지금 위치가 충청북도 밖입니다');
-        focus = st; choose(st);
+        if (!st) return auto ? null : locMsg('지금 위치가 충청북도 밖입니다');
+        focus = st; choose(st, auto);
         if (fIn && fIn.showMe) { fIn.showMe(lat, lon); locMsg(accMsg); }   // 화면은 그대로 — 휴대폰은 위쪽 현재 실황 카드가 그 동 값으로 바뀐다
-        else locMsg('관서 지도를 열 수 없습니다');
+        else if (!auto) locMsg('관서 지도를 열 수 없습니다');
       });
       setTimeout(done, 8000);   // 파일을 못 받으면 단추만 되돌린다
-    }, function(err){ done(); locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
+    }, function(err){ done(); if (!auto) locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
     { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
   }
-  if ($('locTop')) $('locTop').onclick = locateMe;   // 윗줄 관서 칸 옆 위치 단추
+  if ($('locTop')) $('locTop').onclick = function(){ locateMe(); };   // 윗줄 관서 칸 옆 위치 단추
+  /* 휴대폰은 화면을 열 때 내 위치로 — 이 휴대폰에서 위치를 이미 허용했을 때만(허용 창을 먼저 띄우지 않는다).
+     PC 는 GPS 가 없어 틀린 곳(행정망 출구)으로 잡히므로 하지 않는다 */
+  function autoLocate(){
+    if (!window.matchMedia || !matchMedia('(pointer:coarse)').matches || !navigator.permissions || !navigator.geolocation) return;
+    try { navigator.permissions.query({ name:'geolocation' }).then(function(p){ if (p.state === 'granted') locateMe(true); }, function(){}); } catch (e) {}
+  }
   function riverByName(n){ return (D().rivers||[]).filter(function(x){ return x.name === n; })[0]; }
   function fmtTm(t){ var m = String(t||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/); return m ? (+m[2])+'.'+(+m[3])+' '+m[4]+':'+m[5] : ''; }
   function num(v, d){ return (v==null || isNaN(v)) ? '-' : (+v).toFixed(d==null?1:d); }
@@ -949,7 +957,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       if (!ne) return; var dy = ne.getBoundingClientRect().top - top; if (Math.abs(dy) > 1) window.scrollBy(0, dy); }
     fix(); requestAnimationFrame(function(){ requestAnimationFrame(fix); });
   }
-  function choose(n){ me = n; if (focus) focus = (n===WIDE ? null : n); try{ localStorage.setItem(KEY, n); }catch(e){} render(); }
+  function choose(n, noSave){ me = n; if (focus) focus = (n===WIDE ? null : n); if (!noSave) try{ localStorage.setItem(KEY, n); }catch(e){} render(); }   // noSave = 자동 위치로 바뀐 관서(직접 고른 관서만 기억)
 
   function renderBand(){
     var d = D(), sg = window.cbStage ? window.cbStage(d.warnings, d.prelim, d.typhoon) : { rank:0, big:'평상', cnt:{p:0,a:0,w:0} };
@@ -1525,7 +1533,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     }).catch(function(){});
   }
   utils();
-  render(); setInterval(reload, 60000);
+  render(); setInterval(reload, 60000); setTimeout(autoLocate, 0);
   window.addEventListener('cbstage', render);   /* 재대본 단계 직접 지정이 바뀌면(stage.js) */
 })();
 </script>
