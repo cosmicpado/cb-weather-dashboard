@@ -1086,7 +1086,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       else {
         if (W0.aws) { it('실황', esc(W0.aws)+' 관측소'); it('예보', GRID); }
         else it('실황, 예보', GRID);
-        it('순간풍속', W0.aws ? esc(W0.aws)+' 관측소' : W0.gust ? Math.max(1, Math.round(W0.gust.km))+'km 떨어진 '+esc(W0.gust.name)+' 관측소' : GUST_KM+'km 안 관측소 없음');
+        it('순간풍속', W0.aws ? esc(W0.aws)+' 관측소' : W0.gust ? esc(W0.gust.name)+' 관측소' : GUST_KM+'km 안 관측소 없음');
         it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' 관측소' : '격자')+' 습도로 계산' : esc(n)+' 관서 값');
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '기록 모으는 중');
       }
