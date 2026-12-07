@@ -790,12 +790,14 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     function done(){ b.disabled = false; b.textContent = '내 위치'; }
     b.disabled = true; b.textContent = '찾는 중…'; locMsg('');
     navigator.geolocation.getCurrentPosition(function(pos){
-      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var lat = pos.coords.latitude, lon = pos.coords.longitude, acc = pos.coords.accuracy;
+      /* PC 는 GPS 가 없어 와이파이·인터넷 주소로 짐작한다 — 오차가 1km 넘으면 알려 준다 */
+      var accMsg = acc > 1000 ? '위치 오차가 큽니다(약 '+(acc >= 10000 ? Math.round(acc/1000) : Math.round(acc/100)/10)+'km). PC나 실내에서는 실제 위치와 다를 수 있습니다' : '';
       loadJs('emd-geo/index.js', function(){ done();
         var st = locStation(lat, lon);
         if (!st) return locMsg('지금 위치가 충청북도 밖입니다');
         focus = st; choose(st);
-        if (fIn && fIn.showMe) { fIn.showMe(lat, lon); var c = $('fwrap'); if (c && c.scrollIntoView) c.scrollIntoView({ block:'nearest' }); }
+        if (fIn && fIn.showMe) { fIn.showMe(lat, lon); var c = $('fwrap'); if (c && c.scrollIntoView) c.scrollIntoView({ block:'nearest' }); locMsg(accMsg); }
         else locMsg('관서 지도를 열 수 없습니다');
       });
       setTimeout(done, 8000);   // 파일을 못 받으면 단추만 되돌린다
