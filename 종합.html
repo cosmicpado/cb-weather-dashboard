@@ -205,8 +205,12 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .fwrap{padding:8px 12px 12px}.fwrap[hidden]{display:none}
 .c-map .ch{padding-right:12px}   /* 오른쪽 '내 위치' 단추 끝을 아래 지도 줄 단추(크게)·지도 끝과 맞춘다(둘 다 12px) */
 .fbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}.fbar b{font-size:17px}.fbm{margin-left:auto;display:flex;gap:6px}
+#fBig{display:none}   /* 크게 보기는 휴대폰에서만(PC 는 카드 지도가 이미 크고, 창에서는 오른쪽 카드가 바뀌지 않는다) */
 #fmapIn{height:680px;border-radius:12px;overflow:hidden;background:#e8f0fa}
-.fleg{font-size:13.5px;color:var(--ink3);margin-top:6px}
+.fleg{font-size:13.5px;color:var(--ink3);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}.fleg span{display:inline-flex;align-items:center;gap:6px}
+.fleg .lg-dot{width:11px;height:11px;border-radius:50%;background:#37bb62;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35)}
+.fleg .lg-st{width:16px;height:11px;border-radius:3px;background:#1d4ed8}
+.fleg .lg-aw{width:18px;border-top:2.5px dashed #0e7490}
 /* 오른쪽 칸의 참고 정보 탭 — 폭이 좁아 한 줄씩, 길면 칸 안에서 넘겨 본다 */
 .c-inf .pane{max-height:600px;overflow:auto}
 .c-inf .refs{grid-template-columns:repeat(2,1fr)}
@@ -335,7 +339,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   .okline{gap:16px;padding:12px 16px}
   .ch{flex-wrap:wrap}.ch span{text-align:left}
   .band .st b{font-size:24px}.bsum .s{font-size:13.5px}
-  .fbar{flex-wrap:wrap}.fbm{margin-left:0}#fmapIn{height:420px}
+  .fbar{flex-wrap:wrap}.fbm{margin-left:0}#fmapIn{height:420px}#fBig{display:inline-flex}
   .now .m{grid-template-columns:repeat(2,auto)}
   .riv .r{grid-template-columns:1fr 64px 60px 42px}
   .refs,.grid3{grid-template-columns:1fr 1fr}.foot{flex-direction:column}
@@ -394,7 +398,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
       <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b>
         <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn aws-t" data-aws type="button" aria-pressed="false" title="실황을 같은 AWS에서 가져오는 읍·면·동 묶음">AWS 구역</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
-        <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div></div>
+        <div id="fmapIn"></div><div class="fleg"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 대표)</span><span><i class="lg-aw"></i>AWS 구역</span></div></div>
     </section>
     <div class="side">
       <section class="card c-al" id="alc"></section>
@@ -669,8 +673,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       loadEmdWx(function(wx){ if (alive) L.popup({ className:'emd-pop', maxWidth:340, autoPanPadding:[16,16] }).setLatLng(at || e.p).setContent(emdPopup(e, wx)).openOn(map); }); }
     function paintWx(){ loadEmdWx(function(wx){ if (!alive) return;
       labels.forEach(function(x){ x.m.setIcon(emdLabel(x.e, emdWx(x.e, wx))); });
-      declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로
-      var u = document.getElementById('emdUpd'); if (u) u.textContent = wx.updated ? ' (읍·면·동 날씨 '+String(wx.updated).slice(11,16)+' 기준)' : ''; }); }
+      declutter(); if (onPick && picked) renderNow();   // 새 자료가 오면 오른쪽 칸도 새 값으로 }); }
     loadEmd(n, function(d){ if (!alive) return; emdD = d;
       if (poly && d.st && d.st.length) poly.setLatLngs(d.st);
       d.list.forEach(function(e){
@@ -752,7 +755,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   function focusMap(n){
     var fm = null;
     var body = modal(n + ' 관서 지도', '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="btn" data-bm="Base">일반</button><button class="btn" data-bm="Hybrid">위성</button><button class="btn aws-t" data-aws type="button" aria-pressed="false">AWS 구역</button>'
-      + '<span style="margin-left:auto;font-size:13.5px;color:var(--ink3)">● 하천·댐 수위(정상은 점, 관심 이상이나 오르는 중이면 수치 · 누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소</span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
+      + '<span class="fleg" style="margin:0 0 0 auto"><span><i class="lg-dot"></i>하천·댐 수위</span><span><i class="lg-st"></i>기상 관측소(진한 색 = 대표)</span><span><i class="lg-aw"></i>AWS 구역</span></span></div><div id="fmap" style="height:70vh;border-radius:12px;overflow:hidden;background:#e8f0fa"></div>',
       function(){ if (fm) fm.remove(); });
     fm = makeFocus(body.querySelector('#fmap'), n);
     body.querySelectorAll('[data-bm]').forEach(function(bt){ bt.onclick = function(){ if (fm) fm.base(bt.getAttribute('data-bm')); }; });
