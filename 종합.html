@@ -357,7 +357,10 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
 /* 지도 도형을 누르면 브라우저가 그리는 검은 포커스 테두리 — 고른 곳은 파란 테두리로 따로 보여 주므로 끈다 */
 .leaflet-container path.leaflet-interactive:focus{outline:none}
-.emd-src{margin:12px 16px 0;font-size:13px;color:var(--ink3);line-height:1.5}.emd-src b{color:var(--ink2);font-weight:600;margin-right:8px}
+.emd-src{margin:14px 16px 0;font-size:13px;color:var(--ink3);line-height:1.5;border-collapse:collapse}
+.emd-src caption{text-align:left;font-weight:700;color:var(--ink2);padding-bottom:4px}
+.emd-src th{text-align:left;vertical-align:top;white-space:nowrap;color:var(--ink2);font-weight:600;padding:3px 14px 3px 0;border-top:1px solid var(--line)}
+.emd-src td{padding:3px 0;border-top:1px solid var(--line)}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(29,78,216,.35);transform:translate(-50%,-50%)}
 .fmap-near .emd-lb.gu{display:none}
 
@@ -544,20 +547,35 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     return Math.round((t - Math.max(0, (w-2)*0.3))*10)/10; }
   /* 읍·면·동 안에 있는 AWS 관측소 — 관서 대표 관측소를 먼저, 1시간 안에 잰 값만 */
   var AWSPT = null;
-  function awsIn(e){
+  function awsPts(){
     if (!AWSPT) { var rep = RC.awsRep || {}, as = RC.awsStations || {}; AWSPT = [];
       Object.keys(as).forEach(function(st){ (as[st]||[]).forEach(function(m){ if (m.lat!=null && m.lon!=null) AWSPT.push({ stn:m.stn, name:m.name, lat:m.lat, lon:m.lon, st:st, rep:(rep[st]||{}).stn===m.stn }); }); }); }
-    var hit = AWSPT.filter(function(m){ return inPolys(m.lat, m.lon, e.r); }).sort(function(a, b){ return b.rep - a.rep; });
-    for (var i = 0; i < hit.length; i++) { var m = hit[i], o = ((station(m.st).aws||{}).stations||{})[m.stn], tm = String((o||{}).tm||'');
-      if (!o || o.ta==null || tm.length < 12) continue;
-      var at = Date.UTC(+tm.slice(0,4), +tm.slice(4,6)-1, +tm.slice(6,8), +tm.slice(8,10)-9, +tm.slice(10,12));
-      if (Date.now() - at <= 3600e3) return { m:m, o:o, base:tm.slice(8,10)+':'+tm.slice(10,12) }; }
+    return AWSPT;
+  }
+  /* 관측소의 지금 값 — 1시간 안에 잰 것만 */
+  function awsNow(m){ var o = ((station(m.st).aws||{}).stations||{})[m.stn], tm = String((o||{}).tm||'');
+    if (!o || o.ta==null || tm.length < 12) return null;
+    var at = Date.UTC(+tm.slice(0,4), +tm.slice(4,6)-1, +tm.slice(6,8), +tm.slice(8,10)-9, +tm.slice(10,12));
+    return Date.now() - at <= 3600e3 ? { m:m, o:o, base:tm.slice(8,10)+':'+tm.slice(10,12) } : null; }
+  function awsIn(e){
+    var hit = awsPts().filter(function(m){ return inPolys(m.lat, m.lon, e.r); }).sort(function(a, b){ return b.rep - a.rep; });
+    for (var i = 0; i < hit.length; i++) { var a = awsNow(hit[i]); if (a) return a; }
     return null;
+  }
+  /* 순간풍속을 잰 가장 가까운 관측소(동 이름 자리에서 10km 안) — 관측소가 없는 동의 순간풍속 */
+  var GUST_KM = 10;
+  function awsNear(e){
+    var la = e.p[0], lo = e.p[1], best = null;
+    awsPts().forEach(function(m){ var dy = (m.lat-la)*111.0, dx = (m.lon-lo)*111.0*Math.cos(la*Math.PI/180), km = Math.sqrt(dx*dx+dy*dy);
+      if (km > GUST_KM || (best && km >= best.km)) return;
+      var a = awsNow(m); if (a && a.o.wss!=null) best = { name:m.name, km:km, wss:a.o.wss }; });
+    return best;
   }
   /* 읍·면·동 날씨 한 벌 — 격자 값(data-emd.js)에, 동 안에 AWS 관측소가 있으면 지금 값만 그 실측값으로 바꾼다.
      관서 대표 관측소가 있는 동은 관서 대표 날씨와 같은 값을 그대로 쓴다. 시간대별 예보는 격자 예보 그대로 */
   function emdWx(e, wx){
-    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = awsIn(e); if (!a) return g;
+    var g = ((wx||{}).g||{})[e.xy.join(',')] || null, a = awsIn(e);
+    if (!a) { if (!g) return g; var gw0 = Object.assign({}, g); gw0.gust = awsNear(e); return gw0; }
     var w = Object.assign({}, g||{}), o = a.o; w.aws = a.m.name;
     if (a.m.rep) { var s = station(a.m.st), so = s.obs || {}, aw = s.aws || {};
       w.t = s.temp; w.fl = s.feels; w.reh = s.humid; w.wsd = s.wind; w.rn1 = s.rain; w.r12 = s.cum12h;
@@ -1051,7 +1069,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       s = { temp:w.t, icon:w.ic, weather:w.wx, feels:w.fl, humid:w.reh, effHumid:(w.eh!=null ? w.eh : s.effHumid), wind:w.wsd, rain:w.rn1, cum12h:w.r12, tmax:w.tmax, tmin:w.tmin };
       f = (w.hr||[]).map(function(r){ return { hour:r.h+'시', temp:r.t, feels:r.fl, rain:r.rn, pop:r.pop, wind:r.ws, deg:r.vec, weather:r.wx, icon:r.ic }; });
       o = { base_time:w.base }; day = w.rday; deg = w.vec;
-      if (w.aws && !w.rep && w.wss!=null) gw = { wss:w.wss };   // 동 안 관측소가 잰 순간풍속
+      if (w.aws && !w.rep) gw = { wss:w.wss };                 // 동 안 관측소가 잰 순간풍속
+      else if (!w.aws) gw = { wss:w.gust ? w.gust.wss : null };  // 가까운 관측소 값(10km 안에 없으면 비움)
       title = esc(E.e.n)+' 현재 실황 <span style="font-weight:500;color:var(--ink3);font-size:14.5px">('+esc(E.e.g)+')</span> <button class="btn" id="emdOff" type="button" style="margin-left:6px">'+esc(n)+' 대표 날씨로</button>';
     }
     var pmx = f.reduce(function(m,x){ return Math.max(m, +x.pop||0); }, 0);
@@ -1064,15 +1083,16 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     var src = '';
-    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<b>'+k+'</b>'+v); };
-      if (W0.rep) it('기준', esc(W0.rep)+' 대표 날씨와 같음 (대표 관측소 '+esc(W0.aws)+')');
+    if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<tr><th>'+k+'</th><td>'+v+'</td></tr>'); }, GRID = '기상청 5km 격자 (이웃 동과 같을 수 있음)';
+      if (W0.rep) it('모든 값', esc(W0.rep)+' 대표 날씨와 같음 (대표 관측소 '+esc(W0.aws)+')');
       else {
-        if (W0.aws) { it('실황 기준', esc(W0.aws)+' 관측소 측정'); it('예보 기준', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); }
-        else { it('실황, 예보 기준', '기상청 5km 격자 (이웃 동과 같을 수 있음)'); it('순간풍속', esc(n)+' 관서 최대'); }
-        it('실효습도', W0.eh!=null ? (W0.ehAws ? '이 관측소' : '이 격자')+' 5일 습도로 계산' : esc(n)+' 관서 값 (이곳 기록 5일치가 모이면 동별 값)');
+        it('실황', W0.aws ? esc(W0.aws)+' 관측소 측정' : GRID);
+        it('시간대별 예보', W0.aws ? '기상청 5km 격자' : '기상청 5km 격자 (실황과 같은 칸)');
+        it('순간풍속', W0.aws ? esc(W0.aws)+' 관측소 측정' : W0.gust ? esc(W0.gust.name)+' 관측소 (약 '+Math.max(1, Math.round(W0.gust.km))+'km)' : '가까운 관측소 없음 ('+GUST_KM+'km 안)');
+        it('실효습도', W0.eh!=null ? (W0.ehAws ? esc(W0.aws)+' 관측소' : '격자')+' 5일 습도로 계산' : esc(n)+' 관서 값 (이곳 기록 5일치가 모이면 동별 값)');
         if (W0.r12==null || W0.tmax==null) it('누적 강수, 최고·최저', '서버 기록이 하루치 모이면 표시');
       }
-      src = '<div class="emd-src">'+ln.join('<br>')+'</div>'; }
+      src = '<table class="emd-src"><caption>자료 기준</caption>'+ln.join('')+'</table>'; }
     function bindOff(){ var b = $('emdOff'); if (b) b.onclick = function(){ if (fIn && fIn.pick) fIn.pick(null); else { emdSel = null; renderNow(); } }; }
     if (!f.length) { $('now').innerHTML = h + '<div class="empty">시간대별 예보 자료 없음</div>' + src; bindOff(); return; }
     var ts = f.map(function(x){ return +x.temp; }), mx = Math.max.apply(null, ts), mn = Math.min.apply(null, ts), W = f.length*100;
