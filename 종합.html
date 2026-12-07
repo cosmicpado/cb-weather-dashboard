@@ -741,7 +741,11 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     setTimeout(function(){ map.invalidateSize(); }, 50);
     /* 목록에서 동 고르기 — 지도에서 누른 것과 같게 하고, 그 동이 보이게 옮긴다 */
     function chooseCode(code){ var e = emdD && emdD.list.filter(function(x){ return x.c===code; })[0]; if (!e) return;
-      if (e.poly) map.fitBounds(e.poly.getBounds(), { maxZoom:14, padding:[40,40] }); openEmd(e); }
+      /* 그 동과 값을 받는 AWS 이름표가 함께 보이게(동만 맞추면 AWS 가 화면 밖으로 나간다) */
+      if (e.poly) { var bb = e.poly.getBounds(), am = awsMk.filter(function(x){ return x.stn===e.a; })[0];
+        if (am) bb = L.latLngBounds(bb.getSouthWest(), bb.getNorthEast()).extend(am.mk.getLatLng());
+        map.fitBounds(bb, { maxZoom:13, padding:[60,60] }); }
+      openEmd(e); }
     return { name:n, map:map, base:base, redraw:function(){ redraw(); if (emdD) paintWx(); }, showMe:showMe, pick:pick, choose:chooseCode,
              list:function(){ return emdD ? emdD.list : []; }, remove:function(){ alive = false; map.remove(); } };
   }
