@@ -207,7 +207,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .fbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}.fbar b{font-size:17px}.fbm{margin-left:auto;display:flex;gap:6px}
 #fmapIn{height:680px;border-radius:12px;overflow:hidden;background:#e8f0fa}
 .fleg{font-size:13.5px;color:var(--ink3);margin-top:6px}
-.fli{font-size:14px;color:var(--ink2);line-height:1.6;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft)}.fli[hidden]{display:none}.fli b{color:var(--ink);margin-right:6px}
 /* 오른쪽 칸의 참고 정보 탭 — 폭이 좁아 한 줄씩, 길면 칸 안에서 넘겨 본다 */
 .c-inf .pane{max-height:600px;overflow:auto}
 .c-inf .refs{grid-template-columns:repeat(2,1fr)}
@@ -352,7 +351,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .emd-pop .now{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.emd-pop .now b{font-weight:700}
 .emd-pop .fc{display:flex;gap:4px;margin-top:8px;border-top:1px solid #e4e9f2;padding-top:8px}
 .emd-pop .fc div{flex:1;text-align:center;font-size:13.5px}.emd-pop .fc span{display:block;color:#5f6d85;border-bottom:1px solid #e4e9f2;margin-bottom:2px}
-.emd-pop .nt{margin-top:8px;font-size:13px;color:#5f6d85}.emd-pop .li{margin-top:6px;font-size:13px;color:#4b5a74}
+.emd-pop .nt{margin-top:8px;font-size:13px;color:#5f6d85}
 /* 내 위치 */
 .chr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .btn.loc{white-space:nowrap}.ch .locmsg{font-size:13.5px;color:var(--warn)}.ch .locmsg:empty{display:none}
@@ -389,7 +388,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       <div class="map"><svg id="svg" aria-label="충청북도 관서 지도"></svg><div class="tbl" id="tbl"></div></div>
       <div class="fwrap" id="fwrap" hidden><div class="fbar"><button class="btn" id="fBack" type="button">← 충북 전체 지도</button><b id="fTitle"></b>
         <span class="fbm"><button class="btn" data-bm="Base" type="button">일반</button><button class="btn" data-bm="Hybrid" type="button">위성</button><button class="btn" id="fBig" type="button" title="크게 보기">⛶ 크게</button></span></div>
-        <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div><div class="fli" id="fLi" hidden></div></div>
+        <div id="fmapIn"></div><div class="fleg">● 하천·댐 수위(누르면 상세) · <span style="color:#1d4ed8">■</span> 기상 관측소(진한 색 = 대표) · 읍·면·동을 누르면 그곳 날씨와 12시간 예보<span id="emdUpd"></span></div></div>
     </section>
     <div class="side">
       <section class="card c-al" id="alc"></section>
@@ -602,7 +601,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         : w.aws ? '지금 값은 '+esc(w.aws)+' 관측소 실측값입니다('+esc(w.base||'')+').<br>예보는 기상청 5km 격자 예보입니다('+esc(wx.fcst||'')+' 발표).'
         : '기상청 초단기실황 '+esc(w.base||'')+', 예보 '+esc(wx.fcst||'')+' 발표입니다.<br>5km 격자 값이라 이웃 읍·면·동과 같게 나올 수 있습니다.')+'</div>';
     }
-    if (e.li && e.li.length) h += '<div class="li"><b>리</b> '+esc(e.li.join(', '))+'</div>';
     return h;
   }
   function svgToLatLng(x, y){ var g = window.MAPGEO, p = g && g.proj; if (!p) return [36.75, 127.75]; var py = p.padY!=null ? p.padY : p.pad; return [p.maxLat-(y-py)/p.scale, p.minLon+(x-p.pad)/(p.scale*p.kx)]; }
@@ -1064,10 +1062,6 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       + '<div class="mc"><span>풍향</span><b>'+esc(s.windDir||dirName(deg)||'-')+' '+arrow(deg)+'</b></div></div></div>'
       + '<div class="rain"><span class="rl">강수량</span><div><small>1시간</small><b>'+num(s.rain)+'<i>mm</i></b></div><div><small>12시간</small><b>'+num(s.cum12h)+'<i>mm</i></b></div><div><small>오늘 누적</small><b>'+num(day)+'<i>mm</i></b></div></div>'
       + '<div class="ch" style="padding-top:16px"><h3>시간대별 예보 · 12시간</h3><span>오늘 최고 '+num(s.tmax,0)+'° · 최저 '+num(s.tmin,0)+'° · 강수확률 '+pmx+'%</span></div>';
-    /* 고른 면의 리 목록은 관서 지도 맨 아래에(휴대폰은 팝업에 이미 나온다) */
-    var li = $('fLi'), le = emdSel && focus && emdSel.st===focus ? emdSel.e : null;
-    if (li) { var showLi = !!(le && le.li && le.li.length) && !(window.matchMedia && matchMedia('(max-width:820px)').matches);
-      li.hidden = !showLi; li.innerHTML = showLi ? '<b>'+esc(le.n)+'의 리</b>'+esc(le.li.join(', ')) : ''; }
     /* 읍·면·동 값의 출처 — 시간대별 예보 밑에 '항목  출처' 한 줄씩 */
     var src = '';
     if (E) { var W0 = E.w, ln = [], it = function(k, v){ ln.push('<b>'+k+'</b>'+v); };

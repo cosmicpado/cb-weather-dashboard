@@ -5,18 +5,18 @@
   119 신고·출동 주소, 네이버·카카오 지도가 모두 법정동(주소에 쓰는 이름) 기준이다. 경계도 지적 기준이라 길·단지를 따라간다.
   (행정동 공개 자료는 꼭짓점 간격이 수십~수백 m라 아파트 단지를 가로지른다)
 
-원본 — 브이월드 데이터 API (LT_C_ADEMD_INFO 읍·면·동, LT_C_ADRI_INFO 리)
+원본 — 브이월드 데이터 API (LT_C_ADEMD_INFO 법정 읍·면·동)
   인증키는 환경변수 VWORLD_KEY, 없으면 종합.html 의 window.VWORLD_KEY 를 쓴다.
   키에 등록한 서비스 URL 을 domain 으로 보낸다(기본 localhost — 환경변수 VWORLD_DOMAIN 으로 바꾼다).
 
 실행
   python tools/build_emd_geo.py              브이월드에서 받아 emd-geo.js 를 만든다
-  python tools/build_emd_geo.py --save 폴더   받은 원본을 폴더에 남긴다(vw_emd.json, vw_li.json)
+  python tools/build_emd_geo.py --save 폴더   받은 원본을 폴더에 남긴다(vw_emd.json)
   python tools/build_emd_geo.py --src 폴더    남겨 둔 원본으로 다시 만든다(인터넷 없이)
 
 출력 — 관서마다 emd-geo/<관서>.js (지도를 연 관서 것만 불러온다). window.EMDGEO[관서] = {
   list  [{ n: 읍·면·동, g: 구·시·군(청주는 '상당구' 식), s: 관서, c: 법정동 코드 8자리,
-           p: [위도, 경도] 이름 놓을 자리, xy: [nx, ny] 기상청 격자(이름 자리 기준), li: [리 이름...], r: Leaflet 다각형 [[[바깥 링], [구멍]...], ...] }]
+           p: [위도, 경도] 이름 놓을 자리, xy: [nx, ny] 기상청 격자(이름 자리 기준), r: Leaflet 다각형 [[[바깥 링], [구멍]...], ...] }]
   gu    관서 안에 구가 둘인 곳(청주동부·청주서부)의 구 경계 [{ g, s, p, r: [[링], ...] }]
   st    관서 바깥 경계 [[링], ...] — 읍·면·동 선과 딱 맞게 같은 자료로 만든다 }
   emd-geo/grids.json  날씨를 받을 기상청 격자 목록 [[nx, ny], ...] (tools/update_data.py 가 읽는다)
@@ -188,14 +188,11 @@ def main():
     save = Path(args[args.index('--save') + 1]) if '--save' in args else None
     if src:
         emd = json.loads((src / 'vw_emd.json').read_text(encoding='utf-8'))['features']
-        li = json.loads((src / 'vw_li.json').read_text(encoding='utf-8'))
     else:
         emd = fetch('LT_C_ADEMD_INFO', 'emd_cd:like:43', True)
-        li = fetch('LT_C_ADRI_INFO', 'li_cd:like:43', False)
         if save:
             save.mkdir(parents=True, exist_ok=True)
             (save / 'vw_emd.json').write_text(json.dumps({'type': 'FeatureCollection', 'features': emd}, ensure_ascii=False), encoding='utf-8')
-            (save / 'vw_li.json').write_text(json.dumps(li, ensure_ascii=False), encoding='utf-8')
     if not emd:
         sys.exit('충북 읍·면·동이 원본에 없습니다')
     tjunction(emd)
@@ -207,11 +204,6 @@ def main():
                 for p in ring:
                     owners.setdefault(key(p), set()).add(i)
     owners = {k: frozenset(v) for k, v in owners.items()}
-
-    lis = {}
-    for f in li:
-        pr = f['properties']
-        lis.setdefault(str(pr['li_cd'])[:8], []).append(pr['li_kor_nm'])
 
     out, by_st, by_gu, nv0, nv1 = [], {}, {}, 0, 0
     for f in emd:
@@ -235,8 +227,7 @@ def main():
         by_gu.setdefault(st, {}).setdefault(g, []).extend(outer)
         c = area_centroid(outer)
         out.append({'n': pr['emd_kor_nm'], 'g': g, 's': st, 'c': code, 'p': [round(c[1], NDIGITS), round(c[0], NDIGITS)],
-                    'xy': list(kma_grid(c[1], c[0])),
-                    'li': sorted(lis.get(code, [])), 'r': polys})
+                    'xy': list(kma_grid(c[1], c[0])), 'r': polys})
     out.sort(key=lambda e: e['c'])
 
     gu = []
@@ -275,7 +266,7 @@ def main():
     cnt = {}
     for e in out:
         cnt[e['s']] = cnt.get(e['s'], 0) + 1
-    print(f'읍·면·동 {len(out)}곳 · 리 {sum(len(e["li"]) for e in out)}곳 · 꼭짓점 {nv0:,} → {nv1:,} · 모두 {total:,} bytes')
+    print(f'읍·면·동 {len(out)}곳 · 꼭짓점 {nv0:,} → {nv1:,} · 모두 {total:,} bytes')
     print('관서별 파일: ' + ' · '.join(f"{f.stem} {f.stat().st_size // 1024}KB" for f in sorted(outdir.glob('*.js'))))
     print(' · '.join(f'{k} {v}' for k, v in cnt.items()))
     print('구 경계: ' + ' · '.join(f"{e['s']} {e['g']}({len(e['r'])})" for e in gu))
