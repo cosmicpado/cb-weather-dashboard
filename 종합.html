@@ -884,19 +884,24 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         if (auto && (me !== was[0] || focus !== was[1] || emdSel !== was[2])) return;
         var st = locStation(lat, lon);
         if (!st) return auto ? null : locMsg('지금 위치가 충청북도 밖입니다');
+        if (!auto) try { localStorage.setItem('cbLocAuto', '1'); } catch (e) {}   // 직접 눌러 위치를 찾은 기기 — 다음부터 열 때 자동으로
         focus = st; choose(st, auto);
         if (fIn && fIn.showMe) { fIn.showMe(lat, lon); locMsg(accMsg); }   // 화면은 그대로 — 휴대폰은 위쪽 현재 실황 카드가 그 동 값으로 바뀐다
         else if (!auto) locMsg('관서 지도를 열 수 없습니다');
       });
       setTimeout(done, 8000);   // 파일을 못 받으면 단추만 되돌린다
-    }, function(err){ done(); if (!auto) locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
+    }, function(err){ done(); if (err && err.code === 1) try { localStorage.removeItem('cbLocAuto'); } catch (e) {}   // 허용을 거두면 자동도 끈다
+      if (!auto) locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
     { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
   }
   if ($('locTop')) $('locTop').onclick = function(){ locateMe(); };   // 윗줄 관서 칸 옆 위치 단추
-  /* 휴대폰은 화면을 열 때 내 위치로 — 이 휴대폰에서 위치를 이미 허용했을 때만(허용 창을 먼저 띄우지 않는다).
+  /* 휴대폰은 화면을 열 때 내 위치로 — 이 휴대폰에서 위치 단추로 위치를 찾은 적이 있거나 브라우저가 '허용'이라고 할 때만
+     (처음 여는 사람에게 허용 창을 먼저 띄우지 않는다). 아이폰 사파리는 허용해 두어도 '허용'이라고 알려 주지 않는 때가 많아 기록을 함께 본다.
      PC 는 GPS 가 없어 틀린 곳(행정망 출구)으로 잡히므로 하지 않는다 */
   function autoLocate(){
-    if (!window.matchMedia || !matchMedia('(pointer:coarse)').matches || !navigator.permissions || !navigator.geolocation) return;
+    if (!window.matchMedia || !matchMedia('(pointer:coarse)').matches || !navigator.geolocation) return;
+    var had = false; try { had = localStorage.getItem('cbLocAuto') === '1'; } catch (e) {}
+    if (had) return locateMe(true);
     try { navigator.permissions.query({ name:'geolocation' }).then(function(p){ if (p.state === 'granted') locateMe(true); }, function(){}); } catch (e) {}
   }
   function riverByName(n){ return (D().rivers||[]).filter(function(x){ return x.name === n; })[0]; }
