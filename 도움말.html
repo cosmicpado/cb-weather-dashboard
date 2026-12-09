@@ -195,7 +195,10 @@ details[open] summary{margin-bottom:8px}
   <h2 id="map"><i class="k" data-ic="grid"></i>종합 현황</h2>
   <ul>
     <li>맨 위 <span class="kb"><i class="k" data-ic="grid"></i>종합</span> <span class="kb"><i class="k" data-ic="alert"></i>재해</span> <span class="kb"><i class="k" data-ic="monitor"></i>상황판</span> 단추로 화면을 바꿉니다.</li>
-    <li><b>관서 이름</b>을 눌러 관서를 고릅니다. 고른 관서는 이 PC에 기억됩니다.</li>
+    <li><b>관서 이름</b>을 눌러 관서를 고릅니다. 고른 관서는 이 기기에 기억됩니다.</li>
+    <li><span class="kb"><i class="k" data-ic="pin"></i>내 위치</span>로 지금 있는 관서·읍·면·동을 찾습니다. 휴대폰은 한 번 허용하면 열 때 자동으로 찾습니다.</li>
+    <li><b>관서 지도</b>에서 읍·면·동을 누르면 그 동 날씨가 나옵니다. 소방드론·한눈 요약 탭도 그 동 기준으로 바뀝니다.</li>
+    <li>관서 지도 아래 <b>관할 실황</b>에서 AWS 관측소 구역별 날씨를 한눈에 봅니다.</li>
     <li>지도 색은 <b>특보</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-caution">폭염·한파·건조 특보</span> 관서를 고르면 맨 위 띠도 같은 기준으로 바뀝니다.</li>
     <li>특보·재난문자·기상 이미지 칸을 누르면 원문이나 큰 그림이 열립니다.</li>
     <li><b>소방드론</b> 탭에서 관서별 비행 <span class="pill p-safe">가능</span> <span class="pill p-warn">주의</span> <span class="pill p-severe">제한</span>과 12시간 풍속 예보를 봅니다.</li>
@@ -205,7 +208,7 @@ details[open] summary{margin-bottom:8px}
   <!-- ============ 재해별 집중 감시 ============ -->
   <h2 id="dis"><i class="k" data-ic="alert"></i>재해별 집중 감시</h2>
   <ul>
-    <li><b>호우·태풍, 대설·한파, 건조·산불</b> 탭마다 관서를 위험한 순서로 보여 줍니다.</li>
+    <li><b>호우·태풍, 대설·한파, 건조·산불</b> 탭마다 관서를 강수량·적설·기온 순으로 보여 줍니다.</li>
     <li>탭을 고르지 않으면 지금 상황에 맞는 탭이 열립니다.</li>
     <li>순위의 관서를 누르면 그 관서 화면으로 바뀝니다.</li>
     <li>태풍이 진행 중이면 호우·태풍 탭 맨 위에 진로가 나옵니다.</li>
@@ -282,7 +285,8 @@ details[open] summary{margin-bottom:8px}
   <details id="source"><summary>자료 출처·대표 관측소</summary>
   <ul>
     <li><b>현재 기온·습도·바람·강수</b>: 관서 대표 관측소 실측(일누적은 0시부터)</li>
-    <li><b>시간대별 예보·최고/최저</b>: 날씨누리</li>
+    <li><b>읍·면·동 실황</b>: 그 동이나 가장 가까운 AWS 관측소 실측</li>
+    <li><b>시간대별 예보·최고/최저</b>: 기상청 동네예보</li>
     <li><b>6시간 강수예측</b>: 기상청 초단기예보</li>
     <li><b>특보·지진·낙뢰</b>: 기상청</li>
     <li><b>하천</b>: 한강·금강 홍수통제소</li>
@@ -290,6 +294,7 @@ details[open] summary{margin-bottom:8px}
     <li><b>미세먼지</b>: 에어코리아</li>
     <li><b>재난문자</b>: 행정안전부</li>
     <li><b>윈디</b>: Windy.com(바람·기온 등은 모델 예보)</li>
+    <li><b>관서 지도 바탕</b>: 브이월드</li>
   </ul>
   <div class="tw"><table>
     <tr><th>관서</th><th>관측소</th><th>관서</th><th>관측소</th><th>관서</th><th>관측소</th></tr>
@@ -319,7 +324,7 @@ details[open] summary{margin-bottom:8px}
   </ul>
 
   <div class="foot">
-    데이터: 기상청, 행정안전부, 홍수통제소(한강·금강), 에어코리아, 국립산림과학원, 한국천문연구원, 윈디(Windy.com)<br>
+    데이터: 기상청, 행정안전부, 홍수통제소(한강·금강), 에어코리아, 국립산림과학원, 한국천문연구원, 윈디(Windy.com), 브이월드<br>
     데이터 자동 갱신 5분
   </div>
   </div><!-- /pane-help -->
@@ -342,7 +347,8 @@ details[open] summary{margin-bottom:8px}
     edit:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
     stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
     book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
-    pulse:'<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>'
+    pulse:'<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
+    pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'
   };
   window.helpIc = function(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>'; };
   var ks = document.querySelectorAll('i.k[data-ic]');
