@@ -2,3 +2,5 @@
 *.sh text eol=lf
 # 윈도우 배치 파일은 항상 CRLF 로 — LF 면 명령창이 한글 줄을 잘못 잘라 '…은(는) 내부 또는 외부 명령…이 아닙니다'가 뜬다
 *.bat text eol=crlf
+# PowerShell 도 CRLF (Windows PowerShell 5.1 이 읽는다 · 한글이 있으면 UTF-8 BOM 으로 저장)
+*.ps1 text eol=crlf

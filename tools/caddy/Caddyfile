@@ -8,8 +8,11 @@
 # Caddy 자체 기록(인증서 발급·갱신·오류)은 창에도 보이고 logs\caddy.log 에도 남긴다 — 창이 닫히거나 안 보여도
 #   인증서 갱신이 왜 실패했는지 나중에 찾아볼 수 있게(2026-12-04 인증서 만료 때 원인 기록이 없었다)
 #   접속 기록은 logs\access.log 에 따로 있으니 여기서는 뺀다
+# 인증서는 이 폴더의 cert 에 둔다(기본은 켠 사람의 %AppData%\Caddy) — 창(https켜기.bat)으로 켜든
+#   작업 스케줄러(https자동실행-설치.bat, SYSTEM 계정)로 켜든 같은 인증서를 쓰게. cert 는 깃에 올리지 않는다
 {
 	admin off
+	storage file_system cert
 	log {
 		format console {
 			time_local
