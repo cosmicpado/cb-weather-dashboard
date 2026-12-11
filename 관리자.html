@@ -196,6 +196,12 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .gate .go{background:var(--brand);border-color:var(--brand);color:#fff;padding:10px}
   .gate .err{color:var(--s-no);font-size:13px;min-height:18px}
   .gate label{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+  /* HTTPS 인증서(2026-12-11) — 평소엔 회색 한 줄, 갱신이 늦어지면 노랑, 만료면 빨강. /api/cert(tools/cert_status.py) */
+  .cert{font-size:13px;color:var(--ink3);margin:0 2px 10px;line-height:1.55}
+  .cert.warn,.cert.err{border-radius:12px;padding:11px 14px;font-size:14px;color:var(--ink)}
+  .cert.warn{background:#fff7e0;border:1px solid #f5c451}
+  .cert.err{background:#fde8e8;border:1px solid #f19a9a}
+  .cert b{font-weight:800}.cert small{display:block;font-size:13px;color:var(--ink2);margin-top:3px}
   .out{margin-left:auto;font-size:13px;color:var(--ink3);background:none;border:1px solid var(--line)}
 </style>
 </head><body>
@@ -214,6 +220,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
     <div class="err" id="gerr"></div>
   </form>
   <div id="main" hidden>
+  <div class="cert" id="cert" hidden role="status"></div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tb-fb" aria-selected="true">받은 의견<span class="c" id="c-fb"></span></button>
     <button type="button" role="tab" id="tb-nt" aria-selected="false">공지사항<span class="c" id="c-nt"></span></button>
@@ -399,7 +406,23 @@ body{word-break:keep-all;overflow-wrap:break-word}
   $('reload').onclick=load; $('csv').onclick=csv;
   /* 키 입력 화면 */
   function gate(msg){ $('main').hidden=true; $('gate').hidden=false; $('logout').hidden=true; $('gerr').textContent=msg||''; $('gkey').value=''; $('gkey').focus(); }
-  function opened(){ $('gate').hidden=true; $('main').hidden=false; $('logout').hidden=!store(); }
+  var certTimer=0;
+  function opened(){ $('gate').hidden=true; $('main').hidden=false; $('logout').hidden=!store(); certLoad(); if(!certTimer) certTimer=setInterval(certLoad, 10*60*1000); }
+  /* HTTPS 인증서 — Caddy 인증서(6일짜리)가 갱신되지 않고 만료로 가는지. Caddy 를 쓰지 않는 서버·예전 서버면 아무것도 띄우지 않는다 */
+  function certLeft(s){ var h=Math.floor(Math.abs(s)/3600), d=Math.floor(h/24); return d ? d+'일 '+(h%24)+'시간' : h ? h+'시간' : Math.floor(Math.abs(s)/60)+'분'; }
+  function certLoad(){
+    fetch('api/cert',{cache:'no-store',headers:hdr()}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var B=$('cert'); if(!j||!j.ok||!j.used){ B.hidden=true; return; }
+      var c=j.cert, off=j.running===false, run=off ? 'Caddy 꺼짐' : j.running ? 'Caddy 켜짐' : '', auto=j.task===true ? '자동 실행' : j.task===false ? '창으로 실행' : '';
+      var tail=[run, auto].filter(Boolean).join(' · '), html;
+      var fix='<small>서버 PC 의 tools\\caddy\\logs\\caddy.log 에서 renew · error 가 들어간 줄을 확인하세요. '+(j.task===false ? 'tools\\caddy\\https자동실행-설치.bat 으로 자동 실행을 켜 두면 재부팅·창 닫기에도 갱신이 멈추지 않습니다.' : 'Caddy 를 다시 켜면 바로 다시 받습니다.')+'</small>';
+      if(!c) html='<b>HTTPS 인증서를 찾지 못했습니다</b>'+(tail?' ('+esc(tail)+')':'')+fix;
+      else if(j.level==='err') html='<b>HTTPS 인증서가 만료되었습니다</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 지남). 직원 화면에 "안전하지 않음" 경고가 뜹니다.'+(tail?' ('+esc(tail)+')':'')+fix;
+      else if(j.level==='warn') html='<b>'+(off ? 'HTTPS(Caddy)가 꺼져 있습니다' : 'HTTPS 인증서 갱신이 늦어지고 있습니다')+'</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음)'+(tail?' · '+esc(tail):'')+fix;
+      else html='HTTPS 인증서 · '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음) · '+esc(c.issued)+' 발급'+(tail?' · '+esc(tail):'');
+      B.className='cert'+(j.level==='ok'?'':' '+j.level); B.innerHTML=html; B.hidden=false;
+    }).catch(function(){ $('cert').hidden=true; });
+  }
   $('gate').onsubmit=function(e){ e.preventDefault(); var k=$('gkey').value.trim(); if(!k){ $('gerr').textContent='키를 넣으세요'; return; }
     setKey(k, $('gkeep').checked); $('gerr').textContent='확인 중…'; load(); };
   $('logout').onclick=function(){ clearKey(); gate('키를 지웠습니다'); };
