@@ -122,6 +122,8 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 .st b{font-size:28px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.5px}
 .bsum .l .wt{display:inline-block;font-size:14.5px;line-height:1.35;padding:2px 8px}   /* 줄 상자 안에 들어가게 — 아니면 위아래가 잘린다 */
 .cnt{cursor:pointer}
+.locask{position:fixed;left:12px;right:12px;bottom:calc(var(--cb-navh,0px) + 12px);z-index:9100;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,.18);font-size:15px;font-weight:500;color:var(--ink)}
+.locask span{flex:1;min-width:0}.locask button{flex:none;height:36px;padding:0 12px;border-radius:9px;font-weight:600;font-size:14.5px;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink3)}.locask .ok{background:var(--blue);border-color:var(--blue);color:var(--card)}
 .bsum{flex:1;min-width:0}.bsum .l{font-size:15px;font-weight:700;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bsum .l small{font-size:13.5px;color:var(--ink3);font-weight:500;margin-left:6px}
 .bsum .s{font-size:13.5px;color:var(--ink3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -894,7 +896,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
       if (!auto) locMsg(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
     { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
   }
-  if ($('locTop')) $('locTop').onclick = function(){ locateMe(); };   // 윗줄 관서 칸 옆 위치 단추
+  if ($('locTop')) $('locTop').onclick = function(){ var q = $('locAsk'); if (q) { try { localStorage.setItem('cbLocAsk', '1'); } catch (e) {} q.remove(); } locateMe(); };   // 윗줄 관서 칸 옆 위치 단추
   /* 휴대폰은 화면을 열 때 내 위치로 — 이 휴대폰에서 위치 단추로 위치를 찾은 적이 있거나 브라우저가 '허용'이라고 할 때만
      (처음 여는 사람에게 허용 창을 먼저 띄우지 않는다). 아이폰 사파리는 허용해 두어도 '허용'이라고 알려 주지 않는 때가 많아 기록을 함께 본다.
      PC 는 GPS 가 없어 틀린 곳(행정망 출구)으로 잡히므로 하지 않는다 */
@@ -902,7 +904,19 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     if (!window.matchMedia || !matchMedia('(pointer:coarse)').matches || !navigator.geolocation) return;
     var had = false; try { had = localStorage.getItem('cbLocAuto') === '1'; } catch (e) {}
     if (had) return locateMe(true);
-    try { navigator.permissions.query({ name:'geolocation' }).then(function(p){ if (p.state === 'granted') locateMe(true); }, function(){}); } catch (e) {}
+    if (!navigator.permissions) return askLoc();
+    try { navigator.permissions.query({ name:'geolocation' }).then(function(p){ if (p.state === 'granted') locateMe(true); else if (p.state === 'prompt') askLoc(); }, askLoc); } catch (e) { askLoc(); }
+  }
+  /* 처음 여는 휴대폰 — 브라우저 허용 창을 바로 띄우지 않고 먼저 묻는다(무엇 때문인지 알고 누르게). [나중에] 면 다시 묻지 않는다 */
+  function askLoc(){
+    try { if (localStorage.getItem('cbLocAsk')) return; } catch (e) { return; }
+    if ($('locAsk')) return;
+    var bx = document.createElement('div'); bx.id = 'locAsk'; bx.className = 'locask';
+    bx.innerHTML = '<span>내 위치의 날씨를 자동으로 볼까요?</span><button type="button" class="ok">허용</button><button type="button" class="no">나중에</button>';
+    function close(){ try { localStorage.setItem('cbLocAsk', '1'); } catch (e) {} bx.remove(); }
+    bx.querySelector('.ok').onclick = function(){ close(); locateMe(); };
+    bx.querySelector('.no').onclick = close;
+    document.body.appendChild(bx);
   }
   function riverByName(n){ return (D().rivers||[]).filter(function(x){ return x.name === n; })[0]; }
   function fmtTm(t){ var m = String(t||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/); return m ? (+m[2])+'.'+(+m[3])+' '+m[4]+':'+m[5] : ''; }
