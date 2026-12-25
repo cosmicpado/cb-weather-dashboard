@@ -59,7 +59,8 @@
       out.unshift({ icon: rel ? 'check' : (x.kind === 'P' ? 'alert' : 'siren'),
         tone: rel ? 'off' : (x.kind === 'P' ? 'pre' : (x.sev ? 'sev' : 'warn')),
         title: x.type + ' ' + (rel ? '해제' : (x.kind === 'P' ? '' : '발효')),
-        body: o.areas.join(', '), time: rel ? '' : x.time });
+        /* 지역 글은 화면과 같게 — 청주동부·서부는 '청주' 하나, '영동'·'영동군'은 한 번, 2곳 이상이면 '(N개 시·군)'(stage.js cbAreaText, 2026-12-25) */
+        body: (window.cbAreaText ? window.cbAreaText(o.areas.join(', ')).label : o.areas.join(', ')), time: rel ? '' : x.time });
     });
     var RANK = { sev: 0, warn: 1, pre: 2, off: 3, msg: 4 };   // 경보 → 주의보 → 예비특보 → 해제 → 재난문자
     return out.sort(function (a, b) { return RANK[a.tone] - RANK[b.tone]; });

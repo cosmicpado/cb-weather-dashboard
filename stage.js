@@ -132,8 +132,34 @@
      돌려줌 = 소방본부(재대본) 단계 + room(119종합상황실 단계). R(선택) = 저장 전 규칙으로 계산해 볼 때(관리자 미리 보기) */
   window.cbStage = function (warnings, prelim, typhoon, R) {
     var F = facts(warnings, prelim, typhoon);
-    return fromFacts(F, warnings, R);
+    var out = fromFacts(F, warnings, R);
+    out.cntAll = countAll(warnings, prelim);
+    return out;
   };
+  /* 특보 시·군 수(2026-12-25) — 종류와 상관없이(한파·강풍·건조 …) 특보가 발령된 시·군 수. 상황실 위 칸(재대본 기준과 번갈아)과
+     종합 현황 위 칸 숫자가 이 값 하나를 같이 쓴다(두 화면 숫자가 늘 같게).
+     시·군마다 가장 높은 특보 하나로 센다 — 경보 > 주의보 > 예비특보. 그래서 예비+주의보+경보 = 특보가 걸린 시·군 수(최대 11).
+     한 시·군에 주의보가 두 종류(진천 한파·강풍)여도 1 — 종류는 특보 목록에서 줄마다, 관서 화면에서는 그 관서 특보 개수로 본다.
+     청주동부·서부는 '청주' 하나 */
+  function countAll(warnings, prelim) {
+    var W = {}, A = {}, P = {}, nA = 0, nP = 0;
+    (warnings || []).forEach(function (w) {
+      var t = String(w.type || ''), s = sigunsIn(w.area);
+      A = union(A, s);
+      if (t.indexOf('경보') >= 0 || w.level === 'severe') W = union(W, s);
+    });
+    (prelim || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        if (!(it.north || it.north_match)) return;
+        var s = sigunsIn(String(it.area || '').split('(')[0]);
+        if (!count(s)) s = sigunsIn(it.area);
+        P = union(P, s);
+      });
+    });
+    Object.keys(A).forEach(function (k) { if (!W[k]) nA++; });
+    Object.keys(P).forEach(function (k) { if (!A[k]) nP++; });   // 이미 주의보·경보가 걸린 시·군의 예비특보는 세지 않는다
+    return { w: count(W), a: nA, p: nP };
+  }
   function fromFacts(F, warnings, R) {
     var rsW = setOf(F, 'rs', 'w'), rsA = setOf(F, 'rs', 'a'), tyW = F.S.ty.w, tyA = F.S.ty.a, rsP = setOf(F, 'rs', 'p'), tyP = F.S.ty.p;
 
@@ -200,6 +226,80 @@
   /* 미리 보기(관리자 화면) — 가상 숫자 v 와 규칙 R 로 계산 */
   window.cbStage.preview = function (v, R) { return fromFacts(factsFromCounts(v), [], R); };
   window.cbStage.sigunCount = function () { return sigunList().length; };
+
+  /* 특보 목록 정리(2026-12-25) — 종합 '특보 · 재난문자' 목록·상황실 특보 상세가 같이 쓴다.
+     서버는 기상청 특보현황(시각만 '14:00')과 API 허브(발표 시각 '12/25 11:00')를 합치는데, '영동'·'영동군'처럼
+     이름이 달라 같은 특보가 두 번 들어온다. 그래서
+       ① 지역 이름을 맞춘다('영동군'→'영동', '제천시'→'제천')
+       ② 발표 시각이 있는 허브 자료가 덮는 같은 특보(현황 쪽)는 뺀다
+       ③ 같은 종류 경보가 걸린 지역의 주의보는 뺀다(한파주의보 → 한파경보로 올라간 곳)
+       ④ 같은 특보·같은 시각은 한 줄로, 지역 이름은 이어 쓴다
+     돌려줌 = [{type, time, area, level}] — 경보 먼저, 그다음 들어온 차례 */
+  window.cbWarnGroup = function (warnings) {
+    function areasOf(w) { return areaNames(w.area); }
+    function bo(w) { return String(w.type || '').indexOf('경보') >= 0 || w.level === 'severe'; }
+    function kind(t) { return String(t || '').replace(/(주의보|경보)$/, ''); }
+    function dated(w) { return /\//.test(String(w.time || '')); }
+    var L = (warnings || []).map(function (w) { return { w: w, a: areasOf(w) }; });
+    function covered(x, area, test) {
+      return L.some(function (y) { return y !== x && test(y) && y.a.indexOf(area) >= 0; });
+    }
+    var g = {}, order = [];
+    L.forEach(function (x) {
+      var t = String(x.w.type || '').trim(); if (!t) return;
+      var keep = x.a.filter(function (a) {
+        if (!dated(x.w) && covered(x, a, function (y) { return dated(y.w) && y.w.type === t; })) return false;   // ②
+        if (!bo(x.w) && covered(x, a, function (y) { return bo(y.w) && kind(y.w.type) === kind(t); })) return false;   // ③
+        return true;
+      });
+      if (x.a.length && !keep.length) return;
+      var key = t + '|' + (x.w.time || ''), o = g[key];
+      if (!o) { o = g[key] = { type: t, time: x.w.time || '', level: bo(x.w) ? 'severe' : (x.w.level || 'warning'), areas: [] }; order.push(key); }
+      keep.forEach(function (a) { if (o.areas.indexOf(a) < 0) o.areas.push(a); });
+    });
+    return order.map(function (k, i) { var o = g[k]; return { type: o.type, time: o.time, level: o.level, area: o.areas.join(', '), _i: i }; })
+      .sort(function (a, b) { return ((b.level === 'severe') - (a.level === 'severe')) || (a._i - b._i); });
+  };
+
+  /* 특보 지역 이름 목록 — '영동군'→'영동', 시·군 이름만 온 청주('청주')는 맡은 관서들('청주동부','청주서부')로. 중복 없이 */
+  function splitOffices(sg) {   // '청주' → ['청주동부','청주서부'] (시·군 하나를 나눠 맡는 관서들), 아니면 []
+    var a = conf().admin || {};
+    return Object.keys(a).filter(function (o) { return o !== sg && o.indexOf(sg) === 0 && String(a[o]).replace(/(시|군)$/, '') === sg; });
+  }
+  function areaNames(area) {
+    var a = conf().admin || {}, out = [];
+    String(area || '').split(/[,·\/]/).forEach(function (p) {
+      p = p.trim(); if (!p) return;
+      if (!a[p]) p = p.replace(/(시|군)$/, '');
+      var sp = a[p] ? [] : splitOffices(p);
+      (sp.length ? sp : [p]).forEach(function (q) { if (out.indexOf(q) < 0) out.push(q); });
+    });
+    return out;
+  }
+  /* 특보 지역 글(2026-12-25) — 화면에 특보 지역을 쓸 때는 모두 이것으로(종합 목록·윗줄, 상황실 특보 칸·상세 창, 재해 특보 띠, 알림).
+     · 한 시·군을 나눠 맡는 관서(청주동부·청주서부)는 시·군 이름 '청주' 하나로 — 지역 이름을 세다 청주를 두 번 세지 않게
+       (특보 구역이 시·군 단위라 청주 특보는 늘 동부·서부 모두에 걸린다)
+     · 차례는 관서 차례(region.js order) — 관서 표와 같은 차례
+     · n = 시·군 수(청주는 하나). cnt = 2곳 이상이면 '(N개 시·군)'. label = text + ' ' + cnt
+       (label 의 cnt 안 빈칸은 줄바꿈 없는 빈칸 — 줄 끝에서 '(10개 / 시·군)'으로 쪼개지지 않게. 글 상자(HTML)에서는 cnt 를 nowrap 으로 감싼다)
+     돌려줌 = { text, n, cnt, label, parts:[{ text, names }] } — parts 는 한 덩어리씩(상세 창이 고른 관서 덩어리에 밑줄) */
+  window.cbAreaText = function (area) {
+    var a = conf().admin || {}, order = conf().order || [];
+    var rank = function (p) { var i = order.indexOf(p); return i < 0 ? 999 : i; };
+    var names = areaNames(area).map(function (p, i) { return { p: p, i: i }; })
+      .sort(function (x, y) { return (rank(x.p) - rank(y.p)) || (x.i - y.i); }).map(function (o) { return o.p; });
+    var parts = [], bySg = {};
+    names.forEach(function (p) {
+      var sg = String(a[p] || '').replace(/(시|군)$/, '');
+      if (sg && p !== sg && p.indexOf(sg) === 0) {   // 청주동부·청주서부 → '청주' 하나
+        if (!bySg[sg]) { bySg[sg] = { text: sg, names: [] }; parts.push(bySg[sg]); }
+        bySg[sg].names.push(p);
+      } else parts.push({ text: p, names: [p] });
+    });
+    var text = parts.map(function (o) { return o.text; }).join(', '), n = count(sigunsIn(area));
+    var cnt = n >= 2 ? '(' + n + '개 시·군)' : '';
+    return { text: text, n: n, cnt: cnt, label: text + (cnt ? ' ' + cnt.replace(/ /g, ' ') : ''), parts: parts };
+  };
 
   /* ── 재대본 비상단계 직접 지정(2026-11-16) ── 서버(.data/stage.json)를 1분마다 읽는다. 24시간 지나면 서버·화면 모두 자동으로.
      set(rank) — 0 평상 ~ 4 3단계, null 이면 자동. 바뀌면 상황실(wallReapply)·다른 화면(cbstage 이벤트)이 다시 그린다 */

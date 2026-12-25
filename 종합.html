@@ -928,7 +928,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var parts = String(area||'').split(/[,·\/()]/).map(function(p){ return p.trim().replace(/(동북부|서북부|동남부|서남부|북부|남부|동부|서부|중부|산지|평지)$/,'').replace(/(시|군)$/,''); });
     return parts.some(function(p){ return p && (p===WIDE || p==='충북' || /전역/.test(p) || p===n || p===sig(n)); });
   }
-  function warnsOf(n){ return (D().warnings||[]).filter(function(w){ return n===WIDE || areaHits(w.area, n); }); }
+  /* 특보는 중복을 빼고 같은 특보·같은 시각을 한 줄로 묶은 목록을 쓴다(stage.js cbWarnGroup, 2026-12-25).
+     서버가 두 출처를 합치며 '영동'·'영동군'을 따로 넣어 목록이 시·군마다 늘어서고, 꼬리표·관서 현황 숫자가 두 번 셌다 */
+  var _wg = { src:null, out:[] };
+  function allWarns(){ var src = D().warnings||[]; if (_wg.src !== src) { _wg.src = src; _wg.out = window.cbWarnGroup ? cbWarnGroup(src) : src; } return _wg.out; }
+  function warnsOf(n){ return allWarns().filter(function(w){ return n===WIDE || areaHits(w.area, n); }); }
+  /* 특보 지역 글 — 청주동부·서부는 '청주' 하나, 2곳 이상이면 끝에 '(N개 시·군)'(stage.js cbAreaText — 상황실·재해와 같은 글) */
+  function areaHtml(a){ if (!window.cbAreaText) return esc(a||''); var t = cbAreaText(a); return esc(t.text) + (t.cnt ? ' <span style="white-space:nowrap">'+esc(t.cnt)+'</span>' : ''); }   /* '(10개 시·군)'은 줄이 바뀌어도 한 덩어리 */
   function msgsOf(n){ return (D().messages||[]).filter(function(m){ var r=String(m.region||m.sender||''); return n===WIDE || r.indexOf(sig(n))>=0 || r.indexOf(WIDE)>=0 || r.indexOf('충북')>=0; }); }
   function riversOf(n){
     var rv = (D().rivers||[]).filter(function(r){ return !r.dam; });
@@ -981,21 +987,21 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   function renderBand(){
     var d = D(), sg = window.cbStage ? window.cbStage(d.warnings, d.prelim, d.typhoon) : { rank:0, big:'평상', cnt:{p:0,a:0,w:0} };
     var b = $('band'), lv = 0, cls = '', pill, line, sub = [], nMsg = (d.messages||[]).length;
-    /* 현황 숫자 — 충북 전체면 '충북 현황'(특보가 걸린 관서 수 · 관서마다 가장 높은 특보 하나 — 지도·관서 표와 같은 기준),
-       관서를 고르면 '관서 현황'(그 관서에 걸린 예비특보·주의보·경보 개수, 그 관서 재난문자 수).
-       (상황실 '충북 현황'은 재대본 기준 — 호우·대설·태풍 시·군 수. 이 화면은 보이는 지도와 숫자가 맞는 쪽을 쓴다) */
+    /* 현황 숫자 — 충북 전체면 '특보 시·군 수' = 특보가 발령된 시·군 수(시·군마다 가장 높은 특보 하나, 청주동부·서부는 '청주' 하나).
+       상황실 '특보 시·군 수'와 같은 값(stage.js cntAll)이라 두 화면 숫자가 늘 같다(2026-12-25, 예전엔 관서 수라 청주를 두 번 셌다).
+       관서를 고르면 '관서 현황' = 그 관서에 걸린 특보 종류 수(진천에 한파·강풍 주의보면 주의보 2), 그 관서 재난문자 수 */
     var c = { p:0, a:0, w:0 };
     function preHit(n){ return (d.prelim||[]).filter(function(g){ return (g.items||[]).some(function(it){ return (it.north||it.north_match) && areaHits(String(it.area||'').split('(')[0], n); }); }); }
     if (me === WIDE) {
-      ORDER.forEach(function(n){ var ws = warnsOf(n);
-        if (ws.some(isBo)) c.w++; else if (ws.length) c.a++; else if (preHit(n).length) c.p++; });
+      var ca = sg.cntAll || {}; c = { p:ca.p||0, a:ca.a||0, w:ca.w||0 };
     } else {
-      var wm = warnsOf(me); c.w = wm.filter(isBo).length; c.a = wm.length - c.w; c.p = preHit(me).length; nMsg = msgsOf(me).length;
+      var ty = {}; warnsOf(me).forEach(function(w){ ty[w.type] = isBo(w); });   /* 같은 종류가 두 줄(발표 시각이 다름)이어도 한 번 */
+      c.w = Object.keys(ty).filter(function(k){ return ty[k]; }).length; c.a = Object.keys(ty).length - c.w; c.p = preHit(me).length; nMsg = msgsOf(me).length;
     }
     if (me === WIDE) {
       lv = Math.min(4, sg.rank||0); pill = WIDE; cls = ['','l1','la','l2','l3'][lv];   /* 충북 전체 = 재대본 단계 색 */
-      var ws = d.warnings||[];
-      line = ws.length ? ws.slice().sort(function(a,b){ return wRank(b)-wRank(a); }).slice(0,2).map(function(w){ return '<span class="wt" style="'+tagSt(wColor(w))+'">'+esc(w.type)+'</span>'+esc(w.area); }).join('&nbsp;&nbsp;') : (sg.rank ? esc(sg.step||sg.name) : '');
+      var ws = allWarns();   /* 묶은 목록 — 같은 특보가 두 번 보이지 않게 */
+      line = ws.length ? ws.slice().sort(function(a,b){ return wRank(b)-wRank(a); }).slice(0,2).map(function(w){ return '<span class="wt" style="'+tagSt(wColor(w))+'">'+esc(w.type)+'</span>'+areaHtml(w.area); }).join('&nbsp;&nbsp;') : (sg.rank ? esc(sg.step||sg.name) : '');
       if (sg.rank && sg.reason) sub.push(esc(sg.reason));
     } else {
       var s = station(me), ws2 = warnsOf(me);
@@ -1011,7 +1017,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
     var pr = Math.max(sg.rank||0, lv);
     b.className = 'band' + (cls ? ' '+cls : '') + (pr ? ' pu p'+Math.min(4,pr) : '');
     b.innerHTML = '<span class="st"><i></i><b>'+esc(pill)+'</b></span><div class="bsum"><div class="l">'+line+'</div>'+(sub.length ? '<div class="s">'+sub.map(function(t){ return '<span class="si">'+t+'</span>'; }).join('<i class="dot"> · </i>')+'</div>' : '')+'</div>'
-      + '<div class="cnt" title="'+(me===WIDE ? '예비·주의보·경보 = 그 특보가 걸린 관서 수(관서마다 가장 높은 특보 하나) · 재난문자 = 충북 최근 24시간' : esc(me)+'에 걸린 예비특보·주의보·경보 개수 · 재난문자 = '+esc(me)+' 관련 최근 24시간')+'"><div class="h">'+(me===WIDE ? '충북' : '관서')+'<br>현황</div>'
+      + '<div class="cnt" title="'+(me===WIDE ? '특보 시·군 수 — 예비·주의보·경보가 발령된 시·군 수(시·군마다 가장 높은 특보 하나 · 청주동부·서부는 청주 하나 · 상황실과 같은 숫자) · 재난문자 = 충북 최근 24시간' : esc(me)+'에 걸린 예비특보·주의보·경보 종류 수 · 재난문자 = '+esc(me)+' 관련 최근 24시간')+'"><div class="h">'+(me===WIDE ? '특보<br>시·군 수' : '관서<br>현황')+'</div>'
       + '<div class="k"><b style="color:'+(c.p?'var(--pre)':'inherit')+'">'+c.p+'</b><span>예비</span></div>'
       + '<div class="k"><b style="color:'+(c.a?'var(--warn)':'inherit')+'">'+c.a+'</b><span>주의보</span></div>'
       + '<div class="k"><b style="color:'+(c.w?'var(--sev)':'inherit')+'">'+c.w+'</b><span>경보</span></div>'
@@ -1145,7 +1151,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         + '<p>'+esc(q.loc)+(q.near ? ' · '+esc(q.near)+'에서 약 '+q.dist_km+'km' : '')+'</p></div>'; }
     if (lg) h += '<div class="al eq"><b style="color:'+(lg.o.n10>0?'var(--amb)':'var(--ink2)')+'">'+cbIcon('zap')+'낙뢰 '+lg.o.n+'회 · 최근 '+esc(lg.o.last||'')+'</b>'
         + '<p>'+(lg.where ? esc(lg.where.join('·'))+' 관서 ' : '')+(lg.L.radius_km||20)+'km 안 · 가장 가까운 곳 '+lg.o.near_km+'km'+(lg.o.n10>0 ? ' · 10분 안 '+lg.o.n10+'회' : '')+'</p></div>';
-    ws.forEach(function(w,i){ h += '<div class="al click'+(isBo(w)?' sev':'')+'" data-w="'+i+'"><b style="color:'+wColor(w)+'">'+cbIcon('alert')+esc(w.type)+' '+esc(w.time||'')+' 발효 · '+esc(w.area||'')+'</b></div>'; });
+    ws.forEach(function(w,i){ h += '<div class="al click'+(isBo(w)?' sev':'')+'" data-w="'+i+'"><b style="color:'+wColor(w)+'">'+cbIcon('alert')+esc(w.type)+' '+esc(w.time||'')+' 발효 · '+areaHtml(w.area)+'</b></div>'; });
     pre.forEach(function(g){ var its=(g.items||[]).filter(function(it){ return it.north || it.north_match; });
       h += '<div class="al pre"><b style="color:var(--pre)">예비 · '+esc(g.type)+' '+esc((its[0]||{}).time||'')+'</b><p>'+esc(its.map(function(it){ return String(it.area||'').split('(')[0].trim(); }).join(', '))+'</p></div>'; });
     ms.slice(0,4).forEach(function(m,i){ h += '<div class="al msg click" data-m="'+i+'"><b style="color:var(--blue)">'+cbIcon('mail')+'재난문자 '+esc(m.crt ? eqTime(m.crt) : (m.time||''))+' · '+esc(m.sender||m.region||'')+'</b><p>'+esc(m.text||'')+'</p></div>'; });
@@ -1157,7 +1163,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
   }
   /* 특보 팝업 — 최신 특보 통보문(발표구역·발효현황 그림, 본문)이 있으면 같이 */
   function warnModal(w){
-    var bl = (D().bulletins||{}).warnings_full || [], b = bl[0] || null, h = '<div class="meta">'+esc(w.time||'')+' 발효 · '+esc(w.area||'')+'</div>';
+    var bl = (D().bulletins||{}).warnings_full || [], b = bl[0] || null, h = '<div class="meta">'+esc(w.time||'')+' 발효 · '+areaHtml(w.area)+'</div>';
     if (b) {
       var t = String(b.tmFc||''), ok = t.length>=12 && b.seq!=null, img = ok ? 'https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_'+t.slice(0,12)+'_'+stn()+'_'+b.seq : '';
       h += '<div class="meta"><b>'+esc(b.title||'특보 통보문')+'</b> '+esc(no(b.tmFc,b.seq))+'</div>';

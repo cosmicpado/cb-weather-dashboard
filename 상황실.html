@@ -139,7 +139,7 @@ html.wall-m #wall-msel{position:sticky;top:0;z-index:60;box-shadow:0 6px 14px rg
 #wall-urg .u-l .u-n{align-self:center;font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);padding-right:4px;margin-right:2px;border-right:1px solid var(--line,#28313f);}
 #wall-urg .u-l .u-t i{width:8px;height:8px;border-radius:50%;background:var(--tc);flex:none;}
 #wall-urg .u-l .u-t small{font-size:13.5px;font-weight:700;opacity:.85;}
-#wall-urg .u-c .h{font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);line-height:1.2;text-align:center;padding:0 10px;border-right:1px solid var(--line,#28313f);}
+#wall-urg .u-c .h{font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);line-height:1.2;text-align:center;padding:0 10px;border-right:1px solid var(--line,#28313f);}#wall-urg .u-c .h{min-width:4em;word-break:keep-all;}html.hd-slim #wall-urg .u-box .u-c .h br{display:inline;}html.hd-slim #wall-urg .u-c{gap:12px!important;}@media (max-width:370px){html.hd-slim #wall-urg .u-c{gap:8px!important;}}   /* 제목은 두 보기 모두 늘 두 줄('특보 / 시·군 수' · '재대본 / 기준') — 10초마다 바뀔 때 고정 줄 높이·폭이 흔들리지 않게(한 줄 모드도 두 줄) — 번갈아 바뀔 때 숫자 칸이 흔들리지 않게 */
 #wall-urg .u-c .k{text-align:center;}#wall-urg .u-c .k.m{border-left:1px solid var(--line,#28313f);}
 #wall-urg .u-c .k b{display:block;font-size:21px;line-height:1.15;font-weight:800;}
 #wall-urg .u-c .k span{font-size:13.5px;color:var(--dim,#8e9bb0);font-weight:700;}
@@ -200,6 +200,8 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
 <script src="./notices.js"></script>
 <script src="./more-menu.js"></script>
 <script>window.CB_PAGE = 'wall';</script>
+<script>/* '충북 현황' 칸 — 10초마다 '특보 시·군 수'(모든 특보) ↔ '재대본 기준'(호우·대설·태풍). PC 칸·휴대폰 고정 줄이 같은 시계로 바뀐다(2026-12-25) */
+window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</script>
 <script src="./tour.js"></script>   <!-- 처음 화면 안내(한 번만, 1분 지나면 저절로 닫힘) · 시연을 처음 켰을 때 안내 — 다시 보기는 '/' guide · ⋯ 메뉴 -->
 <script src="./version-check.js"></script>
 <script src="./kbd-click.js"></script>   <!-- 마우스로만 눌리던 칸을 키보드(Tab·Enter)로도 -->
@@ -627,14 +629,15 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
         </div>
       </div>
 
-      <!-- 충북 현황 — 재대본 기준(호우·대설·태풍) 예비특보·주의보·경보 시·군 수 -->
-      <div data-tally="1" title="충북 재대본 비상단계를 정하는 호우·대설·태풍 특보가 걸린 시·군 수입니다(청주동부·서부는 '청주' 하나로 셈). 주의보 수에는 경보 시·군을 뺐습니다. 누르면 충북 전체 특보·예비특보." style="background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;cursor:help;min-width:0;">
+      <!-- 충북 현황 — '특보 시·군 수'(모든 특보)와 '재대본 기준'(호우·대설·태풍) 예비특보·주의보·경보 시·군 수를 번갈아(2026-12-25).
+           두 글을 한 칸에 겹쳐 두고 보이는 것만 바꾼다 — 칸 폭이 바뀌어 윗줄이 흔들리지 않게 -->
+      <div data-tally="1" title="{{ tallyTip }} 누르면 충북 전체 특보·예비특보." style="background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;cursor:help;min-width:0;">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;white-space:nowrap;">
-          <div style="font-size:calc(38px*var(--fz,1));font-weight:570;letter-spacing:.06em;color:var(--dim,#8e9bb0);">충북 현황</div>
-          <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">호우·대설·태풍</div>
+          <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:570;letter-spacing:.06em;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군 수</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 기준</span></div>
+          <div style="display:grid;justify-items:end;font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
         </div>
         <!-- 칸 바탕 없음(2026-11-16) — 숫자 색만 -->
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,calc(150px*var(--fz,1)));gap:10px;">
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,calc(150px*var(--fz,1)));justify-content:center;gap:10px;">
           <sc-for list="{{ tallyCells }}" as="t" hint-placeholder-count="3">
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;">
               <div style="font-size:calc(38px*var(--fz,1));font-weight:600;color:var(--dim,#8e9bb0);white-space:nowrap;">{{ t.label }}</div>
@@ -727,10 +730,10 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
 
         <!-- 비상근무(2026-11-16) — 재대본 단계별 소방본부·119종합상황실 근무 기준 -->
         <!-- 특보 시·군 수(2026-11-16) — 재대본 기준(호우·대설·태풍) 예비특보·주의보·경보 시·군 수만 숫자로 -->
-        <div data-card="tally" title="충북 재대본 비상단계를 정하는 호우·대설·태풍 특보가 걸린 시·군 수입니다(청주동부·서부는 '청주' 하나로 셈). 주의보 수에는 경보 시·군을 뺐습니다." style="margin:14px;background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:22px;padding:22px 26px;display:flex;flex-direction:column;gap:10px;cursor:help;grid-column:var(--wl-tally-c,9)/span var(--wl-tally-cs,2);grid-row:var(--wl-tally-r,1)/span var(--wl-tally-rs,5);display:var(--wl-tally-d,flex);--fz:var(--wl-tally-fz,1);min-height:0;min-width:0;overflow:hidden;">
+        <div data-card="tally" title="{{ tallyTip }}" style="margin:14px;background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:22px;padding:22px 26px;display:flex;flex-direction:column;gap:10px;cursor:help;grid-column:var(--wl-tally-c,9)/span var(--wl-tally-cs,2);grid-row:var(--wl-tally-r,1)/span var(--wl-tally-rs,5);display:var(--wl-tally-d,flex);--fz:var(--wl-tally-fz,1);min-height:0;min-width:0;overflow:hidden;">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;">
-            <div style="font-size:calc(38px*var(--fz,1));font-weight:660;">충북 현황</div>
-            <div style="font-size:calc(34px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);overflow:hidden;text-overflow:ellipsis;">호우·대설·태풍 시·군</div>
+            <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:660;"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군 수</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 기준</span></div>
+            <div style="display:grid;justify-items:end;font-size:calc(34px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);overflow:hidden;"><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
           </div>
           <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
             <sc-for list="{{ tallyCells }}" as="t" hint-placeholder-count="3">
@@ -779,6 +782,7 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
               <div data-wtype="{{ w.type }}" style="flex:1 1 0;min-height:0;max-height:calc(150px*var(--fz,1));display:flex;align-items:center;gap:24px;border-radius:16px;padding:0 calc(28px*var(--wz,1));background:{{ w.bg }};">
                 <div style="font-size:calc(56px*var(--fz,1)*var(--wz,1));font-weight:660;color:{{ w.color }};white-space:nowrap;">{{ w.type }}</div>
                 <div style="font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:520;color:var(--dim,#8e9bb0);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ w.area }}</div>
+                <div style="display:{{ w.nD }};flex:none;margin-left:-12px;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">{{ w.areaN }}</div>
                 <div style="margin-left:auto;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:570;color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;white-space:nowrap;">{{ w.time }}</div>
               </div>
             </sc-for>
@@ -1650,7 +1654,8 @@ class Component extends DCLogic {
   /* 충북 재대본 비상단계(도 전체) — 관서가 바뀌어도 같은 값. 크게 '1단계', 옆에 '주의 · 호우 주의보 3개 시·군' */
   /* 특보 시·군 수 칸 — stage.js cnt(호우·대설·태풍, 재대본 기준) */
   tally(){
-    const c = (EXT().stage||{}).cnt || {p:0, a:0, w:0};
+    const g = EXT().stage||{}, all = window.cbTallyAll();
+    const c = (all ? g.cntAll : g.cnt) || {p:0, a:0, w:0};
     const cell=(label,n,col,bg)=>({ label, n, color: n ? col : 'var(--dim,#8e9bb0)', bg: n ? bg : 'var(--panel2,#1b2230)' });
     return [ cell('예비', c.p, 'var(--cBlue,#54aaff)', 'rgba(84,170,255,.12)'),
              cell('주의보', c.a, 'var(--cOrange,#ff9a3c)', 'rgba(255,154,60,.16)'),   // 호우·대설·태풍 주의보 = 특보 줄과 같은 주황
@@ -1930,7 +1935,11 @@ class Component extends DCLogic {
         ? '충북 재대본 발령 '+this.dob().big+' ('+this.dob().manualAt+' 지정 · 24시간 뒤 자동으로)'
         : '호우·대설·태풍 특보로 자동 산정한 단계입니다') + '\n\n' + _du.tip,
       dobCardBg: (this.dob().rank ? this.dob().cbg : 'var(--panel,#151b26)'), dobCardBd: (this.dob().rank ? '3px solid '+this.dob().bd : '2px solid var(--line,#28313f)'),   /* 평상 = 관서명 칸과 같은 테두리·바탕 */ dobSub: (this.dob().rank ? 'var(--fg,#f2f5fa)' : 'var(--lv0Sub)'), dobTitle: this.dob().sub,
-      tallyCells: this.tally(),   /* 평상이면 오른쪽 관서 카드와 같은 테두리·글자색 */
+      tallyCells: this.tally(),
+      tallyVisA: window.cbTallyAll() ? 'visible' : 'hidden', tallyVisB: window.cbTallyAll() ? 'hidden' : 'visible',
+      tallyTip: window.cbTallyAll()
+        ? '특보 시·군 수 — 특보가 발령된 시·군 수입니다. 한파·강풍·건조 등 종류와 상관없이 시·군마다 가장 높은 특보 하나로 셉니다(청주동부·서부는 ‘청주’ 하나). 주의보 수에는 경보 시·군을 뺐습니다. 종합 현황과 같은 숫자이고, 재대본 기준(호우·대설·태풍)과 번갈아 보입니다.'
+        : '재대본 기준(호우·대설·태풍) — 충북 재대본 비상단계를 정하는 호우·대설·태풍 특보가 걸린 시·군 수입니다(청주동부·서부는 ‘청주’ 하나로 셈). 주의보 수에는 경보 시·군을 뺐습니다. 특보 시·군 수와 번갈아 보입니다.',   /* 평상이면 오른쪽 관서 카드와 같은 테두리·글자색 */
       dutyRows:_du.rows, dutyZ:(n=>n<=2?1:n===3?0.74:n===4?0.58:0.48)(_du.rows.length), /* 부서 줄이 많으면 글자를 줄여 칸 안에 */ dutyOff:_du.off, dutyOn:!_du.off, dutyVis:(_du.off?'hidden':'visible'), dutyColor:_du.color, dutyHead:_du.head, dutyTip:_du.tip, dobLine: this.dob().line, dobColor: this.dob().fg, dobBg: this.dob().cbg,
       /* 관서 상황단계(2026-11-16 칸은 없앰) — 관서 이름 왼쪽 막대·진행 막대 색. 평상은 강조색 */
       lvBar: ['var(--acc,#17AFAB)','var(--cAmber,#ffb020)','var(--cOrange,#ff9a3c)','var(--cRed,#ff5a5a)'][lv.rank||0],
@@ -2126,7 +2135,7 @@ class Component extends DCLogic {
   }
   function open(){
     close();
-    var raw=window.WALL_RAW||{}, ws=group(raw.warnings), pre=(raw.prelim||[]).filter(function(p){ return (p.items||[]).some(function(it){ return it.north_match; }); });
+    var raw=window.WALL_RAW||{}, ws=group(window.cbWarnGroup ? cbWarnGroup(raw.warnings) : raw.warnings),   /* 중복 먼저 빼고(stage.js) */ pre=(raw.prelim||[]).filter(function(p){ return (p.items||[]).some(function(it){ return it.north_match; }); });
     var stEl=document.querySelector('[data-fb-station]'), here=stEl?stEl.textContent.trim():'';
     var F=function(a,b,c){ return 'clamp('+a+'px,'+b+'vw,'+c+'px)'; };
     box=el('div','position:fixed;inset:0;z-index:2147482000;background:rgba(5,8,14,.62);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;font-family:inherit;');
@@ -2158,7 +2167,10 @@ class Component extends DCLogic {
       top.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;',w.time));
       row.appendChild(top);
       var ar=el('div','margin-top:6px;font-size:'+F(15,1.2,30)+';line-height:1.5;color:var(--fg,#f2f5fa);');
-      w.areas.forEach(function(a,i){ if(i) ar.appendChild(document.createTextNode(', ')); var sp=el('span',a===here?'font-weight:800;text-decoration:underline;text-underline-offset:4px;':'',a); ar.appendChild(sp); });
+      /* 지역은 stage.js cbAreaText 덩어리로 — 청주동부·서부는 '청주' 하나, 고른 관서가 든 덩어리에 밑줄, 2곳 이상이면 끝에 'N개 시·군' */
+      var at=window.cbAreaText ? cbAreaText(w.areas.join(', ')) : { parts:w.areas.map(function(a){ return {text:a, names:[a]}; }), n:0, cnt:'' };
+      at.parts.forEach(function(o,i){ if(i) ar.appendChild(document.createTextNode(', ')); var sp=el('span',o.names.indexOf(here)>=0?'font-weight:800;text-decoration:underline;text-underline-offset:4px;':'',o.text); ar.appendChild(sp); });
+      if(at.cnt){ ar.appendChild(document.createTextNode(' ')); ar.appendChild(el('span','color:var(--dim,#8e9bb0);white-space:nowrap;',at.cnt)); }
       row.appendChild(ar); card.appendChild(row);
     });
     if(pre.length){
@@ -2450,7 +2462,9 @@ class Component extends DCLogic {
         else NAMES.forEach(function(nm){ if(sig(nm)===n||nm===n) spec[nm]=1; }); });
       var tgt=spec;
       if(!Object.keys(spec).length && province) NAMES.forEach(function(nm){ tgt[nm]=1; });  /* 개별 시군 없이 '충청북도'만 → 전역 발효 */
-      Object.keys(tgt).forEach(function(nm){ out[nm].push({type:w.type,area:w.area||'',time:(w.time||'')   /* '발효'는 칸 제목(발효 N건)에 있어 줄 끝엔 시각만(2026-11-16) */,color:st.color,bg:st.bg,sev:st.sev}); });
+      /* 지역 글은 stage.js cbAreaText — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 옆에 'N개 시·군'(지역 글이 길어 '…'로 잘려도 수는 보이게 따로) */
+      var at=window.cbAreaText ? cbAreaText(w.area) : {text:String(w.area||''), n:0, cnt:''};
+      Object.keys(tgt).forEach(function(nm){ out[nm].push({type:w.type,area:at.text,areaN:(at.cnt||''),nD:(at.cnt?'block':'none'),time:(w.time||'')   /* '발효'는 칸 제목(발효 N건)에 있어 줄 끝엔 시각만(2026-11-16) */,color:st.color,bg:st.bg,sev:st.sev}); });
     });
     NAMES.forEach(function(nm){ var seen={},arr=[]; out[nm].sort(function(a,b){return b.sev-a.sev;}).forEach(function(x){ if(!seen[x.type]){seen[x.type]=1;arr.push(x);} }); out[nm]=arr; });
     return out;
@@ -2623,7 +2637,7 @@ class Component extends DCLogic {
     });
     try{ window.CB_DEMO_STAGE = new URLSearchParams(location.search).get('demo')==='severe' ? 4 : null; }catch(e){}   /* 시연 3단계 = 재대본 발령 가정(stage.js) */
     var stage = window.cbStage ? window.cbStage((D.warnings||[]).map(function(w){ return { type:w.type||w.title||w.name||'', area:w.area||w.region||w.regions||'', level:w.level||'' }; }), D.prelim_warnings||[], D.typhoon||[]) : null;
-    return { stations:stations, rivers:rivers, msgs:msgs, msgsAll:msgsAll, warns:warnsByStation(D.warnings), cctv:cctv, risks:risks, stage:stage, prelim:prelim,
+    return { stations:stations, rivers:rivers, msgs:msgs, msgsAll:msgsAll, warns:warnsByStation(window.cbWarnGroup ? cbWarnGroup(D.warnings) : D.warnings), cctv:cctv, risks:risks, stage:stage, prelim:prelim,
              keyRivers:keyRivers, ultra:ultra, updated:D.updated,
              /* 새 카드 3장(레이더·태풍·물때) 원시 데이터 통과 */
              kmaImages:(D.kma_images||{}), typhoon:(D.typhoon||[]), tide:(D.tide||null),
@@ -2906,12 +2920,12 @@ window.cbWindySite = function(overlay){
   };
   window.cbWallUrg=function(){
     var el=document.getElementById('wall-urg'), W=window.cbWallStation, D=window.WALL_DATA; if(!el || !W || !D) return;
-    var name=W.names[W.get()], c=(D.stage||{}).cnt||{p:0,a:0,w:0}, ws=(D.warns||{})[name]||[], ms=(D.msgs||{})[name]||[];
+    var all=window.cbTallyAll(), name=W.names[W.get()], c=(all ? (D.stage||{}).cntAll : (D.stage||{}).cnt)||{p:0,a:0,w:0}, ws=(D.warns||{})[name]||[], ms=(D.msgs||{})[name]||[];
     var esc=function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(x){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); };
     /* 충북 재난문자 수 = 모든 관서 목록을 합쳐 같은 문자(시각+본문)는 한 번만 */
     var seen={}, nAll=0; Object.keys(D.msgs||{}).forEach(function(k){ (D.msgs[k]||[]).forEach(function(m){ var key=(m[2]||'')+'|'+(m[3]||''); if(!seen[key]){ seen[key]=1; nAll++; } }); });
     var k=function(v,lab,col,cls){ return '<div class="k'+(cls?' '+cls:'')+'"><b style="color:'+(v?col:'inherit')+'">'+v+'</b><span>'+lab+'</span></div>'; };
-    var h='<div class="u-box" data-go="특보·재난문자" title="누르면 특보·재난문자 목록"><div class="u-c"><div class="h">충북<br> 현황</div>'+k(c.p,'예비','#94a3b8')+k(c.a,'주의보','#fb923c')+k(c.w,'경보','#f87171')+k(nAll,'재난문자','#60a5fa','m')+'</div>';
+    var h='<div class="u-box" data-go="특보·재난문자" title="'+(all ? '특보 시·군 수 — 특보(한파·강풍 등 모든 종류)가 발령된 시·군 수 · 종합 현황과 같은 숫자' : '재대본 기준 — 호우·대설·태풍 특보가 걸린 시·군 수')+' · 10초마다 번갈아 · 누르면 특보·재난문자 목록"><div class="u-c"><div class="h">'+(all ? '특보<br> <span style="white-space:nowrap">시·군 수</span>' : '재대본<br> 기준')+'</div>'+k(c.p,'예비','#94a3b8')+k(c.a,'주의보','#fb923c')+k(c.w,'경보','#f87171')+k(nAll,'재난문자','#60a5fa','m')+'</div>';
     var hc=document.documentElement.classList; hc.toggle('m-w', ws.length>0); hc.toggle('m-m', ms.length>0); hc.toggle('m-any', ws.length+ms.length>0); if(window.cbWallDots) window.cbWallDots(); if(window.cbWallFit) window.cbWallFit();   /* 특보 줄이 늘면 다시 맞춘다 */
     /* 특보 칸 아래로 재난문자 칸을 내려 쌓는다(특보 칸 높이 + 간격) */
     var wc=document.querySelector('[data-card="warn"]'), mc=document.querySelector('[data-card="msg"]');

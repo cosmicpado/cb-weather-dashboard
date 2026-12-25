@@ -65,6 +65,7 @@ window.cbDemoTimes = function(list){
 <script src="cmd.js"></script>
 <script src="header.js"></script>
 <script src="more-menu.js"></script>
+<script>window.CB_STAGE_NOAUTO = true;</script><script src="stage.js"></script>   <!-- 특보 정리·지역 글(cbWarnGroup·cbAreaText)만 쓴다 — 재대본 단계 서버 조회는 끔(종합·상황실과 같은 특보 글, 2026-12-25) -->
 <script src="alerts.js"></script>
 <script src="alert-settings.js"></script>   <!-- 🔔 새 특보·재난문자 알림 카드·소리 + 알림 설정 창(종합 현황과 같이 쓴다) -->   <!-- '/' 명령 칸 · 시연 단추 숨김(종합 현황과 같이 쓴다) -->
 <script src="data.js"></script>
@@ -793,7 +794,7 @@ class Component extends DCLogic {
     const warns = this.mineWarns(d, me).filter(w=>/호우|태풍/.test(w.type||''));
     const sev = warns.filter(w=>w.level==='severe').length>0;
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : '발효 중인 호우특보 없음';
     const prelimRain = (d.prelim||[]).filter(p=>/호우|태풍/.test(p.type||''));
     const warnText2 = (!warns.length && prelimRain.length) ? ('예비특보 ' + prelimRain.map(p=>p.type).join('·')) : warnText;
@@ -1578,7 +1579,7 @@ class Component extends DCLogic {
     const sev = warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const prelimHit = (d.prelim||[]).filter(p=>RX.test(p.type||'') && (p.north||0)>0);
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (prelimHit.length
           ? prelimHit.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ')
           : '발효 중인 대설·한파특보 없음');
@@ -1872,10 +1873,13 @@ class Component extends DCLogic {
   ms(v){ const a=this.num(v); return a===null ? '—' : a.toFixed(1).replace(/\.0$/,'')+'m/s'; }
   // 산불위험예보 — 관서 이름(시군)으로 찾고, 없으면 같은 시(청주서부 → '청주')로
   // 특보 띠 — 충청북도를 고르면 도 전체, 관서를 고르면 그 관서에 걸린 특보만
+  /* 특보 지역 글 — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 '(N개 시·군)'(stage.js cbAreaText — 종합·상황실과 같은 글) */
+  areaLabel(a){ return window.cbAreaText ? cbAreaText(a).label : String(a||''); }
   mineWarns(d, me){
     const RC=window.REGION_CONF||{}, base=n=>String(n||'').replace(/(시|군)$/,''), seen={};
     const names=[me.name, me.sigun, (RC.admin||{})[me.name]].filter(Boolean).map(base);
-    const all=(d.warnings||[]).filter(w=>{ const k=w.type+'|'+base(w.area); if(seen[k]) return false; seen[k]=1; return true; });   // '영동'·'영동군' 두 줄을 한 줄로
+    const src=window.cbWarnGroup ? cbWarnGroup(d.warnings||[]) : (d.warnings||[]);   // 중복 빼고 같은 특보·같은 시각은 한 줄로(stage.js — 종합·상황실과 같게)
+    const all=src.filter(w=>{ const k=w.type+'|'+base(w.area); if(seen[k]) return false; seen[k]=1; return true; });   // '영동'·'영동군' 두 줄을 한 줄로
     if(this._wide) return all;
     return all.filter(w=>String(w.area||'').split(/[,·\/()]/).some(p=>{ p=p.trim(); if(!p) return false;
       return p.indexOf('전역')>=0 || (RC.wideNames||[]).indexOf(p)>=0 || names.indexOf(base(p))>=0; }));
@@ -1951,7 +1955,7 @@ class Component extends DCLogic {
     const warns=this.mineWarns(d, me).filter(w=>/건조|강풍/.test(w.type||''));
     const sev=warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const pre=(d.prelim||[]).filter(p=>/건조|강풍/.test(p.type||'') && (p.north||0)>0);
-    const warnText = warns.length ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+    const warnText = warns.length ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (pre.length ? pre.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ') : '발효 중인 건조·강풍특보 없음');
     const wTone = warns.length ? (sev?'severe':'warn') : (pre.length?'caution':'');
     // ②가장 메마른 관서(실효습도)
