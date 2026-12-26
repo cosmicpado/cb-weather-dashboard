@@ -32,7 +32,9 @@ const WAIT = +arg('--wait', 8000);   // 화면이 자료를 받아 다 그릴 �
 const PAGES = [['종합.html', '종합'], ['재해.html', '재해'], ['상황실.html', '상황판'], ['도움말.html', '도움말']];
 const SIZES = [['PC', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false }],
                ['휴대폰', { width: 390, height: 780, deviceScaleFactor: 2, mobile: true }]];
-const HEAD = ['.scope', '.pgs', '[aria-label="알림 설정"]'];   // 종합·재해가 같은 자리여야 하는 윗줄 칸
+/* 종합·재해가 같은 자리여야 하는 칸 — [선택자, 비교할 가장자리]. 보이는 것 중 첫 번째로 잰다(재해는 볼 범위가 두 벌 — PC 는 띠, 휴대폰은 윗줄).
+   볼 범위는 2026-12-27 부터 두 화면 모두 띠 왼쪽에 있고, 종합은 읍·면·동 칸이 하나 더 있어 오른쪽 끝이 다르다 → 왼쪽 끝으로 비교 */
+const HEAD = [['.scope', 'left'], ['.pgs', 'right'], ['[aria-label="알림 설정"]', 'right']];
 
 function findBrowser() {
   const pf = [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean);
@@ -100,7 +102,7 @@ async function main() {
           if (fs >= 13 || cs.visibility === 'hidden' || !el.getClientRects().length) continue;
           small.push(fs + 'px "' + n.textContent.trim().slice(0, 18) + '"');
         }
-        const head = ${JSON.stringify(HEAD)}.map(s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.right), Math.round(b.top + b.height / 2)]; });
+        const head = ${JSON.stringify(HEAD)}.map(([s, edge]) => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(edge === 'left' ? b.left : b.right), Math.round(b.top + b.height / 2)]; });
         return { over, small: [...new Set(small)], head };
       })()`) || { over: 0, small: [], head: [] };
       const shot = await send('Page.captureScreenshot', { format: 'png' });
@@ -117,8 +119,8 @@ async function main() {
     }
   }
   if (heads.종합 && heads.재해) {
-    const diff = HEAD.filter((s, i) => JSON.stringify(heads.종합[i]) !== JSON.stringify(heads.재해[i]));
-    if (diff.length) { bad += diff.length; console.log(`✗ 윗줄 자리 — 종합과 재해가 다름: ${diff.join(', ')} (오른쪽 끝·세로 가운데 ${diff.map(s => JSON.stringify(heads.종합[HEAD.indexOf(s)]) + ' vs ' + JSON.stringify(heads.재해[HEAD.indexOf(s)])).join(' / ')})`); }
+    const diff = HEAD.map((h, i) => [h, i]).filter(([, i]) => JSON.stringify(heads.종합[i]) !== JSON.stringify(heads.재해[i]));
+    if (diff.length) { bad += diff.length; console.log(`✗ 윗줄 자리 — 종합과 재해가 다름: ${diff.map(([[s, edge], i]) => `${s} (${edge === 'left' ? '왼쪽' : '오른쪽'} 끝·세로 가운데 ${JSON.stringify(heads.종합[i])} vs ${JSON.stringify(heads.재해[i])})`).join(', ')}`); }
     else console.log('✓ 윗줄 자리 — 종합·재해 같음');
   }
   console.log(bad ? `\n문제 ${bad}건` : '\n모두 정상');
