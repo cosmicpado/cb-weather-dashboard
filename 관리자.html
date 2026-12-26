@@ -730,7 +730,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
     $('acBody').innerHTML=
       acLive(all.live)
       +'<div class="ac-cards">'+card('오늘','today')+card('최근 7일','d7')+card('최근 30일','d30')+'</div>'
-      +'<div class="ac-box"><h3>날짜별 방문자'+who+lg+'<small>흐린 막대 = 11월 23일 이전(예전 방식이라 실제보다 많음)</small></h3>'+daily+'</div>'
+      +'<div class="ac-box"><h3>날짜별 방문자'+who+lg+'</h3>'+daily+'</div>'
       +'<div class="ac-two">'
         +'<div class="ac-box"><h3>화면별 방문자'+who+'</h3><div class="ac-tw"><table class="ac-t"><tr><th>화면</th><th class="n">오늘</th><th class="n">7일</th><th class="n">30일</th></tr>'
         +(j.pages.length? j.pages.map(function(p){ return '<tr><td>'+esc(p.page)+'</td>'+cell(p,'today')+cell(p,'d7')+cell(p,'d30')+'</tr>'; }).join('') : '<tr><td colspan="4">아직 기록이 없습니다</td></tr>')+'</table></div></div>'
@@ -743,7 +743,6 @@ body{word-break:keep-all;overflow-wrap:break-word}
         +'<li><b>화면 열기</b> = 화면이 실제로 3초 넘게 보였을 때 1회입니다. 메일 보안 검사·링크 미리보기처럼 열어 보고 바로 닫는 접속은 빠집니다. 자료 갱신(1분마다)은 세지 않습니다.</li>'
         +'<li><b>처음 온 / 다시 온</b> = 그 기간 앞 30일 기록에 없던 방문자가 \'처음 온\' 사람입니다.</li>'
         +'<li>켜 둔 채 날이 바뀐 화면(상황판 PC 등)은 다음 날 1명으로 다시 셉니다.</li>'
-        +'<li>11월 22일 이전 기록은 휴대폰 한 사람이 여러 명으로, 11월 23일 이전은 메일 검사 같은 자동 접속이 섞여 실제보다 많습니다.</li>'
         +'<li>IP 주소는 저장하지 않습니다. 서버를 켜 둔 동안만 기록되고, 13개월 보관합니다.</li>'
       +'</ul></details>';
   }

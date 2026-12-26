@@ -94,10 +94,19 @@ html.wall-m [data-card="msg"]{order:2;height:auto!important;}
 html.wall-m [data-msglist]{flex:none!important;flex-wrap:nowrap!important;}
 /* 참고 지진 점선 줄은 기상특보 칸 맨 아래에 붙인다(첫 줄 위를 자동 여백으로, 2026-11-18) */
 [data-warnlist]>[data-qref]:not([data-qref]+[data-qref]){margin-top:auto;}
+/* 기상특보 칸 지역 글(2026-12-25) — '전부'와 '짧게(청주 등 10개 시·군)'를 같이 넣어 두고 cbWarnFit 가 고른다(data-fit="short").
+   짧게일 때 '전부'는 자리만 잡고 숨긴다 — 넓어지면 다시 들어가는지 잴 수 있게. 이 관서 시·군 = 밝게·진하게·밑줄(상세 창·종합 목록과 같게) */
+[data-wfit]{position:relative;}
+[data-wfit] [data-wshort]{display:none;}
+[data-wfit][data-fit="short"] [data-wfull]{position:absolute;left:0;top:0;visibility:hidden;}
+[data-wfit][data-fit="short"] [data-wshort]{display:inline;}
+[data-wfit] [data-wme]{color:var(--fg,#f2f5fa);font-weight:700;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.06em;}
+/* 휴대폰 보기 — 줄 안 여백을 조금 줄여 '짧게'(청주 등 10개 시·군)가 '…' 없이 들어가게(칸 345 → 377, 글 352) */
+html.wall-m [data-warnlist]>div{gap:16px!important;padding:0 20px!important;}
 html.wall-m [data-msglist]>div{min-height:150px;}
 html.wall-m #wall-tools [aria-label*="배치"]{display:none!important;}   /* 배치 편집은 벽면 화면 전용 */
 html.wall-m [data-card="obs"]{order:3;height:520px;}
-html.wall-m [data-card="obs"]>div:nth-child(2){flex:1!important;}   /* 습도·풍속·풍향 줄을 강수량 줄과 같은 높이로 */
+html.wall-m [data-card="obs"]>div:nth-child(2),html.wall-m [data-card="obs"]>div:nth-child(3){flex:1!important;}   /* 습도·풍속·풍향 줄을 강수량 줄과 같은 높이로 */
 html.wall-m [data-card="idx"]{order:6;height:280px;}
 html.wall-m [data-card="season"]{order:7;height:280px;}
 html.wall-m [data-card="typhoon"]{order:8;height:900px;}
@@ -139,7 +148,7 @@ html.wall-m #wall-msel{position:sticky;top:0;z-index:60;box-shadow:0 6px 14px rg
 #wall-urg .u-l .u-n{align-self:center;font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);padding-right:4px;margin-right:2px;border-right:1px solid var(--line,#28313f);}
 #wall-urg .u-l .u-t i{width:8px;height:8px;border-radius:50%;background:var(--tc);flex:none;}
 #wall-urg .u-l .u-t small{font-size:13.5px;font-weight:700;opacity:.85;}
-#wall-urg .u-c .h{font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);line-height:1.2;text-align:center;padding:0 10px;border-right:1px solid var(--line,#28313f);}#wall-urg .u-c .h{min-width:4em;word-break:keep-all;}html.hd-slim #wall-urg .u-box .u-c .h br{display:inline;}html.hd-slim #wall-urg .u-c{gap:12px!important;}@media (max-width:370px){html.hd-slim #wall-urg .u-c{gap:8px!important;}}   /* 제목은 두 보기 모두 늘 두 줄('특보 / 시·군 수' · '재대본 / 기준') — 10초마다 바뀔 때 고정 줄 높이·폭이 흔들리지 않게(한 줄 모드도 두 줄) — 번갈아 바뀔 때 숫자 칸이 흔들리지 않게 */
+#wall-urg .u-c .h{font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);line-height:1.2;text-align:center;padding:0 10px;border-right:1px solid var(--line,#28313f);}#wall-urg .u-c .h{min-width:4em;word-break:keep-all;}#wall-urg .u-c .h .hl{display:block;white-space:nowrap;}#wall-urg .u-c .h{min-width:4.7em;}#wall-urg .u-c .h .hn{height:19px;}#wall-urg .u-c .h .hn{display:block;font-size:16px;line-height:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}#wall-urg .u-c .h .hn small,#wall-urg .u-c .k b small{font-size:13.5px;font-weight:800;color:var(--dim,#8e9bb0);}#wall-urg .u-c .k.m{border-left:2px solid #3a4558;}html.hd-slim #wall-urg .u-c .k.m{border-left:2px solid #3a4558;padding-left:12px;}html.hd-slim #wall-urg .u-c{gap:6px!important;padding:6px 10px!important;}html.hd-slim #wall-urg .u-c .h{padding-right:8px!important;}html.hd-slim #wall-urg .u-c .k.m{padding-left:10px;}@media (max-width:370px){html.hd-slim #wall-urg .u-c{gap:4px!important;padding:6px 8px!important;}html.hd-slim #wall-urg .u-c .k span,html.hd-slim #wall-urg .u-c .h .hl,html.hd-slim #wall-urg .u-c .k b small{font-size:12.5px;}html.hd-slim #wall-urg .u-c .k.m{padding-left:8px;}}   /* 시안 A — 제목 'n / 11'·'건'·칸막이로 넓어져 360px 폰에서도 넘치지 않게 간격을 줄였다 */   /* 제목은 두 보기 모두 늘 두 줄('특보 시·군 / n / 11' · '재대본 특보 / n / 11', 시안 A 2026-12-25 — 이름은 '재대본 기준'이면 기준 숫자처럼 읽혀 '재대본 특보'로). 두 줄 높이·칸 폭(4.7em)을 같게 — 번갈아 바뀔 때 고정 줄 높이·폭이 흔들리지 않게(한 줄 모드도 두 줄) — 번갈아 바뀔 때 숫자 칸이 흔들리지 않게 */
 #wall-urg .u-c .k{text-align:center;}#wall-urg .u-c .k.m{border-left:1px solid var(--line,#28313f);}
 #wall-urg .u-c .k b{display:block;font-size:21px;line-height:1.15;font-weight:800;}
 #wall-urg .u-c .k span{font-size:13.5px;color:var(--dim,#8e9bb0);font-weight:700;}
@@ -200,8 +209,24 @@ html.wall-m #wall-dots{display:flex;position:fixed;left:50%;bottom:calc(var(--cb
 <script src="./notices.js"></script>
 <script src="./more-menu.js"></script>
 <script>window.CB_PAGE = 'wall';</script>
-<script>/* '충북 현황' 칸 — 10초마다 '특보 시·군 수'(모든 특보) ↔ '재대본 기준'(호우·대설·태풍). PC 칸·휴대폰 고정 줄이 같은 시계로 바뀐다(2026-12-25) */
-window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</script>
+<script>/* '충북 현황' 칸 — '특보 시·군'(모든 특보) ↔ '재대본 특보'(호우·대설·태풍). PC 칸·휴대폰 고정 줄이 같은 시계로 바뀐다(2026-12-25).
+   주기 = 관서 순환 시간의 절반(관서 14초면 7초씩) — 관서가 자동으로 돌 때는 한 관서가 보이는 동안 앞 절반 '특보 시·군', 뒤 절반 '재대본 특보'.
+   순환을 멈췄을 때(휴대폰 처음 화면 등)는 같은 간격으로 계속 번갈아. cbWallRot 는 상황판이 그릴 때마다 넣는다 */
+window.cbTallyAll=function(){ var R=window.cbWallRot, now=Date.now();
+  if(R && R.rot>0){ var half=R.rot/2; return R.playing ? ((now-R.started)%R.rot)<half : Math.floor(now/half)%2===0; }
+  return Math.floor(now/7000)%2===0; };</script>
+<script>/* 기상특보 칸 지역 글 고르기(2026-12-25) — '전부'가 칸에 다 들어가면 전부, 안 들어가면 '짧게'(청주 등 10개 시·군).
+   상황판이 그릴 때마다(0.5초 시계·관서 순환·자료 갱신, componentDidUpdate) 보이기 전에 잰다 — '…'로 잘린 글이 잠깐이라도 보이지 않게.
+   창 크기가 바뀔 때·글꼴을 다 받았을 때도 한 번 더 */
+(function(){
+  function fit(){ var L=document.querySelectorAll('[data-wfit]');
+    for(var i=0;i<L.length;i++){ var c=L[i], f=c.querySelector('[data-wfull]'); if(!f || !c.clientWidth) continue;
+      var s=f.offsetWidth>c.clientWidth+1; if((c.getAttribute('data-fit')==='short')!==s) c.setAttribute('data-fit', s?'short':''); } }
+  window.cbWarnFit=fit;
+  var q=false; function soon(){ if(q) return; q=true; requestAnimationFrame(function(){ q=false; fit(); }); }
+  addEventListener('resize', soon);
+  try{ document.fonts && document.fonts.ready.then(soon); }catch(e){}
+})();</script>
 <script src="./tour.js"></script>   <!-- 처음 화면 안내(한 번만, 1분 지나면 저절로 닫힘) · 시연을 처음 켰을 때 안내 — 다시 보기는 '/' guide · ⋯ 메뉴 -->
 <script src="./version-check.js"></script>
 <script src="./kbd-click.js"></script>   <!-- 마우스로만 눌리던 칸을 키보드(Tab·Enter)로도 -->
@@ -256,7 +281,7 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
        (기본 자리에 그냥 띄우면 기상특보와 겹쳐 저장 배치가 통째로 기본으로 돌아가므로) */
     { id: 'duty',   name: '비상근무',        min: [2, 3], hideIfMissing: true, gone: true },   /* 2026-11-16 위 줄로 올림 */
     /* 2026-11-16 추가 — 특보 시·군 수(예비특보·주의보·경보). 비상근무 왼쪽 */
-    { id: 'tally',  name: '특보 시·군 수',   min: [2, 3], hideIfMissing: true, gone: true }   /* 2026-11-16 위 줄로 올림 */
+    { id: 'tally',  name: '특보 시·군',   min: [2, 3], hideIfMissing: true, gone: true }   /* 2026-11-16 위 줄로 올림 */
   ];
   /* 기본 배치 = 지금 화면과 같은 모양을 12×24 로 옮긴 것(실측 튜닝). */
   var DEFAULT = {
@@ -565,7 +590,7 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
           <div style="display:flex;align-items:center;gap:40px;min-width:0;white-space:nowrap;">
             <div style="font-size:calc(120px*var(--fz,1));font-weight:700;line-height:.92;letter-spacing:-.03em;" data-fb-station="1">{{ stationName }}</div>
             <div style="display:flex;align-items:center;gap:18px;padding-left:36px;border-left:2px solid var(--line,#28313f);">
-              <div style="font-size:calc(78px*var(--fz,1));line-height:1;flex:none;">{{ icon }}</div>
+              <div title="{{ skyText }}" style="flex:none;display:flex;align-items:center;">{{ iconEl }}</div>   <!-- 날씨 그림 — 시간대별 예보와 같은 통일 SVG(2026-12-25, 예전엔 색 이모지) -->
               <div style="display:flex;align-items:baseline;gap:6px;">
                 <div style="font-size:calc(120px*var(--fz,1));font-weight:700;line-height:.92;letter-spacing:-.04em;font-variant-numeric:tabular-nums;">{{ temp }}</div>
                 <div style="font-size:calc(46px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);line-height:1;">°C</div>
@@ -629,12 +654,12 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
         </div>
       </div>
 
-      <!-- 충북 현황 — '특보 시·군 수'(모든 특보)와 '재대본 기준'(호우·대설·태풍) 예비특보·주의보·경보 시·군 수를 번갈아(2026-12-25).
+      <!-- 충북 현황 — '특보 시·군'(모든 특보)와 '재대본 특보'(호우·대설·태풍) 예비특보·주의보·경보 시·군 수를 번갈아(2026-12-25).
            두 글을 한 칸에 겹쳐 두고 보이는 것만 바꾼다 — 칸 폭이 바뀌어 윗줄이 흔들리지 않게 -->
       <div data-tally="1" title="{{ tallyTip }} 누르면 충북 전체 특보·예비특보." style="background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:24px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;cursor:help;min-width:0;">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;white-space:nowrap;">
-          <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:570;letter-spacing:.06em;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군 수</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 기준</span></div>
-          <div style="display:grid;justify-items:end;font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
+          <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:570;letter-spacing:.06em;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 특보</span></div>
+          <div style="display:grid;justify-items:end;font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);"><span style="grid-area:1/1;visibility:{{ tallyVisA }};"><b style="font-weight:760;color:{{ tallyNC }};font-variant-numeric:tabular-nums;">{{ tallyN }}</b> / {{ tallyOf }}</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
         </div>
         <!-- 칸 바탕 없음(2026-11-16) — 숫자 색만 -->
         <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,calc(150px*var(--fz,1)));justify-content:center;gap:10px;">
@@ -652,10 +677,11 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
           <div style="font-size:calc(34px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">{{ dateText }}</div>
           <div data-ctl style="display:flex;gap:10px;">
-            <div sc-camel-on-click="{{ togglePlay }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)">{{ playIcon }}</div>
-            <div sc-camel-on-click="{{ prevStation }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)">‹</div>
-            <div sc-camel-on-click="{{ nextStation }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)">›</div>
-            <div sc-camel-on-click="{{ toggleTheme }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)">{{ themeIcon }}</div>
+            <!-- 단추 그림은 같은 굵기의 선 그림(2026-12-25) — 글자 ‹ › ❚❚ ☀ 는 글꼴마다 높이가 달라 ‹ › 가 아래로 처져 보였다 -->
+            <div sc-camel-on-click="{{ togglePlay }}" title="{{ playTip }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)"><sc-if value="{{ isPlaying }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;"><path d="M8.5 5.5v13M15.5 5.5v13"></path></svg></sc-if><sc-if value="{{ isPaused }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;"><path d="M8.5 5.5v13l10-6.5z"></path></svg></sc-if></div>
+            <div sc-camel-on-click="{{ prevStation }}" title="이전 관서" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></div>
+            <div sc-camel-on-click="{{ nextStation }}" title="다음 관서" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></div>
+            <div sc-camel-on-click="{{ toggleTheme }}" title="{{ themeTip }}" style="cursor:pointer;width:64px;height:56px;border-radius:12px;border:2px solid var(--dim,#8e9bb0);display:flex;align-items:center;justify-content:center;font-size:calc(34px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);" style-hover="border-color:var(--acc,#ff7a2f);color:var(--fg,#f2f5fa)"><sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{ isLight }}"><svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:calc(30px*var(--fz,1));height:calc(30px*var(--fz,1));fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></sc-if></div>
           </div>
         </div>
       </div>
@@ -677,14 +703,14 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
             <div style="font-size:calc(38px*var(--fz,1));font-weight:660;letter-spacing:-.01em; cursor:help;" title="기온·습도·바람과 강수(1시간·12시간·일누적)는 이 관서 대표 기상 관측소(네이버 지역 날씨가 쓰는 지점)의 실측입니다. 순간풍속도 같은 대표 관측소의 관측 시각 순간 값입니다(최대 순간풍속이 아니라 평균보다 작을 수 있습니다).">현재 실황</div>
             <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">{{ obsTime }} 관측 · {{ obsStation }} 관측소</div>
           </div>
-          <div style="flex:1.6;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
+          <div style="flex:1.5;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
             <div style="background:var(--panel2,#1b2230);border-radius:16px;padding:8px 24px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:0;overflow:hidden;">
               <!-- 실효습도는 풍속 칸의 순간풍속처럼 제목 줄 오른쪽 -->
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;white-space:nowrap;min-width:0;">
                 <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">습도</div>
                 <div style="font-size:calc(34px*var(--fz,1));font-weight:{{ effWeight }};color:{{ effColor }};overflow:hidden;text-overflow:ellipsis;" title="실효습도: 같은 시각 습도 5일치로 계산한 건조 지표(기상청 식). 건조주의보 기준 35%, 경보 기준 25%">실효 {{ effHumid }}</div>
               </div>
-              <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;font-variant-numeric:tabular-nums;">{{ humid }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">%</div></div>
+              <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;font-variant-numeric:tabular-nums;">{{ humid }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1;color:var(--dim,#8e9bb0);">%</div></div>
             </div>
             <div style="background:var(--panel2,#1b2230);border-radius:16px;padding:8px 24px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:0;overflow:hidden;">
               <!-- 순간풍속은 제목 줄 오른쪽 — 습도·풍향 칸처럼 두 줄로(세 줄이라 위아래 여백이 없어 답답했다, 2026-11-16) -->
@@ -692,26 +718,27 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
                 <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">풍속</div>
                 <div style="font-size:calc(34px*var(--fz,1));font-weight:{{ gustWeight }};color:{{ gustColor }};overflow:hidden;text-overflow:ellipsis;">순간 {{ gust }}</div>
               </div>
-              <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;font-variant-numeric:tabular-nums;color:{{ windColor }};">{{ wind }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">m/s</div></div>
+              <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;font-variant-numeric:tabular-nums;color:{{ windColor }};">{{ wind }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1;color:var(--dim,#8e9bb0);">m/s</div></div>
             </div>
             <div style="background:var(--panel2,#1b2230);border-radius:16px;padding:8px 24px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:0;overflow:hidden;">
               <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">풍향</div>
               <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(78px*var(--fz,1));font-weight:680;line-height:1;">{{ windDir }}</div><div style="font-size:calc(56px*var(--fz,1));line-height:1;color:var(--acc,#ff7a2f);transform:rotate(calc({{ windDeg }}deg + 180deg));margin-left:6px;">{{ windArrow }}</div></div>
             </div>
           </div>
-          <div style="flex:1;min-height:0;background:var(--panel2,#1b2230);border-radius:16px;padding:14px 0;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:stretch;">
+          <!-- 강수량 줄 — 벽 화면에선 줄 높이가 빠듯해 단위(mm)·제목 줄 높이를 글자에 맞추고 위아래 안쪽 여백을 10px 로(2026-12-25, mm 아래가 2px 로 붙어 보였다) -->
+          <div style="flex:1.15;min-height:0;background:var(--panel2,#1b2230);border-radius:16px;padding:10px 0;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:stretch;">
             <div style="display:flex;align-items:center;padding:0 10px 0 26px;font-size:calc(42px*var(--fz,1));font-weight:700;color:var(--fg,#f2f5fa);white-space:nowrap;">강수량</div>
               <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:0 22px;">
-                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">1시간</div>
-                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ acc1Color }};">{{ acc1 }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">mm</div></div>
+                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1.2;color:var(--dim,#8e9bb0);white-space:nowrap;">1시간</div>
+                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ acc1Color }};">{{ acc1 }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1;color:var(--dim,#8e9bb0);">mm</div></div>
               </div>
               <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:0 22px;border-left:2px solid var(--line,#28313f);">
-                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">12시간</div>
-                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ acc12Color }};">{{ acc12 }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">mm</div></div>
+                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1.2;color:var(--dim,#8e9bb0);white-space:nowrap;">12시간</div>
+                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ acc12Color }};">{{ acc12 }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1;color:var(--dim,#8e9bb0);">mm</div></div>
               </div>
               <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:0 22px;border-left:2px solid var(--line,#28313f);">
-                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">오늘 누적</div>
-                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ accDayColor }};">{{ accDay }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);">mm</div></div>
+                <div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1.2;color:var(--dim,#8e9bb0);white-space:nowrap;">오늘 누적</div>
+                <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;"><div style="font-size:calc(64px*var(--fz,1));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:{{ accDayColor }};">{{ accDay }}</div><div style="font-size:calc(38px*var(--fz,1));font-weight:520;line-height:1;color:var(--dim,#8e9bb0);">mm</div></div>
               </div>
           </div>
         </div>
@@ -729,11 +756,11 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
       <div style="display:contents;">
 
         <!-- 비상근무(2026-11-16) — 재대본 단계별 소방본부·119종합상황실 근무 기준 -->
-        <!-- 특보 시·군 수(2026-11-16) — 재대본 기준(호우·대설·태풍) 예비특보·주의보·경보 시·군 수만 숫자로 -->
+        <!-- 특보 시·군 수(2026-11-16) — 재대본 특보(호우·대설·태풍) 예비특보·주의보·경보 시·군 수만 숫자로 -->
         <div data-card="tally" title="{{ tallyTip }}" style="margin:14px;background:var(--panel,#151b26);border:2px solid var(--line,#28313f);border-radius:22px;padding:22px 26px;display:flex;flex-direction:column;gap:10px;cursor:help;grid-column:var(--wl-tally-c,9)/span var(--wl-tally-cs,2);grid-row:var(--wl-tally-r,1)/span var(--wl-tally-rs,5);display:var(--wl-tally-d,flex);--fz:var(--wl-tally-fz,1);min-height:0;min-width:0;overflow:hidden;">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;">
-            <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:660;"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군 수</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 기준</span></div>
-            <div style="display:grid;justify-items:end;font-size:calc(34px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);overflow:hidden;"><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
+            <div style="display:grid;font-size:calc(38px*var(--fz,1));font-weight:660;"><span style="grid-area:1/1;visibility:{{ tallyVisA }};">특보 시·군</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">재대본 특보</span></div>
+            <div style="display:grid;justify-items:end;font-size:calc(34px*var(--fz,1));font-weight:520;color:var(--dim,#8e9bb0);overflow:hidden;"><span style="grid-area:1/1;visibility:{{ tallyVisA }};"><b style="font-weight:760;color:{{ tallyNC }};font-variant-numeric:tabular-nums;">{{ tallyN }}</b> / {{ tallyOf }}</span><span style="grid-area:1/1;visibility:{{ tallyVisB }};">호우·대설·태풍</span></div>
           </div>
           <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
             <sc-for list="{{ tallyCells }}" as="t" hint-placeholder-count="3">
@@ -781,9 +808,9 @@ window.cbTallyAll=function(){ return Math.floor(Date.now()/10000)%2===0; };</scr
             <sc-for list="{{ warns }}" as="w" hint-placeholder-count="2">
               <div data-wtype="{{ w.type }}" style="flex:1 1 0;min-height:0;max-height:calc(150px*var(--fz,1));display:flex;align-items:center;gap:24px;border-radius:16px;padding:0 calc(28px*var(--wz,1));background:{{ w.bg }};">
                 <div style="font-size:calc(56px*var(--fz,1)*var(--wz,1));font-weight:660;color:{{ w.color }};white-space:nowrap;">{{ w.type }}</div>
-                <div style="font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:520;color:var(--dim,#8e9bb0);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ w.area }}</div>
-                <div style="display:{{ w.nD }};flex:none;margin-left:-12px;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:520;color:var(--dim,#8e9bb0);white-space:nowrap;">{{ w.areaN }}</div>
-                <div style="margin-left:auto;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:570;color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;white-space:nowrap;">{{ w.time }}</div>
+                <!-- 지역(2026-12-25) — 다 들어가면 전부(이 관서 시·군은 진하게·밑줄 + 'N개 시·군'), 안 들어가면 '청주 등 10개 시·군'(이 관서 시·군을 앞에). 고르는 건 cbWarnFit -->
+                <div data-wfit style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:520;color:var(--dim,#8e9bb0);"><span data-wfull>{{ w.a1 }}<span data-wme>{{ w.a2 }}</span>{{ w.a3 }}{{ w.areaN }}</span><span data-wshort><span data-wme>{{ w.own }}</span>{{ w.rest }}</span></div>
+                <div style="flex:none;font-size:calc(42px*var(--fz,1)*var(--wz,1));font-weight:570;color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;white-space:nowrap;">{{ w.time }}</div>
               </div>
             </sc-for>
             <sc-for list="{{ prelimRows }}" as="p" hint-placeholder-count="1">
@@ -1001,7 +1028,7 @@ class Component extends DCLogic {
       this.setState(next);
     }, 500);
   }
-  componentDidUpdate(){ this.fit(); this.paint(); if(window.cbWallSelSync) window.cbWallSelSync(this.state.idx); }
+  componentDidUpdate(){ this.fit(); this.paint(); if(window.cbWallSelSync) window.cbWallSelSync(this.state.idx); if(window.cbWarnFit) window.cbWarnFit(); }   /* 특보 칸 지역 글 — 그린 직후(보이기 전)에 전부/짧게 고르기 */
   componentWillUnmount(){ clearInterval(this.timer); window.removeEventListener('resize', this._fit); }
 
   fit(){
@@ -1091,7 +1118,9 @@ class Component extends DCLogic {
        ⚠ 예전엔 관서 번호로 만든 난수로 '구름많음'을 띄웠다(2026-11-06 발견). 자료가 없을 때만 원본 표를 쓴다. */
     const _wx = g && g.weather ? String(g.weather) : '';
     const sky = (wet && !/눈/.test(_wx)) ? SKY[3] : (_wx ? [_wx, g.wxIcon || '☁️'] : SKY[r2 > .72 ? 1 : 0]);
-    return { i, name, temp:+temp, humid, wind:+wind, gust:(g && g.gust!=null)?+g.gust:+(wind*1.7).toFixed(1), rain1h, rday:((g && g.rday != null) ? g.rday : 0), sky,
+    /* 이름 칸 날씨 그림 종류 — 시간대별 예보 '지금' 칸과 같은 그림(wxIconEl). 실측 비가 있으면 비 */
+    const skyKind = (wet && !/눈/.test(_wx)) ? 'rain' : ((g && g.wxKind) || ({'맑음':'sun','구름많음':'cloudsun','흐림':'cloud','비':'rain','소나기':'storm'})[sky[0]] || 'cloud');
+    return { i, name, temp:+temp, humid, wind:+wind, gust:(g && g.gust!=null)?+g.gust:+(wind*1.7).toFixed(1), rain1h, rday:((g && g.rday != null) ? g.rday : 0), sky, skyKind,
       feels, wet, fireText:(fire ? fire.levelText : '—'),
       fireColor:['var(--cSafe,#aeb8c8)','var(--cSafe,#aeb8c8)','var(--cAmber,#ffb020)','var(--cOrange,#ff9a3c)','var(--cRed,#ff5a5a)'][fk],
       fireBg:['rgba(142,155,176,.07)','rgba(142,155,176,.07)','rgba(255,176,32,.1)','rgba(255,154,60,.12)','rgba(255,77,77,.12)'][fk],
@@ -1101,46 +1130,53 @@ class Component extends DCLogic {
       pm10: (g && g.pm10 != null) ? g.pm10 : null };   /* 측정소 장애 등으로 값이 없으면 — 로 표시 */
   }
 
-  meteoEl(hours, tMin, tMax){
-    const R = window.React.createElement, N = hours.length;
-    const DIM='var(--dim,#8e9bb0)', ACC='var(--acc,#ff7a2f)', BLUE='var(--cBlue,#54aaff)';
-    /* 예보가 없으면 지어내지 않고 그대로 말한다(대시보드와 같은 태도). */
-    if (!N) return R('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',
-      height:'100%',color:DIM,fontSize:'30px',fontWeight:570}}, '시간대별 예보 없음');
-
-    const num=(v,d)=>(v!=null&&!isNaN(v))?(+v).toFixed(d==null?0:d):'-';
-    const NOWBG='rgba(255,122,47,.10)';           /* '지금' 칸 세로 밴드 */
-    const cell=(child,i,extra)=>R('div',{style:Object.assign({display:'flex',flexDirection:'column',
-      alignItems:'center',justifyContent:'center',padding:'7px 2px',minWidth:0}, extra||{})}, child);
-    const lab=(txt)=>R('div',{style:{display:'flex',alignItems:'center',justifyContent:'flex-end',
-      paddingRight:'14px',fontSize:'28px',fontWeight:570,color:DIM,whiteSpace:'nowrap'}}, txt);
-
-    /* ── 날씨 아이콘 (메테오그램에서 쓰던 통일 SVG 그대로) ── */
+  /* 날씨 그림(통일 SVG — 종합 wxSvg·시간대별 예보와 같은 모양·색: 해 노랑 · 달 옅은 남색 · 구름 회색 · 비·눈 파랑).
+     kind = sun·moon·cloud·cloudsun·cloudmoon·rain·snow·storm. 이름 칸(지금 하늘)과 시간대별 예보가 같이 쓴다
+     (2026-12-25 — 이름 칸만 색 이모지 🌙라 달랐다). 모르는 종류면 fb 글자. size = px 숫자 또는 CSS 길이 */
+  wxIconEl(kind, fb, size, label, mono){   /* mono = 한 가지 색(무채색 그림) — 이름 칸 지금 하늘 */
+    const R = window.React.createElement;
+    const DIM=mono||'var(--dim,#8e9bb0)', BLUE=mono||'var(--cBlue,#54aaff)', AMB=mono||'var(--cAmber,#ffb020)', IND=mono||'var(--cIndigo,#b7c4ff)';
     const CLD='M8.5 25a5.2 5.2 0 0 1-.1-10.4 7.8 7.8 0 0 1 15-1.9 5.7 5.7 0 0 1-1 12.3h-13.9z';
     const MOON='M20 4.8a11.6 11.6 0 1 0 7.4 16.2A9.6 9.6 0 0 1 20 4.8z';
     const rays=(cx,cy,ri,ro,sw)=>[0,45,90,135,180,225,270,315].map((a,q)=>{const rd=a*Math.PI/180;
       return R('line',{key:'ry'+q,x1:cx+Math.cos(rd)*ri,y1:cy+Math.sin(rd)*ri,
         x2:cx+Math.cos(rd)*ro,y2:cy+Math.sin(rd)*ro,
-        style:{stroke:'var(--cAmber,#ffb020)',strokeWidth:sw,strokeLinecap:'round'}});});
+        style:{stroke:AMB,strokeWidth:sw,strokeLinecap:'round'}});});
+    const cl=(tf)=>R('path',{key:'c',d:CLD,transform:tf,style:{fill:DIM}});
+    const drops=(dy)=>[[10.5,23],[16,24],[21.5,23]].map((p,q)=>R('line',{key:'dp'+q,x1:p[0],y1:p[1]+dy,
+      x2:p[0]-1.6,y2:p[1]+dy+4.6,style:{stroke:BLUE,strokeWidth:2.6,strokeLinecap:'round'}}));
     const WX={
-      sun:[R('circle',{key:'c',cx:16,cy:16,r:6.2,style:{fill:'var(--cAmber,#ffb020)'}})].concat(rays(16,16,9,12.6,2.6)),
-      moon:[R('path',{key:'m',d:MOON,style:{fill:'var(--cIndigo,#b7c4ff)'}})],
-      cloud:[R('path',{key:'c',d:CLD,style:{fill:DIM}})],
-      cloudsun:[R('circle',{key:'s',cx:21.5,cy:9.5,r:4.4,style:{fill:'var(--cAmber,#ffb020)'}})].concat(rays(21.5,9.5,6.4,8.8,2.2))
-        .concat([R('path',{key:'c',d:CLD,transform:'translate(-1.5 3.5) scale(.88)',style:{fill:DIM}})]),
-      cloudmoon:[R('path',{key:'m',d:MOON,transform:'translate(12.5 1.5) scale(.42)',style:{fill:'var(--cIndigo,#b7c4ff)'}}),
-        R('path',{key:'c',d:CLD,transform:'translate(-1.5 3.5) scale(.88)',style:{fill:DIM}})],
-      rain:[R('path',{key:'c',d:CLD,transform:'translate(1.5 -2.5) scale(.92)',style:{fill:DIM}})]
-        .concat([[10.5,23],[16,24],[21.5,23]].map((p,q)=>R('line',{key:'dp'+q,x1:p[0],y1:p[1],
-          x2:p[0]-1.6,y2:p[1]+4.6,style:{stroke:BLUE,strokeWidth:2.6,strokeLinecap:'round'}}))),
-      snow:[R('path',{key:'c',d:CLD,transform:'translate(1.5 -2.5) scale(.92)',style:{fill:DIM}})]
-        .concat([[10.5,25],[16,27],[21.5,25]].map((p,q)=>R('circle',{key:'sf'+q,cx:p[0],cy:p[1],r:1.7,
-          style:{fill:BLUE,opacity:0.85}}))),
-      storm:[R('path',{key:'c',d:CLD,transform:'translate(1.5 -3.5) scale(.92)',style:{fill:DIM}}),
-        R('path',{key:'b',d:'M17 19l-4.2 6.8h3.4l-2.4 6.2 7.6-8.8h-3.5l2.8-4.2z',style:{fill:'var(--cAmber,#ffb020)'}})]
+      sun:()=>[R('circle',{key:'s',cx:16,cy:16,r:6.2,style:{fill:AMB}})].concat(rays(16,16,9,12.6,2.6)),
+      moon:()=>[R('path',{key:'m',d:MOON,style:{fill:IND}})],
+      cloud:()=>[cl()],
+      cloudsun:()=>[R('circle',{key:'s',cx:21.5,cy:9.5,r:4.4,style:{fill:AMB}})].concat(rays(21.5,9.5,6.4,8.8,2.2)).concat([cl('translate(-1.5 3.5) scale(.88)')]),
+      cloudmoon:()=>[R('path',{key:'m',d:MOON,transform:'translate(12.5 1.5) scale(.42)',style:{fill:IND}}),cl('translate(-1.5 3.5) scale(.88)')],
+      rain:()=>[cl('translate(1.5 -2.5) scale(.92)')].concat(drops(0)),
+      snow:()=>[cl('translate(1.5 -2.5) scale(.92)')].concat([[10.5,25],[16,27],[21.5,25]].map((p,q)=>R('circle',{key:'sf'+q,cx:p[0],cy:p[1],r:1.7,
+        style:{fill:BLUE,opacity:0.85}}))),
+      storm:()=>[cl('translate(1.5 -3.5) scale(.92)'),
+        R('path',{key:'b',d:'M17 19l-4.2 6.8h3.4l-2.4 6.2 7.6-8.8h-3.5l2.8-4.2z',style:{fill:AMB}})]
     };
-    const wxSvg=(wx,fb)=>WX[wx]? R('svg',{viewBox:'0 0 32 32',width:52,height:52,style:{display:'block'}},WX[wx])
-                               : R('span',{style:{fontSize:'44px',lineHeight:1.1}},fb||'☁️');
+    const px = typeof size==='number' ? size+'px' : size;
+    if(!WX[kind]) return R('span',{style:{fontSize:(typeof size==='number' ? Math.round(size*0.85)+'px' : size),lineHeight:1.1}},fb||'☁️');
+    return R('svg',{viewBox:'0 0 32 32',role:'img','aria-label':label||'날씨',style:{display:'block',width:px,height:px,flex:'none'}},WX[kind]());
+  }
+
+  meteoEl(hours, tMin, tMax){
+    const R = window.React.createElement, N = hours.length;
+    const DIM='var(--dim,#8e9bb0)', ACC='var(--cBlue,#54aaff)', BLUE='var(--cBlue,#54aaff)', TL='var(--dim,#8e9bb0)';   /* 강조색은 파랑·회색(2026-12-26 — 주황은 주의보만 뜻하게) */
+    /* 예보가 없으면 지어내지 않고 그대로 말한다(대시보드와 같은 태도). */
+    if (!N) return R('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',
+      height:'100%',color:DIM,fontSize:'30px',fontWeight:570}}, '시간대별 예보 없음');
+
+    const num=(v,d)=>(v!=null&&!isNaN(v))?(+v).toFixed(d==null?0:d):'-';
+    const NOWBG='rgba(84,170,255,.10)';           /* '지금' 칸 세로 밴드 */
+    const cell=(child,i,extra)=>R('div',{style:Object.assign({display:'flex',flexDirection:'column',
+      alignItems:'center',justifyContent:'center',padding:'7px 2px',minWidth:0}, extra||{})}, child);
+    const lab=(txt)=>R('div',{style:{display:'flex',alignItems:'center',justifyContent:'flex-end',
+      paddingRight:'14px',fontSize:'28px',fontWeight:570,color:DIM,whiteSpace:'nowrap'}}, txt);
+
+    const wxSvg=(wx,fb)=>this.wxIconEl(wx, fb, 52);   /* 날씨 그림 — 이름 칸과 같은 통일 SVG(wxIconEl) */
 
     /* ── 기온 행: 표 격자에 정렬된 꺾은선 + 값 (대시보드와 같은 구성) ──
        SVG를 가로로 늘리면(preserveAspectRatio none) 원·글자가 찌그러지므로
@@ -1156,10 +1192,10 @@ class Component extends DCLogic {
     const lineStr=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
     const gk=[
       R('defs',{key:'d'},R('linearGradient',{id:'wtG',x1:'0',y1:'0',x2:'0',y2:'1'},
-        R('stop',{offset:'0',style:{stopColor:'var(--cOrange,#ff9a3c)',stopOpacity:0.22}}),
-        R('stop',{offset:'1',style:{stopColor:'var(--cOrange,#ff9a3c)',stopOpacity:0.02}}))),
+        R('stop',{offset:'0',style:{stopColor:TL,stopOpacity:0.22}}),
+        R('stop',{offset:'1',style:{stopColor:TL,stopOpacity:0.02}}))),
       R('polygon',{key:'ar',points:xOf(0)+','+GH+' '+lineStr+' '+xOf(N-1)+','+GH,fill:'url(#wtG)',stroke:'none'}),
-      R('polyline',{key:'ln',points:lineStr,style:{fill:'none',stroke:'var(--cOrange,#ff9a3c)',strokeWidth:4,
+      R('polyline',{key:'ln',points:lineStr,style:{fill:'none',stroke:TL,strokeWidth:4,
         strokeLinecap:'round',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}})
     ];
     const graphRow=R('div',{style:{gridColumn:'2 / -1',position:'relative',height:GH+'px'}},
@@ -1169,7 +1205,7 @@ class Component extends DCLogic {
         R('div',{key:'d'+i,style:{position:'absolute',left:((i+0.5)/N*100)+'%',top:(pts[i][1]/GH*100)+'%',
           transform:'translate(-50%,-50%)',width:(i===0?'15px':'11px'),height:(i===0?'15px':'11px'),
           borderRadius:'50%',boxSizing:'border-box',
-          background:(i===0?ACC:'var(--panel,#151b26)'),border:'3px solid '+(i===0?'#fff':'var(--cOrange,#ff9a3c)')}}),
+          background:(i===0?ACC:'var(--panel,#151b26)'),border:'3px solid '+(i===0?'#fff':TL)}}),
         R('div',{key:'v'+i,style:{position:'absolute',left:((i+0.5)/N*100)+'%',top:(pts[i][1]/GH*100)+'%',
           transform:'translate(-50%,-150%)',fontSize:'34px',fontWeight:700,whiteSpace:'nowrap',
           color:(i===0?ACC:'currentColor'),paintOrder:'stroke',
@@ -1200,7 +1236,7 @@ class Component extends DCLogic {
     push('바람', (h)=>R('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'3px'}},
       R('div',{style:{width:'46px',height:'46px',borderRadius:'50%',background:'rgba(255,255,255,.07)',
         display:'flex',alignItems:'center',justifyContent:'center'}},
-        R('div',{style:{fontSize:'26px',lineHeight:1,fontWeight:660,color:ACC,
+        R('div',{style:{fontSize:'26px',lineHeight:1,fontWeight:660,color:'var(--fg,#f2f5fa)',
           transform:'rotate('+(h.deg!=null?(+h.deg+180)%360:0)+'deg)'}}, h.deg!=null?'↑':'')),   /* 기상청 표시처럼 바람이 불어 가는 쪽 */
       R('div',{style:{fontSize:'29px',fontWeight:600}}, num(h.wind,1))));   /* 방위 글자는 뺐다 — 화살표가 방향, 전광판에서 20px 글씨는 안 읽힌다 */
     /* 습도 줄은 뺐다(현재 실황 칸에 있다) — 전광판에서 줄이 적을수록 글자를 키울 수 있다 */
@@ -1362,7 +1398,7 @@ class Component extends DCLogic {
     /* tile(키, 제목, 값, 단위, 단계[글,색], 아랫줄[글,색], 값색, 작은값) */
     /* 아랫줄(3시·체감 −20℃ / 오늘 최저 −12℃ / 젖은 노면 10시간 …)은 칸에서 뺐다 — 마우스를 올리면 풍선으로(2026-11-16) */
     /* lv = [기준 설명, 색] — 칸에 글자로 쓰지 않고 값의 색으로만(2026-11-16: '매우 건조'·'강풍' 같은 꼬리말이 기상특보 칸과 겹치고 애매했다).
-       색은 기상특보 칸과 같은 규칙 — 폭염·한파·건조 주의보 노랑 · 강풍 주의보 주황 · 경보 빨강. 기준 설명은 마우스를 올리면 풍선으로 */
+       색은 기상특보 칸과 같은 규칙(2026-12-26) — 주의보 기준 주황 · 경보 기준 빨강(한파·폭염·건조도 같은 색). 기준 설명은 마우스를 올리면 풍선으로 */
     const tile=(k,label,val,unit,lv,sub,vcol,small)=>R('div',{key:k,title:[lv&&lv[0], sub&&sub[0]].filter(Boolean).join('\n'),style:{background:'var(--panel,#151b26)',border:'2px solid var(--line,#28313f)',borderRadius:'22px',padding:'20px 26px',display:'flex',flexDirection:'column',justifyContent:'center',gap:'14px',minWidth:0,overflow:'hidden'}},
       /* 아랫줄을 뺀 자리만큼 키움(2026-11-16) — 제목 42→46 · 값 82→104(작은 값 66→84) · 꼬리말 40→44 */
       R('div',{style:{fontSize:'calc(46px*var(--fz,1))',fontWeight:560,color:DIM,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, label),
@@ -1375,7 +1411,7 @@ class Component extends DCLogic {
       const mo=s.morn||{}, t=(mo.t==null?null:+mo.t);
       /* 특보 이름(경보급·주의보급)은 쓰지 않는다 — 이미 특보가 났을 텐데 '주의보급'이 헷갈렸다(2026-11-16). 추위 정도만 */
       /* 기상청 근거가 있는 값만(2026-11-16): −15℃ 한파경보 · −12℃ 한파주의보(아침 최저 기준) · 0℃ 영하(정의). 이름은 특보와 헷갈리지 않게 */
-      const lv = t==null ? null : t<=-15?['한파경보 기준(아침 최저 −15℃) 이하',RED]:t<=-12?['한파주의보 기준(아침 최저 −12℃) 이하',AMBER]:null;
+      const lv = t==null ? null : t<=-15?['한파경보 기준(아침 최저 −15℃) 이하',RED]:t<=-12?['한파주의보 기준(아침 최저 −12℃) 이하',ORANGE]:null;
       const drop = (mo.tomorrow && t!=null && s.tmin!=null) ? Math.round(t - s.tmin) : null;
       /* 결빙 = 0℃ 이하이면서 그 시각이나 앞 6시간 안에 비·눈(지금 비가 오면 처음 몇 시간도 젖은 것으로). 서리·살얼음 = 0℃ 이하·습도 90% 이상 */
       const wetAt=i=>{ const o=H[i]; return !!o && ((o.rain||0)>0 || (o.snow||0)>0 || /비|눈|소나기/.test(o.wx)); };
@@ -1395,7 +1431,7 @@ class Component extends DCLogic {
         /* '5℃ 높음'은 한 덩어리 말이라 '높음'만 아랫줄로 떨어지면 어색했다 → 부호로(+5℃ · −2℃, 2026-11-16) */
         (()=>{ if(mo.tomorrow) return tile('b','오늘 최저보다', drop==null?'—':(drop===0?'같음':(drop>0?'+':'−')+Math.abs(drop)), (drop==null||drop===0)?'':'℃',
             null, ['오늘 최저 '+r0(s.tmin)+'℃ — '+(drop==null?'':drop===0?'같음':Math.abs(drop)+'℃ '+(drop<0?'낮음':'높음')),null],
-            (drop!=null&&drop<=-10)?AMBER:null);   /* 10℃ 넘게 떨어짐 = 한파주의보 기준(전날보다 10℃ 이상 하강) — 노랑 */
+            (drop!=null&&drop<=-10)?ORANGE:null);   /* 10℃ 넘게 떨어짐 = 한파주의보 기준(전날보다 10℃ 이상 하강) — 주의보 색 */
           let nx=null, cr=false; for(let i=0;i<H.length;i++){ if(i>0 && H[i].hour<H[i-1].hour) cr=true;
             const o=H[i]; if(cr && o.hour>=3 && o.hour<=9 && o.t!=null && (nx===null || o.t<nx.t)) nx=o; }
           /* 자정~오전에는 24시간 예보가 내일 아침까지 안 닿는다 → 서버가 단기예보(3일)에서 뽑은 내일 아침 최저로(2026-11-19) */
@@ -1414,7 +1450,7 @@ class Component extends DCLogic {
       const f=top?top.feels:null;
       /* 기상청 근거가 있는 값만(2026-11-16): 일 최고체감 38℃ 폭염중대경보 · 35℃ 폭염경보 · 33℃ 폭염주의보 기준.
          이름은 특보·영향예보 단계와 헷갈리지 않게(예전 31℃ '관심'은 근거가 없어 뺐다) */
-      const lv = f==null ? null : f>=38?['폭염중대경보 기준(체감 38℃) 이상',RED]:f>=35?['폭염경보 기준(체감 35℃) 이상',RED]:f>=33?['폭염주의보 기준(체감 33℃) 이상',AMBER]:null;
+      const lv = f==null ? null : f>=38?['폭염중대경보 기준(체감 38℃) 이상',RED]:f>=35?['폭염경보 기준(체감 35℃) 이상',RED]:f>=33?['폭염주의보 기준(체감 33℃) 이상',ORANGE]:null;
       const hot=spanOf(H.filter(o=>o.feels!=null && o.feels>=33));
       /* 열대야 = 밤사이(18시~다음날 9시) 최저기온 25℃ 이상 — 기상청 정의대로 9시까지 본다 */
       const night=H.filter(o=>o.hour>=18 || o.hour<=9).map(o=>o.t).filter(v=>v!=null), nmin=night.length?Math.min(...night):null;
@@ -1430,7 +1466,7 @@ class Component extends DCLogic {
     /* 건조 — 산불위험은 바로 위 칸에 있으니 여기선 확산을 좌우하는 습도·바람 */
     const e=s.eff;
     /* 기상청 근거가 있는 값만(2026-11-16): 실효습도 25% 건조경보 · 35% 건조주의보 기준(45% '다소 건조'는 근거가 없어 뺐다) */
-    const lv = e==null ? null : e<=25?['건조경보 기준(실효습도 25%) 이하',RED]:e<=35?['건조주의보 기준(실효습도 35%) 이하',AMBER]:null;
+    const lv = e==null ? null : e<=25?['건조경보 기준(실효습도 25%) 이하',RED]:e<=35?['건조주의보 기준(실효습도 35%) 이하',ORANGE]:null;
     let dry=null; H.forEach(o=>{ if(o.humid!=null && (!dry || o.humid<dry.humid)) dry=o; });
     /* 숫자 옆은 두 글자만('확산 위험'은 '12.6 m/s' 옆에 다 안 들어가 잘렸다) — '산불 확산'은 아랫줄에 */
     /* 순간풍속 — 기상청 강풍특보(육상) 기준만: 20m/s 강풍주의보 · 26m/s 강풍경보(예전 7·11m/s 는 근거가 없어 뺐다, 2026-11-16) */
@@ -1652,7 +1688,7 @@ class Component extends DCLogic {
     return Object.assign({}, defs[rank], { reason });
   }
   /* 충북 재대본 비상단계(도 전체) — 관서가 바뀌어도 같은 값. 크게 '1단계', 옆에 '주의 · 호우 주의보 3개 시·군' */
-  /* 특보 시·군 수 칸 — stage.js cnt(호우·대설·태풍, 재대본 기준) */
+  /* 특보 시·군 칸 — stage.js cnt(호우·대설·태풍 — '재대본 특보' 보기) */
   tally(){
     const g = EXT().stage||{}, all = window.cbTallyAll();
     const c = (all ? g.cntAll : g.cnt) || {p:0, a:0, w:0};
@@ -1833,7 +1869,8 @@ class Component extends DCLogic {
     const rail = NAMES.map((n,k)=>{
       const cur = k === this.state.idx;
       const ss = this.stAt(k), ws = this.warnsOf(ss);
-      const sev = ws.length ? Math.max.apply(null, ws.map(x=>x.sev)) : 0;
+      /* 칸 색 = 그 관서의 가장 높은 특보 등급(2026-12-26): 3 경보 빨강 · 2 주의보 주황 · 0 없음. 예전 '관서 상황단계'(한파는 노랑) 색은 없앴다 */
+      const sev = ws.some(x=>String(x.type||'').indexOf('경보')>=0) ? 3 : ws.length ? 2 : 0;
       const _r1 = ss.rain1h || 0, _rd = ss.rday || 0, _wetR = (_r1 > 0);   // 지난 1시간 비가 없으면(그쳤으면) 일 강수량도 숨긴다. 현재 실황 칸의 일누적은 그대로
       /* 칸이 좁으면 긴 문구가 잘린다. 잘린 숫자는 '무엇의 값인지' 모르게 되어 위험하므로,
          좁을 땐 누적 하나만 이름표를 붙여 보여주고 넓을 땐 둘 다 보여준다. */
@@ -1862,6 +1899,7 @@ class Component extends DCLogic {
     /* 휴대폰 맨 위 관서 선택 목록이 쓰는 자료 */
     window.cbWallRail = rail.map(r=>({ name:r.name, temp:r.temp, tag:r.tag, rain:r.rainTxt, sev:r.sev }));
     const rotSec = Math.max(6, Math.min(15, Math.round(170 / Math.max(1, NAMES.length))));
+    window.cbWallRot = { started: this.state.started, rot: rotSec*1000, playing: !!this.state.playing };   /* 충북 현황 칸이 관서 순환의 절반씩 바뀌게(cbTallyAll) */
     const prog = Math.min(100, (Date.now() - this.state.started) / (rotSec*1000) * 100);
 
     const _rn = NAMES.length;
@@ -1895,7 +1933,10 @@ class Component extends DCLogic {
     /* 기상특보 칸은 최대 2줄(2026-11-16) — 지진·낙뢰 → 발효 특보 → 예비특보 순. 넘치면 제목 줄에 '외 N건'(칸을 누르면 전체) */
     const _wb = (function(){
       const allW=this.warnsOf(s), pre=((EXT().prelim||{})[s.name]||[]), MAX=document.documentElement.classList.contains('wall-m') ? 999 : 2;   // 휴대폰 보기는 칸이 아래로 늘어나니 다 보여 준다
-      const a=_alerts.slice(0,MAX), w=allW.slice(0,MAX-a.length), p=pre.slice(0,MAX-a.length-w.length);
+      const a=_alerts.slice(0,MAX);
+      /* 지역 글 두 가지(전부·짧게)가 없는 줄(자료 없을 때 실황으로 만든 줄)은 area 그대로 */
+      const w=allW.slice(0,MAX-a.length).map(x=>x.a1!=null ? x : Object.assign({}, x, {a1:String(x.area||''), a2:'', a3:'', areaN:'', own:String(x.area||''), rest:''}));
+      const p=pre.slice(0,MAX-a.length-w.length);
       const more=(_alerts.length+allW.length+pre.length)-(a.length+w.length+p.length);
       const qq=this.quietQuakeRows(), quiet=qq.slice(0, Math.max(0, MAX-(a.length+w.length+p.length)));   /* 참고 지진 — 빈칸만큼(노랑 먼저) */
       return { warns:w, warnCount:allW.length, prelimCount:allW.length?1:0, prelimRows:p, alertRows:a, quietRows:quiet,
@@ -1922,7 +1963,7 @@ class Component extends DCLogic {
       stageName: String(s.name||'').replace(/^청주(?=동부|서부)/,''),   // 단계 카드 제목만 '동부'·'서부' — 4글자면 이 칸만 넓어진다
       stationName: s.name, nextName: NAMES[(this.state.idx+1)%NAMES.length],
       rotLabel: (this.state.idx+1)+' / '+NAMES.length,
-      icon: s.sky[1], skyText: s.sky[0], temp: s.temp.toFixed(1), feels: s.feels,
+      icon: s.sky[1], skyText: s.sky[0], iconEl: this.wxIconEl(s.skyKind, s.sky[1], 'calc(92px*var(--fz,1))', s.sky[0], 'var(--dim,#8e9bb0)'),   /* 지금 하늘 = 무채색 그림(2026-12-26, 종합 현재 실황과 같게) */ temp: s.temp.toFixed(1), feels: s.feels,
       clock: pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),
       dateText: now.getFullYear()+'.'+pad(now.getMonth()+1)+'.'+pad(now.getDate())+' ('+days[now.getDay()]+')',
       updatedLabel: pad(now.getHours())+':'+pad(Math.floor(now.getMinutes()/5)*5),
@@ -1936,14 +1977,16 @@ class Component extends DCLogic {
         : '호우·대설·태풍 특보로 자동 산정한 단계입니다') + '\n\n' + _du.tip,
       dobCardBg: (this.dob().rank ? this.dob().cbg : 'var(--panel,#151b26)'), dobCardBd: (this.dob().rank ? '3px solid '+this.dob().bd : '2px solid var(--line,#28313f)'),   /* 평상 = 관서명 칸과 같은 테두리·바탕 */ dobSub: (this.dob().rank ? 'var(--fg,#f2f5fa)' : 'var(--lv0Sub)'), dobTitle: this.dob().sub,
       tallyCells: this.tally(),
+      tallyN: ((EXT().stage||{}).cntAll||{}).n||0, tallyOf: ((EXT().stage||{}).cntAll||{}).of||11,   /* 제목 오른쪽 'n / 11곳'(시안 A, 2026-12-25) */
+      tallyNC: ((EXT().stage||{}).cntAll||{}).n ? 'var(--fg,#f2f5fa)' : 'var(--dim,#8e9bb0)',
       tallyVisA: window.cbTallyAll() ? 'visible' : 'hidden', tallyVisB: window.cbTallyAll() ? 'hidden' : 'visible',
       tallyTip: window.cbTallyAll()
-        ? '특보 시·군 수 — 특보가 발령된 시·군 수입니다. 한파·강풍·건조 등 종류와 상관없이 시·군마다 가장 높은 특보 하나로 셉니다(청주동부·서부는 ‘청주’ 하나). 주의보 수에는 경보 시·군을 뺐습니다. 종합 현황과 같은 숫자이고, 재대본 기준(호우·대설·태풍)과 번갈아 보입니다.'
-        : '재대본 기준(호우·대설·태풍) — 충북 재대본 비상단계를 정하는 호우·대설·태풍 특보가 걸린 시·군 수입니다(청주동부·서부는 ‘청주’ 하나로 셈). 주의보 수에는 경보 시·군을 뺐습니다. 특보 시·군 수와 번갈아 보입니다.',   /* 평상이면 오른쪽 관서 카드와 같은 테두리·글자색 */
+        ? '특보 시·군 — 특보가 발령된 시·군 수입니다(오른쪽 위 ‘n / 11’ = 충북 11개 시·군 중 몇 곳). 한파·강풍·건조 등 종류와 상관없이 시·군마다 가장 높은 특보 하나로 셉니다 — 한 곳에 주의보가 둘이어도 한 번(청주동부·서부는 ‘청주’ 하나). 그래서 예비+주의보+경보 = n. 종합 현황과 같은 숫자이고, 재대본 특보(호우·대설·태풍)와 번갈아 보입니다.'
+        : '재대본 특보(호우·대설·태풍) — 충북 재대본 비상단계를 정하는 호우·대설·태풍 특보가 걸린 시·군 수입니다(청주동부·서부는 ‘청주’ 하나로 셈). 시·군마다 가장 높은 것 하나로 셉니다 — 주의보 수에는 경보 시·군을, 예비 수에는 주의보·경보 시·군을 뺐습니다(예비+주의보+경보 = 걸린 시·군 수). 비상단계 판정은 이 숫자와 따로, 관리자 화면의 단계 규칙으로 정합니다. ‘특보 시·군’과 번갈아 보입니다.',   /* 평상이면 오른쪽 관서 카드와 같은 테두리·글자색 */
       dutyRows:_du.rows, dutyZ:(n=>n<=2?1:n===3?0.74:n===4?0.58:0.48)(_du.rows.length), /* 부서 줄이 많으면 글자를 줄여 칸 안에 */ dutyOff:_du.off, dutyOn:!_du.off, dutyVis:(_du.off?'hidden':'visible'), dutyColor:_du.color, dutyHead:_du.head, dutyTip:_du.tip, dobLine: this.dob().line, dobColor: this.dob().fg, dobBg: this.dob().cbg,
       /* 관서 상황단계(2026-11-16 칸은 없앰) — 관서 이름 왼쪽 막대·진행 막대 색. 평상은 강조색 */
-      lvBar: ['var(--acc,#17AFAB)','var(--cAmber,#ffb020)','var(--cOrange,#ff9a3c)','var(--cRed,#ff5a5a)'][lv.rank||0],
-      lvTip: s.name+' 관서 상황단계: '+lv.name+(lv.reason?' — '+lv.reason:''),
+      lvBar: (ws=>ws.some(x=>String(x.type||'').indexOf('경보')>=0) ? 'var(--cRed,#ff5a5a)' : ws.length ? 'var(--cOrange,#ff9a3c)' : 'var(--acc,#17AFAB)')(this.warnsOf(s)),   /* 이 관서 가장 높은 특보 등급 색(2026-12-26) */
+      lvTip: s.name+' 특보: '+(this.warnsOf(s).length ? this.warnsOf(s).map(x=>x.type).join(' · ')+' 발효' : '없음'),
       levelName: lv.name, levelFg: lv.fg, levelBg: lv.bg, levelBorder: lv.border, levelSub: lv.sub, levelReason: lv.reason,
       rain1h: s.rain1h.toFixed(1), humid: s.humid,
       effHumid: (s.eff==null ? '—' : Math.round(s.eff)+'%'),   /* 건조주의보 기준 35%·경보 25% 이하면 색 */
@@ -2006,6 +2049,9 @@ class Component extends DCLogic {
       rail, rotSec, progressPct: prog.toFixed(1)+'%',
       playIcon: this.state.playing ? '❚❚' : '▶',
       themeIcon: dark ? '☀' : '☾',
+      /* 시계 칸 단추 그림(2026-12-25 — 글자 ‹ › 가 글꼴 따라 아래로 처져 보여 선 그림으로) */
+      isPlaying: !!this.state.playing, isPaused: !this.state.playing, isDark: !!dark, isLight: !dark,
+      playTip: this.state.playing ? '관서 자동 순환 멈추기' : '관서 자동 순환 다시', themeTip: dark ? '밝은 화면으로' : '어두운 화면으로',
       togglePlay: ()=> this.setState(st=>({ playing: !st.playing, started: Date.now() })),
       prevStation: ()=> this.setState(st=>({ idx: (st.idx+NAMES.length-1)%NAMES.length, started: Date.now() })),
       nextStation: ()=> this.setState(st=>({ idx: (st.idx+1)%NAMES.length, started: Date.now() })),
@@ -2150,10 +2196,10 @@ class Component extends DCLogic {
     x.setAttribute('aria-label','닫기'); x.onclick=close; hd.appendChild(x); card.appendChild(hd);
     if(!ws.length) card.appendChild(el('div','font-size:'+F(18,1.4,34)+';color:var(--dim,#8e9bb0);padding:'+F(14,1.4,34)+' 0;','발효 중인 기상특보가 없습니다.'));
     ws.forEach(function(w){
-      /* 색은 기상특보 칸과 같은 규칙(2026-11-16) — 경보 빨강 · 호우·강풍 등 주의보 주황 · 폭염·한파·건조·황사 주의보 노랑.
+      /* 색은 기상특보 칸과 같은 규칙(2026-12-26) — 경보 빨강 · 주의보 주황(한파·폭염도 같은 색).
          색 바탕은 재대본 단계를 정하는 호우·대설·태풍만, 나머지는 무채색 바탕. 테두리 없음 */
       var chronic=/폭염|한파|건조|황사|오존/.test(w.type), stageT=/호우|대설|태풍/.test(w.type);
-      var col=w.sev?'var(--cRed,#ff5a5a)':(chronic?'var(--cAmber,#ffb020)':'var(--cOrange,#ff9a3c)');
+      var col=w.sev?'var(--cRed,#ff5a5a)':'var(--cOrange,#ff9a3c)';   /* 등급 색 하나(2026-12-26) */
       var bg=!stageT?'var(--panel2,#1b2230)':(w.sev?'rgba(255,77,77,.18)':(chronic?'rgba(255,176,32,.14)':'rgba(255,154,60,.16)'));
       var row=el('div','cursor:pointer;border-radius:14px;padding:'+F(12,1.1,26)+' '+F(14,1.3,30)+';background:'+bg+';');
       /* 특보 줄을 누르면 그 특보의 통보문 창, 없으면 날씨누리 통보문 목록 */
@@ -2164,7 +2210,7 @@ class Component extends DCLogic {
       var top=el('div','display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;');
       top.appendChild(el('span','font-size:'+F(20,1.7,42)+';font-weight:800;color:'+col+';',w.type));
       if(here && w.areas.indexOf(here)>=0) top.appendChild(el('span','font-size:'+F(13,.95,22)+';font-weight:800;color:#0b1220;background:'+col+';border-radius:8px;padding:2px 10px;',here+' 해당'));
-      top.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;',w.time));
+      top.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8e9bb0);font-variant-numeric:tabular-nums;',window.cbWarnTime ? cbWarnTime(w.time) : w.time));   /* 특보 시각 — 재난문자와 같은 표기(2026-12-25) */
       row.appendChild(top);
       var ar=el('div','margin-top:6px;font-size:'+F(15,1.2,30)+';line-height:1.5;color:var(--fg,#f2f5fa);');
       /* 지역은 stage.js cbAreaText 덩어리로 — 청주동부·서부는 '청주' 하나, 고른 관서가 든 덩어리에 밑줄, 2곳 이상이면 끝에 'N개 시·군' */
@@ -2421,8 +2467,8 @@ class Component extends DCLogic {
   function keyName(nm){ return shortRiver(nm).trim().split(' ').pop(); }   /* '청주 석화' → '석화' */
   var ICON={'맑음':'☀️','구름많음':'⛅','구름조금':'🌤️','흐림':'☁️','비':'🌧️','소나기':'🌦️','빗방울':'🌧️','비/눈':'🌨️','눈':'❄️','눈날림':'🌨️','진눈깨비':'🌨️','뇌우':'⛈️'};
   function wicon(w){ return ICON[w]||'☁️'; }
-  /* 날씨문자 → 통일 SVG 아이콘 타입(메테오그램 wxSvg). 밤(19~06시)엔 해→달 */
-  function wxType(w,hourStr){ w=String(w||''); var hh=parseInt(hourStr,10), night=!isNaN(hh)&&(hh<6||hh>=19);
+  /* 날씨문자 → 통일 SVG 아이콘 타입(메테오그램·이름 칸 wxIconEl). 밤(일출 전·일몰 뒤)엔 해→달 */
+  function wxType(w,hourStr){ w=String(w||''); var hh=parseInt(hourStr,10), night=window.cbIsNight ? cbIsNight(hh) : (!isNaN(hh)&&(hh<6||hh>=19));   /* 밤 = 일출 전·일몰 뒤(stage.js cbIsNight, 2026-12-25) */
     if(/뇌우|번개|천둥/.test(w)) return 'storm';
     if(/눈|진눈깨비/.test(w)) return 'snow';
     if(/비|소나기|빗방울/.test(w)) return 'rain';
@@ -2446,8 +2492,9 @@ class Component extends DCLogic {
     var isBo=type.indexOf('경보')>=0, chronic=/폭염|한파|건조|황사|오존/.test(type);
     var sev=chronic?1:(isBo?3:2), color, bg;
     /* 바탕 진하기도 단계 칸 색표(--lvN Bg)와 같게 — 주의 .14 · 경계 .16 · 심각 .18 (2026-11-16 통일) */
+    /* 색은 특보 등급 하나(2026-12-26 — 종합·재해·알림과 같게): 경보 빨강 · 주의보 주황. 한파·폭염도 같은 색.
+       sev(위 줄 순서·경보 점멸)는 그대로 — 며칠 이어지는 특보는 경보여도 붉게 깜빡이지 않는다 */
     if(isBo){ color='var(--cRed,#ff5a5a)'; bg='rgba(255,77,77,.18)'; }
-    else if(chronic){ color='var(--cAmber,#ffb020)'; bg='rgba(255,176,32,.14)'; }
     else { color='var(--cOrange,#ff9a3c)'; bg='rgba(255,154,60,.16)'; }
     /* 색 바탕은 재대본 비상단계를 정하는 호우·대설·태풍만(2026-11-16). 그 밖의 경보·주의보는 글자색만, 바탕은 무채색 */
     if(!/호우|대설|태풍/.test(type)) bg='var(--panel2,#1b2230)';
@@ -2459,12 +2506,24 @@ class Component extends DCLogic {
       var st=warnStyle(w.type), spec={}, province=false;
       String(w.area||'').split(/[,·\/]/).forEach(function(a){ var n=canon(a); if(!n) return;
         if(n==='충청북도'){ province=true; }                                    /* '충청북도'는 헤더일 수 있어 보류(개별 시군 있으면 무시) */
-        else NAMES.forEach(function(nm){ if(sig(nm)===n||nm===n) spec[nm]=1; }); });
+        /* 관서 이름이 같거나, 그 관서의 실제 시·군('청주')이 통째로 걸렸을 때만. 별칭(sig — 청주서부→청주동부, 날씨 자료를 같이 쓰려고 둔 것)은 쓰지 않는다:
+           기상청 특보 구역은 청주를 동부·서부로 나눠, 청주동부에만 걸린 특보가 청주서부에도 떴다(2026-12-26 '충청북도(청주서부 제외)' 한파주의보) */
+        else NAMES.forEach(function(nm){ if(nm===n||String(ADMIN[nm]||nm).replace(/(시|군)$/,'')===n) spec[nm]=1; }); });
       var tgt=spec;
       if(!Object.keys(spec).length && province) NAMES.forEach(function(nm){ tgt[nm]=1; });  /* 개별 시군 없이 '충청북도'만 → 전역 발효 */
-      /* 지역 글은 stage.js cbAreaText — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 옆에 'N개 시·군'(지역 글이 길어 '…'로 잘려도 수는 보이게 따로) */
-      var at=window.cbAreaText ? cbAreaText(w.area) : {text:String(w.area||''), n:0, cnt:''};
-      Object.keys(tgt).forEach(function(nm){ out[nm].push({type:w.type,area:at.text,areaN:(at.cnt||''),nD:(at.cnt?'block':'none'),time:(w.time||'')   /* '발효'는 칸 제목(발효 N건)에 있어 줄 끝엔 시각만(2026-11-16) */,color:st.color,bg:st.bg,sev:st.sev}); });
+      /* 지역 글은 stage.js cbAreaText — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 끝에 '(N개 시·군)'.
+         칸에는 두 가지를 같이 넣고 cbWarnFit 가 고른다(2026-12-25 — 길면 '…'로 잘리던 것):
+           전부 = a1 + [이 관서 시·군 a2 — 진하게·밑줄] + a3 + ' (N개 시·군)'
+           짧게 = [이 관서 시·군 own] + ' 등 N개 시·군' — 다 안 들어갈 때. 관서마다 자기 시·군이 앞에 온다 */
+      var at=window.cbAreaText ? cbAreaText(w.area) : {text:String(w.area||''), n:0, cnt:'', parts:[]}, P=at.parts||[];
+      var tx=function(L){ return L.map(function(o){ return o.text; }).join(', '); };
+      Object.keys(tgt).forEach(function(nm){
+        var k=-1; P.some(function(o,i){ if(o.names.indexOf(nm)>=0){ k=i; return true; } });
+        var own=k>=0 ? P[k].text : String((RC.admin||{})[nm]||nm).replace(/(시|군)$/,'');   /* '충청북도'처럼 시·군 이름이 없으면 이 관서 시·군 */
+        out[nm].push({type:w.type, area:at.text, time:(window.cbWarnTime ? cbWarnTime(w.time) : (w.time||''))   /* '발효'는 칸 제목(발효 N건)에 있어 줄 끝엔 시각만(2026-11-16) */,
+          a1:(k>=0 ? tx(P.slice(0,k))+(k>0?', ':'') : at.text), a2:(k>=0 ? own : ''), a3:(k>=0 ? (k<P.length-1?', ':'')+tx(P.slice(k+1)) : ''),
+          areaN:(at.cnt ? '\u00a0'+at.cnt : ''), own:own, rest:(at.n>=2 ? ' 등 '+at.n+'개 시·군' : ''),
+          color:st.color,bg:st.bg,sev:st.sev}); });
     });
     NAMES.forEach(function(nm){ var seen={},arr=[]; out[nm].sort(function(a,b){return b.sev-a.sev;}).forEach(function(x){ if(!seen[x.type]){seen[x.type]=1;arr.push(x);} }); out[nm]=arr; });
     return out;
@@ -2503,7 +2562,8 @@ class Component extends DCLogic {
         feels:nv(own&&own.feels!=null?own.feels:(det.feels_like!=null?det.feels_like:r.feels)), fire:fireOf(nm),
         tmax:nv(own&&own.tmax!=null?own.tmax:r.tmax), tmin:nv(own&&own.tmin!=null?own.tmin:r.tmin), rn12:nv(a.rn12h),   /* 체감온도 카드(일교차)·자동 위험구역(집중호우) */
         snowHr:hsrc.slice(0,24).map(function(o){ return { snow:nv(o.snow_cm), weather:o.weather||'' }; }),   /* 대설·결빙 카드(24시간 적설 예보) */
-        weather:(hsrc[0]&&hsrc[0].weather)||r.weather||'', wxIcon:(hsrc[0]&&hsrc[0].icon)||'',   /* 상단 하늘 상태 */
+        weather:(hsrc[0]&&hsrc[0].weather)||r.weather||'', wxIcon:(hsrc[0]&&hsrc[0].icon)||'',
+        wxKind:(hrs[0]&&hrs[0].wx)||wxType((hsrc[0]&&hsrc[0].weather)||r.weather||'', String(new Date().getHours())),   /* 이름 칸 날씨 그림 종류(2026-12-25) */   /* 상단 하늘 상태 */
         morn:window.cbMorningLow?window.cbMorningLow(hsrc):null,   /* 계절 감시 카드의 다음 아침 최저 */
         mornNext:det.morn_next||null,   /* 내일 아침 최저(서버가 3일 단기예보에서 뽑음) — 자정 넘어 24시간 예보가 내일 아침에 못 미칠 때 */
         /* 계절 감시 카드 — 앞으로 24시간 시간별 예보(결빙·체감·습도)와 실효습도 */
@@ -2924,14 +2984,16 @@ window.cbWindySite = function(overlay){
     var esc=function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(x){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); };
     /* 충북 재난문자 수 = 모든 관서 목록을 합쳐 같은 문자(시각+본문)는 한 번만 */
     var seen={}, nAll=0; Object.keys(D.msgs||{}).forEach(function(k){ (D.msgs[k]||[]).forEach(function(m){ var key=(m[2]||'')+'|'+(m[3]||''); if(!seen[key]){ seen[key]=1; nAll++; } }); });
-    var k=function(v,lab,col,cls){ return '<div class="k'+(cls?' '+cls:'')+'"><b style="color:'+(v?col:'inherit')+'">'+v+'</b><span>'+lab+'</span></div>'; };
-    var h='<div class="u-box" data-go="특보·재난문자" title="'+(all ? '특보 시·군 수 — 특보(한파·강풍 등 모든 종류)가 발령된 시·군 수 · 종합 현황과 같은 숫자' : '재대본 기준 — 호우·대설·태풍 특보가 걸린 시·군 수')+' · 10초마다 번갈아 · 누르면 특보·재난문자 목록"><div class="u-c"><div class="h">'+(all ? '특보<br> <span style="white-space:nowrap">시·군 수</span>' : '재대본<br> 기준')+'</div>'+k(c.p,'예비','#94a3b8')+k(c.a,'주의보','#fb923c')+k(c.w,'경보','#f87171')+k(nAll,'재난문자','#60a5fa','m')+'</div>';
+    /* 시안 A(2026-12-25) — 제목 칸 '특보 시·군'(또는 '재대본 특보') 아래 'n / 11', 0은 흐리게, 색은 PC 칸과 같게(예비 파랑), 재난문자는 '건'과 굵은 칸막이로 따로 */
+    var k=function(v,lab,col,cls,unit){ return '<div class="k'+(cls?' '+cls:'')+'"><b style="color:'+(v?col:'var(--dim,#8e9bb0)')+'">'+v+(unit?'<small>'+unit+'</small>':'')+'</b><span>'+lab+'</span></div>'; };
+    var n=(c.n!=null ? c.n : (c.p||0)+(c.a||0)+(c.w||0)), of=c.of||11;   /* 두 보기 모두 시·군마다 하나로 세어 예비+주의보+경보 = n */
+    var h='<div class="u-box" data-go="특보·재난문자" title="'+(all ? '특보 시·군 '+n+' / '+of+' — 특보(한파·강풍 등 모든 종류)가 발령된 시·군 수(한 곳에 주의보가 둘이어도 한 번) · 종합 현황과 같은 숫자' : '재대본 특보 '+n+' / '+of+' — 호우·대설·태풍 특보·예비특보가 걸린 시·군 수(시·군마다 가장 높은 것 하나 — 예비+주의보+경보 = '+n+')')+' · 재난문자 = 충북 최근 24시간 건수 · 관서 순환 시간의 절반씩 번갈아 · 누르면 특보·재난문자 목록"><div class="u-c">'+'<div class="h"><span class="hl">'+(all ? '특보 시·군' : '재대본 특보')+'</span><b class="hn" style="color:'+(n?'var(--fg,#f2f5fa)':'var(--dim,#8e9bb0)')+'">'+n+'<small> / '+of+'</small></b></div>'+k(c.p,'예비','var(--cBlue,#54aaff)')+k(c.a,'주의보','var(--cOrange,#ff9a3c)')+k(c.w,'경보','var(--cRed,#ff5a5a)')+k(nAll,'재난문자','var(--cBlue,#54aaff)','m','건')+'</div>';
     var hc=document.documentElement.classList; hc.toggle('m-w', ws.length>0); hc.toggle('m-m', ms.length>0); hc.toggle('m-any', ws.length+ms.length>0); if(window.cbWallDots) window.cbWallDots(); if(window.cbWallFit) window.cbWallFit();   /* 특보 줄이 늘면 다시 맞춘다 */
     /* 특보 칸 아래로 재난문자 칸을 내려 쌓는다(특보 칸 높이 + 간격) */
     var wc=document.querySelector('[data-card="warn"]'), mc=document.querySelector('[data-card="msg"]');
     if(mc){ if(hc.contains('wall-m') && wc && wc.offsetHeight) mc.style.setProperty('margin-top', (wc.offsetHeight+24)+'px', 'important'); else mc.style.removeProperty('margin-top'); }
     var chips='';
-    if(ws.length) chips+=ws.map(function(w){ var col=/주의보/.test(w.type)?'#ea580c':'#dc2626'; return '<span class="u-t" style="--tc:'+col+'"><i></i>'+esc(w.type)+(w.time?' <small>'+esc(w.time)+'</small>':'')+'</span>'; }).join('');
+    if(ws.length) chips+=ws.map(function(w){ var col=w.color||(/주의보/.test(w.type)?'#ea580c':'#dc2626'); return '<span class="u-t" style="--tc:'+col+'"><i></i>'+esc(w.type)+(w.time?' <small>'+esc(w.time)+'</small>':'')+'</span>'; }).join('');
     /* 재난문자는 건수·최근 시각만(본문은 목록 구역에서) */
     if(ms.length) chips+='<span class="u-t" style="--tc:#2563eb"><i></i>재난문자 '+ms.length+'건 <small>'+esc(ms[0][2]||'')+'</small></span>';
     /* 아래 줄 = 고른 관서의 특보·재난문자만(없으면 줄 자체를 뺀다 — 없는 것은 위 숫자로 보인다) */

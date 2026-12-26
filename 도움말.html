@@ -199,7 +199,7 @@ details[open] summary{margin-bottom:8px}
     <li><span class="kb"><i class="k" data-ic="pin"></i>내 위치</span>로 지금 있는 관서·읍·면·동을 찾습니다. 휴대폰은 한 번 허용하면 열 때 자동으로 찾습니다.</li>
     <li><b>관서 지도</b>에서 읍·면·동을 누르면 그 동 날씨가 나옵니다. 소방드론·한눈 요약 탭도 그 동 기준으로 바뀝니다.</li>
     <li>관서 지도 아래 <b>관할 실황</b>에서 AWS 관측소 구역별 날씨를 한눈에 봅니다.</li>
-    <li>지도 색은 <b>특보</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-caution">폭염·한파·건조 특보</span> 관서를 고르면 맨 위 띠도 같은 기준으로 바뀝니다.</li>
+    <li>지도 색은 <b>특보 등급</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-blue">예비특보</span> 호우든 한파든 종류와 상관없이 같은 색입니다.</li>
     <li>특보·재난문자·기상 이미지 칸을 누르면 원문이나 큰 그림이 열립니다.</li>
     <li><b>소방드론</b> 탭에서 관서별 비행 <span class="pill p-safe">가능</span> <span class="pill p-warn">주의</span> <span class="pill p-severe">제한</span>과 12시간 풍속 예보를 봅니다.</li>
     <li>오른쪽 위 단추: <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span> <span class="kb">▶ 시연</span> <span class="kb"><i class="k" data-ic="bell"></i>알림 설정</span> <span class="kb"><i class="k" data-ic="moon"></i>화면 색</span><br>휴대폰에서는 <span class="kb"><i class="k" data-ic="dots"></i></span>에 모여 있습니다.</li>
@@ -227,10 +227,7 @@ details[open] summary{margin-bottom:8px}
   <!-- ============ 단계와 색 ============ -->
   <h2 id="rule">단계와 색</h2>
   <div class="tw"><table>
-    <tr><th style="width:150px">관서 상황단계</th><td><span class="pill p-safe">평상</span> 특보 없음<br>
-      <span class="pill p-caution">주의</span> 폭염·한파·건조·황사 특보(경보 포함)<br>
-      <span class="pill p-warn">경계</span> 호우·대설·강풍·태풍 등 <b>주의보</b><br>
-      <span class="pill p-severe">심각</span> 호우·대설·강풍·태풍 등 <b>경보</b></td></tr>
+    <tr><th style="width:150px">특보 색</th><td><span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-blue">예비특보</span> 종류(호우·한파·폭염 등)와 상관없이 <b>등급</b>만 봅니다. 지도·이름표·통계 숫자·상황실 칸이 모두 같은 색입니다.<br>상황실 화면이 붉게 깜빡이는 것은 호우·대설·강풍·태풍 등의 <b>경보</b>일 때입니다. 폭염·한파·건조처럼 며칠 이어지는 특보는 경보여도 깜빡이지 않습니다.</td></tr>
     <tr><th>충북 재대본 비상단계</th><td>호우·대설·태풍 특보가 난 <b>시·군 수</b>로 정합니다. 폭염·한파·건조 특보는 넣지 않습니다.</td></tr>
     <tr><th>하천</th><td><span class="pill p-safe">정상</span> <span class="pill p-caution">관심</span> 관심수위 이상 <span class="pill p-severe">경계</span> 경계수위 이상</td></tr>
   </table></div>

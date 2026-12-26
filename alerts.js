@@ -19,6 +19,10 @@
   function off(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function areas(a) { return String(a || '').split(/\s*,\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  /* 지역 이름 맞추기(2026-12-26) — 특보 출처 두 곳이 같은 곳을 '괴산'·'괴산군'으로 달리 써서, 한쪽 줄의 지역 글만 바뀌어도
+     이미 발효 중인 특보가 '새 특보'로 다시 떴다. 키는 시·군 꼬리를 뗀 이름으로, 기억해 둔 옛 키도 같은 규칙으로 읽는다 */
+  function normArea(a) { return String(a || '').trim().replace(/(시|군)$/, ''); }
+  function normKey(k) { var p = String(k).split('|'); if ((p[0] === 'W' || p[0] === 'P') && p.length >= 3) p[p.length - 1] = normArea(p[p.length - 1]); return p.join('|'); }
 
   /* 지금 떠 있는 것 → {키: 표시정보}. dams = dam-watch.js 판단 중 '방류량 급증'인 댐(2026-11-16) */
   function snapshot(warnings, prelim, messages, dams) {
@@ -30,12 +34,12 @@
     });
     (warnings || []).forEach(function (w) {
       var t = String(w.type || '특보'), sev = /경보/.test(t) || w.level === 'severe';
-      areas(w.area).forEach(function (a) { cur['W|' + t + '|' + a] = { kind: 'W', type: t, area: a, sev: sev, time: w.time || '' }; });
+      areas(w.area).forEach(function (a) { a = normArea(a); cur['W|' + t + '|' + a] = { kind: 'W', type: t, area: a, sev: sev, time: w.time || '' }; });
     });
     (prelim || []).forEach(function (g) {
       (g.items || []).forEach(function (it) {
         if (!(it.north || it.north_match)) return;
-        var a = String(it.area || '').split('(')[0].trim();
+        var a = normArea(String(it.area || '').split('(')[0]);
         cur['P|' + g.type + '|' + a] = { kind: 'P', type: g.type, area: a, time: it.time || '' };
       });
     });
@@ -60,14 +64,16 @@
         tone: rel ? 'off' : (x.kind === 'P' ? 'pre' : (x.sev ? 'sev' : 'warn')),
         title: x.type + ' ' + (rel ? '해제' : (x.kind === 'P' ? '' : '발효')),
         /* 지역 글은 화면과 같게 — 청주동부·서부는 '청주' 하나, '영동'·'영동군'은 한 번, 2곳 이상이면 '(N개 시·군)'(stage.js cbAreaText, 2026-12-25) */
-        body: (window.cbAreaText ? window.cbAreaText(o.areas.join(', ')).label : o.areas.join(', ')), time: rel ? '' : x.time });
+        body: (window.cbAreaText ? window.cbAreaText(o.areas.join(', ')).label : o.areas.join(', ')),
+        time: rel ? '' : (window.cbWarnTime ? window.cbWarnTime(x.time) : x.time) });   /* 특보 시각 — 화면·재난문자와 같은 표기(오늘 HH:MM · 어제 · M/D, 2026-12-25) */
     });
     var RANK = { sev: 0, warn: 1, pre: 2, off: 3, msg: 4 };   // 경보 → 주의보 → 예비특보 → 해제 → 재난문자
     return out.sort(function (a, b) { return RANK[a.tone] - RANK[b.tone]; });
   }
 
   /* [제목 글자색, 테두리 색] — 공용 상태색(tokens.css)과 같은 값. 글자는 진하게(글자용), 테두리는 밝게(그림용) */
-  var TONE = { sev: ['#a3161a', '#e1110d'], warn: ['#ce4701', '#f57404'], pre: ['#9c6c01', '#f4b00c'], msg: ['#2f62c0', '#4699fe'], off: ['#1e7a3c', '#37bb62'] };
+  /* 특보 색은 등급 하나(2026-12-26, 화면과 같게): 경보 빨강 · 주의보 주황 · 예비특보 파랑. 재난문자는 무채색 제목·테두리 + 파란 아이콘(세 번째 값 = 아이콘 색) */
+  var TONE = { sev: ['#a3161a', '#e1110d'], warn: ['#ce4701', '#f57404'], pre: ['#2f62c0', '#4699fe'], msg: ['#101828', '#d3dbe9', '#2f62c0'], off: ['#1e7a3c', '#37bb62'] };
   function ensureBox() {
     if (box && document.body.contains(box)) return box;
     box = document.createElement('div');
@@ -94,7 +100,7 @@
     var t = TONE[c.tone] || TONE.msg, el = document.createElement('div');
     el.style.cssText = 'pointer-events:auto;background:#fff;color:#0f1b2d;border:1.5px solid ' + t[1] + ';border-radius:12px;box-shadow:0 10px 30px -8px rgba(15,27,45,.35);padding:11px 13px 11px 12px;font:500 13px/1.5 Pretendard,system-ui,sans-serif;animation:cbAlertIn .25s ease-out;';
     el.innerHTML = '<div style="display:flex;align-items:flex-start;gap:9px">'
-      + '<div style="font-size:18px;line-height:1.2;color:' + t[0] + '">' + (window.cbIcon ? cbIcon(c.icon, null, true) : '') + '</div>'
+      + '<div style="font-size:18px;line-height:1.2;color:' + (t[2] || t[0]) + '">' + (window.cbIcon ? cbIcon(c.icon, null, true) : '') + '</div>'
       + '<div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap"><b style="font-size:13.5px;color:' + t[0] + '">' + (demo ? '[시연] ' : '') + esc(c.title) + '</b>'
       + (c.time ? '<span style="font-size:13.5px;color:#5f6d85">' + esc(c.time) + '</span>' : '') + '</div>'
       + '<div style="margin-top:3px;color:#33415c;max-height:6em;overflow:auto;word-break:keep-all">' + esc(c.body) + '</div></div>'
@@ -172,10 +178,10 @@
     demoSeen = null;
     var pg = opts.page || 'map', seen = load(pg);
     if (!seen) { save(pg, { keys: Object.keys(cur).concat(opts.allMessages ? Object.keys(snapshot([], [], opts.allMessages)) : []), active: Object.keys(cur).filter(function (k) { return k[0] !== 'M'; }) }); askOnce(); return; }
-    var known = {}; (seen.keys || []).forEach(function (k) { known[k] = 1; });
+    var known = {}; (seen.keys || []).forEach(function (k) { known[normKey(k)] = 1; });
     var newOnes = Object.keys(cur).filter(function (k) { return !known[k]; });
     var quiet = opts.allMessages ? Object.keys(snapshot([], [], opts.allMessages)).filter(function (k) { return !known[k] && !cur[k]; }) : [];
-    var active = (seen.active || []);
+    var active = (seen.active || []).map(normKey).filter(function (k, i, a) { return a.indexOf(k) === i; });
     var released = active.filter(function (k) { return !cur[k] && k[0] === 'W'; }).map(function (k) { var p = k.split('|'); return { kind: 'W', type: p[1], area: p[2] }; });
     /* 같은 PC 의 다른 화면(종합·재해 탭)이 같은 알림을 이미 띄웠으면 건너뛴다 — 한 번만(2026-11-20) */
     var cards = group(newOnes.map(function (k) { return cur[k]; }), '발효').filter(claim);
@@ -183,7 +189,7 @@
     cards.slice().reverse().forEach(function (c) { card(c, false); osNotify(c); });
     if (cards.length) chime();
     // 본 것 기억(최근 400개) — 같은 특보가 풀렸다 다시 나면 다시 알리도록, 해제된 특보 키는 지운다
-    var keep = (seen.keys || []).filter(function (k) { return !(k[0] !== 'M' && !cur[k]); }).concat(newOnes, quiet);
+    var keep = (seen.keys || []).map(normKey).filter(function (k, i, a) { return a.indexOf(k) === i && !(k[0] !== 'M' && !cur[k]); }).concat(newOnes, quiet);
     save(pg, { keys: keep.slice(-400), active: Object.keys(cur).filter(function (k) { return k[0] !== 'M'; }) });
     askOnce();
   };

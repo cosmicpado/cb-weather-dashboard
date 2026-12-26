@@ -215,7 +215,7 @@ window.cbDemoTimes = function(list){
     <div style="display:grid; grid-template-columns:{{bannerCols}}; gap:12px;">
       <div style="background:{{warnBg}}; border:1px solid {{warnBorder}}; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
         <span style="font-size:13.5px; font-weight:500; color:{{warnTagFg}}; background:{{warnTagBg}}; padding:3px 8px; border-radius:6px; white-space:nowrap;">공식특보</span>
-        <span style="font-size:14.5px; font-weight:500; color:var(--ink); line-height:1.4;">{{warnText}}</span>
+        <span style="font-size:14.5px; font-weight:500; color:var(--ink); line-height:1.4;"><sc-for list="{{warnSegs}}" as="g"><span style="{{g.st}}">{{g.t}}</span></sc-for></span>   <!-- 고른 관서 시·군은 진하게·밑줄(warnSegs, 2026-12-25) -->
       </div>
       <div style="background:{{obsBg}}; border:1px solid {{obsBorder}}; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
         <span style="font-size:13.5px; font-weight:500; color:{{obsTagFg}}; background:{{obsTagBg}}; padding:3px 8px; border-radius:6px; white-space:nowrap;">{{obsTag}}</span>
@@ -974,7 +974,7 @@ class Component extends DCLogic {
         return (t && (t.eff==='1'||t.eff==='2')) ? 'var(--severe)' : 'var(--warn)'; })(),
       typhoonBody: this.typhoonBody(d),
       // 배너
-      warnText: warnText2,
+      warnText: warnText2, warnSegs: this.warnSegs(warns, warnText2, myStation),
       warnBg: (warns.length ? (sev?'var(--severeSoft)':'var(--warnSoft)') : 'var(--surface)'),
       warnBorder: (warns.length ? (sev?'var(--severe)':'var(--warn)') : 'var(--border)'),
       warnTagBg: (warns.length ? (sev?'var(--severe)':'var(--warn)') : 'var(--ink3)'), warnTagFg: (warns.length ? 'var(--tagOn)' : '#fff'),
@@ -997,8 +997,10 @@ class Component extends DCLogic {
       radarAge: this.ageTxt(radarMin) + (radarMin!==null && radarMin<30 ? ' 관측' : ' 관측 ⚠'),
       radarAgeColor: this.ageColor(radarMin, 30),
       /* '1분 전 자료'만 쓰면 특보가 1분 전에 난 것처럼 읽혀(2026-11-12) → 발효 건수를 앞에, 시각은 '그림 갱신'으로 */
-      warnImgAge: (function(self){ var seen={}, n=(d.warnings||[]).filter(function(w){ var k=(w.type||'')+'|'+String(w.area||'').replace(/(시|군)$/,''); if(seen[k]) return false; seen[k]=1; return true; }).length;
-        return (n ? '발효 특보 '+n+'건' : '발효 특보 없음') + ' · 그림 ' + self.ageTxt(warnImgMin) + ' 갱신'; })(this),
+      /* 숫자는 종합·상황실 위 칸과 같은 '특보 시·군 n / 11'(stage.js cntAll, 2026-12-26). 예전엔 자료 줄을 '종류|지역 글'로만 겹침을 빼고 세서,
+         출처 두 곳(특보현황 글·API 허브)의 같은 한파주의보가 따로 세져 '발효 특보 12건'처럼 뜻 없는 숫자가 나왔다 */
+      warnImgAge: (function(self){ var ca = window.cbStage ? (window.cbStage(d.warnings||[], d.prelim||[], d.typhoon||[]).cntAll || {}) : {}, n = ca.n || 0;
+        return (n ? '특보 시·군 '+n+' / '+(ca.of||11) : '발효 특보 없음') + ' · 그림 ' + self.ageTxt(warnImgMin) + ' 갱신'; })(this),
       warnImgAgeColor: (warnImgMin!==null && warnImgMin>60) ? this.ageColor(warnImgMin, 20) : ((d.warnings||[]).length ? 'var(--warn)' : 'var(--ink3)'),
       warnImgSrc: 'images/kma_warn.png'+(((ki.wrn||{}).ts)?('?v='+encodeURIComponent(ki.wrn.ts)):''),
       wrnUrl,
@@ -1583,7 +1585,8 @@ class Component extends DCLogic {
       : (prelimHit.length
           ? prelimHit.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ')
           : '발효 중인 대설·한파특보 없음');
-    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'caution' : '');
+    /* 띠 색 — 특보 등급 하나(2026-12-26, 종합·상황실과 같게): 경보 빨강 · 주의보 주황(한파도) · 예비특보 파랑 */
+    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'brand' : '');
 
     // ── 위험 배너 ②예보 최다 — 눈이 오면 적설 최다, 아니면 가장 추운 곳 ──
     const rowsAll = stations.map(s=>{ const m=this.morningLow(s); return { s, snow:this.snowSum(s), low:this.num(s.tmin), feel:this.minOf(s,'feels'), morn:m.t, mornNext:m.tomorrow }; });
@@ -1663,7 +1666,7 @@ class Component extends DCLogic {
     return {
       demoText: '▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (대설경보·한파주의보 상황 연습용)',
       hasTyphoon: false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
       obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:tT.tag, obsTagFg:'var(--tagOn)',
       noteTxt: '※ 적설은 기상청 단기예보의 예상 신적설입니다(실측 적설이 아님). 대설주의보=24시간 신적설 5cm · 경보=20cm(산지 30cm) · 한파주의보=아침 최저 −12℃ 이하 2일 이상 또는 전날보다 10℃ 이상 하강 · 경보=−15℃ 이하 2일 이상 또는 15℃ 이상 하강',
       rankTip: (key==='snow' ? '기상청 단기예보의 앞으로 24시간 예상 신적설 합계입니다. 실측 적설이 아닙니다.' : key==='low' ? '오늘 최저기온 예보입니다. 날씨누리 값이 비면 기상청 단기예보를 씁니다. 빈 점이 오늘 최저, 찬 점이 날씨누리 시간별 예보의 다음 아침(3~9시) 최저입니다. 왼쪽일수록 춥습니다. 평소에는 오늘 최저가 낮은 순, 한파특보 중에는 다음 아침이 낮은 순입니다.' : '날씨누리 시간별 예보의 앞으로 24시간 중 가장 낮은 체감온도입니다. 실측이 아닙니다.'),
@@ -1875,6 +1878,18 @@ class Component extends DCLogic {
   // 특보 띠 — 충청북도를 고르면 도 전체, 관서를 고르면 그 관서에 걸린 특보만
   /* 특보 지역 글 — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 '(N개 시·군)'(stage.js cbAreaText — 종합·상황실과 같은 글) */
   areaLabel(a){ return window.cbAreaText ? cbAreaText(a).label : String(a||''); }
+  /* 특보 띠 글 조각(2026-12-25) — 관서를 고르면 지역 중 그 관서 시·군을 진하게·밑줄(종합 목록·상황실과 같게). 충청북도를 고르면 꾸밈 없음.
+     돌려줌 = [{t, st}] — 꾸밈이 같은 이웃 조각은 하나로 합친다 */
+  warnSegs(warns, text, nm){
+    if(!warns.length || !window.cbAreaText) return [{t:text, st:''}];
+    const EM='font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;', out=[];
+    const put=(t,st)=>{ const z=out[out.length-1]; if(z && z.st===st) z.t+=t; else out.push({t, st}); };
+    warns.forEach((w,i)=>{ const at=cbAreaText(w.area);
+      put((i?' · ':'')+(w.type||'')+' ', '');
+      at.parts.forEach((o,j)=>{ if(j) put(', ', ''); put(o.text, (!this._wide && o.names.indexOf(nm)>=0) ? EM : ''); });
+      if(at.cnt) put(' '+at.cnt.replace(/ /g,'\u00a0'), ''); });
+    return out;
+  }
   mineWarns(d, me){
     const RC=window.REGION_CONF||{}, base=n=>String(n||'').replace(/(시|군)$/,''), seen={};
     const names=[me.name, me.sigun, (RC.admin||{})[me.name]].filter(Boolean).map(base);
@@ -1957,7 +1972,7 @@ class Component extends DCLogic {
     const pre=(d.prelim||[]).filter(p=>/건조|강풍/.test(p.type||'') && (p.north||0)>0);
     const warnText = warns.length ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (pre.length ? pre.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ') : '발효 중인 건조·강풍특보 없음');
-    const wTone = warns.length ? (sev?'severe':'warn') : (pre.length?'caution':'');
+    const wTone = warns.length ? (sev?'severe':'warn') : (pre.length?'brand':'');   // 특보 등급 색 하나 — 경보 빨강 · 주의보 주황 · 예비 파랑(2026-12-26)
     // ②가장 메마른 관서(실효습도)
     const rows0 = stations.map(s=>({ s, eff:this.num(s.effHumid), hum:this.num(s.humid), wss:this.num(((s.aws||{}).wind||{}).wss),
       wds:((s.aws||{}).wind||{}).wds }));
@@ -1996,7 +2011,7 @@ class Component extends DCLogic {
       isFire:true,
       demoText:'▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (건조경보·산불 상황 연습용)',
       hasTyphoon:false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
       obsTag:'가장 메마름', obsText, obsSub, obsBg:oT.bg, obsBorder:this.fill(oT.bd), obsTagBg:oT.tag, obsTagFg:'var(--tagOn)',
       noteTxt:'※ 건조주의보=실효습도 35% 이하가 2일 이상 지속 예상 · 경보=25% 이하 2일 이상(기상청) — 오후 한때 35% 아래로 내려가는 것만으로는 특보 수준이 아닙니다. 여기 실효습도는 기상청과 같은 식(같은 시각 습도 5일치 가중합)으로 관서 AWS 습도에서 계산한 실시간 값이며, 하루 중 오후에 가장 낮습니다. 기상청 공식값(ASOS)은 관서 칸에 함께 적었습니다. 강풍은 작은 불씨도 크게 번지게 하므로 함께 봅니다.',
       rankTip:(key==='eff'?'관서 AWS 습도를 쌓아 최근 5일 가중으로 계산한 값입니다. 기상청 공식값(ASOS 5곳)과 다를 수 있고, 이력이 모자라면 가까운 ASOS 자료로 채웁니다.':key==='hum'?'기상청 AWS 실측 습도입니다.':'기상청 AWS 실측 순간최대풍속입니다.'),

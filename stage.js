@@ -136,7 +136,7 @@
     out.cntAll = countAll(warnings, prelim);
     return out;
   };
-  /* 특보 시·군 수(2026-12-25) — 종류와 상관없이(한파·강풍·건조 …) 특보가 발령된 시·군 수. 상황실 위 칸(재대본 기준과 번갈아)과
+  /* 특보 시·군 수(2026-12-25) — 종류와 상관없이(한파·강풍·건조 …) 특보가 발령된 시·군 수. 상황실 위 칸('재대본 특보'와 번갈아)과
      종합 현황 위 칸 숫자가 이 값 하나를 같이 쓴다(두 화면 숫자가 늘 같게).
      시·군마다 가장 높은 특보 하나로 센다 — 경보 > 주의보 > 예비특보. 그래서 예비+주의보+경보 = 특보가 걸린 시·군 수(최대 11).
      한 시·군에 주의보가 두 종류(진천 한파·강풍)여도 1 — 종류는 특보 목록에서 줄마다, 관서 화면에서는 그 관서 특보 개수로 본다.
@@ -158,7 +158,8 @@
     });
     Object.keys(A).forEach(function (k) { if (!W[k]) nA++; });
     Object.keys(P).forEach(function (k) { if (!A[k]) nP++; });   // 이미 주의보·경보가 걸린 시·군의 예비특보는 세지 않는다
-    return { w: count(W), a: nA, p: nP };
+    /* n = 특보가 걸린 시·군 수(= 예비+주의보+경보), of = 충북 시·군 수(11) — 화면에 'n / 11'(시안 A, 2026-12-25) */
+    return { w: count(W), a: nA, p: nP, n: count(W) + nA + nP, of: sigunList().length };
   }
   function fromFacts(F, warnings, R) {
     var rsW = setOf(F, 'rs', 'w'), rsA = setOf(F, 'rs', 'a'), tyW = F.S.ty.w, tyA = F.S.ty.a, rsP = setOf(F, 'rs', 'p'), tyP = F.S.ty.p;
@@ -184,10 +185,13 @@
       if (F.wide.ty || tW >= WIDE_N) review = '태풍 광역적 경보(' + (F.wide.ty ? '도 전역' : tW + '개 시·군') + ') — 3단계 발령 검토';
     }
 
-    // 시·군 수(호우·대설·태풍, 재대본 기준) — 상황실 '특보' 숫자 칸(2026-11-16). 경보 시·군은 주의보에서 뺀다
-    var cW = union(rsW, tyW), cA = union(rsA, tyA), cP = union(rsP, tyP), nAo2 = 0;
+    // 시·군 수(호우·대설·태풍 — 재대본 비상단계를 정하는 특보) — 상황실 '재대본 특보' 숫자 칸(2026-11-16, 이름 2026-12-25). 시·군마다 가장 높은 것 하나로 센다:
+    // 경보 시·군은 주의보에서, 주의보·경보 시·군은 예비에서 뺀다 → 예비+주의보+경보 = n(그 칸에 걸린 시·군 수, 최대 11).
+    // (2026-12-25 사용자 결정 — '특보 시·군 수'처럼 합이 n 이 되게. 화면 숫자만이고, 비상단계 판정·단계 글은 위 규칙의 기준 셈 그대로)
+    var cW = union(rsW, tyW), cA = union(rsA, tyA), cP = union(rsP, tyP), nAo2 = 0, nP2 = 0;
     Object.keys(cA).forEach(function (k) { if (!cW[k]) nAo2++; });
-    var cnt = { w: count(cW), a: nAo2, p: count(cP) };
+    Object.keys(cP).forEach(function (k) { if (!cA[k] && !cW[k]) nP2++; });
+    var cnt = { w: count(cW), a: nAo2, p: nP2, n: count(cW) + nAo2 + nP2, of: sigunList().length };
     /* 단계에 못 미칠 때 한 줄 — 주의보 1~2개 시·군이면 '특보 없음'이 아니라 그 특보를 그대로(단계 기준 미만) */
     var none0 = nA ? rsShort : tA ? tyShort : ((warnings || []).length ? '호우·대설·태풍 특보 없음' : '발효 특보 없음');
     var BIG = ['평상', '준비', '1단계', '2단계', '3단계'];
@@ -277,8 +281,9 @@
     return out;
   }
   /* 특보 지역 글(2026-12-25) — 화면에 특보 지역을 쓸 때는 모두 이것으로(종합 목록·윗줄, 상황실 특보 칸·상세 창, 재해 특보 띠, 알림).
-     · 한 시·군을 나눠 맡는 관서(청주동부·청주서부)는 시·군 이름 '청주' 하나로 — 지역 이름을 세다 청주를 두 번 세지 않게
-       (특보 구역이 시·군 단위라 청주 특보는 늘 동부·서부 모두에 걸린다)
+     · 한 시·군을 나눠 맡는 관서(청주동부·청주서부)가 둘 다 걸리면 시·군 이름 '청주' 하나로 — 지역 이름을 세다 청주를 두 번 세지 않게.
+       한쪽만 걸리면 그 이름 그대로('청주동부') — 기상청 특보 구역은 청주를 동부·서부로 나눈다(2026-12-26 '충청북도(청주서부 제외)' 한파주의보.
+       예전엔 늘 둘 다 걸린다고 보고 '청주'로만 써서 어느 쪽인지 보이지 않았다)
      · 차례는 관서 차례(region.js order) — 관서 표와 같은 차례
      · n = 시·군 수(청주는 하나). cnt = 2곳 이상이면 '(N개 시·군)'. label = text + ' ' + cnt
        (label 의 cnt 안 빈칸은 줄바꿈 없는 빈칸 — 줄 끝에서 '(10개 / 시·군)'으로 쪼개지지 않게. 글 상자(HTML)에서는 cnt 를 nowrap 으로 감싼다)
@@ -296,9 +301,31 @@
         bySg[sg].names.push(p);
       } else parts.push({ text: p, names: [p] });
     });
+    Object.keys(bySg).forEach(function (sg) {   // 한쪽만 걸렸으면 '청주' 대신 그 관서 이름
+      var o = bySg[sg];
+      if (splitOffices(sg).some(function (x) { return o.names.indexOf(x) < 0; })) o.text = o.names.join(', ');
+    });
     var text = parts.map(function (o) { return o.text; }).join(', '), n = count(sigunsIn(area));
     var cnt = n >= 2 ? '(' + n + '개 시·군)' : '';
     return { text: text, n: n, cnt: cnt, label: text + (cnt ? ' ' + cnt.replace(/ /g, ' ') : ''), parts: parts };
+  };
+
+  /* 특보 시각(2026-12-25) — 재난문자·지진과 같은 규칙: 오늘 'HH:MM' · 어제 '어제 HH:MM' · 그 전 'M/D HH:MM'
+     (상황실 cbTimeLabel · 종합 eqTime 과 같은 표기). 자료의 특보 시각은 'M/D HH:MM'(API 허브) 또는 'HH:MM'(특보현황 — 날짜가 없어 그대로).
+     'YYYY-MM-DD HH:MM'·'YYYYMMDDHHMM' 도 받는다. 모르는 모양은 받은 그대로 */
+  window.cbWarnTime = function (t) {
+    var s = String(t == null ? '' : t).trim(), now = new Date(), m, d = null;
+    if ((m = s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})[ T](\d{1,2}):(\d{2})/))) d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+    else if ((m = s.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/))) d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+    else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/))) {
+      d = new Date(now.getFullYear(), m[1] - 1, +m[2], +m[3], +m[4]);
+      if (d - now > 2 * 864e5) d.setFullYear(d.getFullYear() - 1);   // 1월 1일에 받은 '12/31 …' = 지난해
+    }
+    if (!d || isNaN(d)) return s;
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), y = new Date(now.getTime() - 864e5);
+    if (d.toDateString() === now.toDateString()) return hm;
+    if (d.toDateString() === y.toDateString()) return '어제 ' + hm;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
   };
 
   /* ── 재대본 비상단계 직접 지정(2026-11-16) ── 서버(.data/stage.json)를 1분마다 읽는다. 24시간 지나면 서버·화면 모두 자동으로.
@@ -432,5 +459,14 @@
     var ll = LL[name] || LL['청주동부'];
     var r = calc(d, ll[0], ll[1], true), s = calc(d, ll[0], ll[1], false);
     return { rise: hm(r), set: hm(s), riseMin: r, setMin: s, src: 'calc' };
+  };
+  /* 날씨 그림 해↔달 — 그 정시가 일출 전이거나 일몰 뒤면 밤(2026-12-25). 예전엔 19~06시로 고정해 겨울 아침 6·7시(일출 07:40)에
+     해가, 저녁 6시(일몰 17:18)에도 해가 그려졌다. 종합·상황실의 날씨 그림(wxType)이 같이 쓴다. 일출·일몰을 모르면 예전 규칙 */
+  window.cbIsNight = function (hour, name) {
+    var hh = parseInt(hour, 10);
+    if (isNaN(hh)) return false;
+    var s = window.cbSun(new Date(), name), m = (hh % 24) * 60;
+    if (!s || s.riseMin == null || s.setMin == null) return hh < 6 || hh >= 19;
+    return m < s.riseMin || m >= s.setMin;
   };
 })();
