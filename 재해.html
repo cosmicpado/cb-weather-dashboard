@@ -1244,7 +1244,7 @@ class Component extends DCLogic {
       const isMine=r.s.name===myStation, lvA=this.coldLevel(r.low), lvB=this.coldLevel(r.morn);
       const hasA=r.low!==null, hasB=r.morn!==null, top=Math.max(hasA?lvA.k:0, hasB?lvB.k:0);
       const tint=top>=3 ? (lvB.k>=lvA.k ? lvB.bg : lvA.bg) : 'transparent';
-      const dotB=lvB.k>=2 ? lvB.c : 'var(--brand)';
+      const dotB=lvB.k>=2 ? lvB.c : 'var(--ink4)';   // 크게 안 추우면 옅은 회색 점 — 추울수록 파랑이 진해진다(2026-12-27)
       const gap=(hasA&&hasB) ? r.morn-r.low : null;
       const tip=r.s.name+' · 오늘 최저 '+(hasA?this.deg(r.low)+'℃':'자료 없음')+' · '+mornLabel+' '+(hasB?this.deg(r.morn)+'℃':'자료 없음')
         +(hasB&&lvB.t?' ('+lvB.t+')':'')+(gap===null||gap===0?'':' · '+Math.abs(gap)+'℃ '+(gap<0?'낮음':'높음'));
@@ -1702,24 +1702,30 @@ class Component extends DCLogic {
       return {h, k:0};
     });
   }
-  /* 공식 대설 기준 (기상청): 주의보 24시간 신적설 5cm↑ · 경보 20cm↑(산지 30cm↑) */
+  /* 공식 대설 기준 (기상청): 주의보 24시간 신적설 5cm↑ · 경보 20cm↑(산지 30cm↑).
+     색은 기온과 같은 파랑 3단계(2026-12-27): 1cm 미만 옅은 회색 · 1cm 이상 옅은 파랑 · 5cm 이상 중간 · 20cm 이상 가장 진한 파랑.
+     이름표는 숫자만(특보 이름 대신 기준 숫자). 1cm 미만은 값이 이미 '1cm 미만'이라 이름표를 붙이지 않는다 */
   snowLevel(v){
     const a=this.num(v);
-    if(a!==null && a>=20) return {t:'20cm 이상', c:'var(--severe)', bg:'var(--severeSoft)', k:4};   /* 특보 이름 대신 기준 숫자 */
-    if(a!==null && a>=5)  return {t:'5cm 이상', c:'var(--warn)',   bg:'var(--warnSoft)',   k:3};
-    if(a!==null && a>=1)  return {t:'적설',    c:'var(--caution)', bg:'var(--cautionSoft)', k:2};
-    if(a!==null && a>0)   return {t:'눈',      c:'var(--brand)',  bg:'transparent', k:1};
+    if(a!==null && a>=20) return {t:'20cm 이상', c:'var(--cold3)', bg:'var(--bluebg)', on:'#fff',    k:4};
+    if(a!==null && a>=5)  return {t:'5cm 이상',  c:'var(--cold2)', bg:'var(--bluebg)', on:'#0b1220', k:3};
+    if(a!==null && a>=1)  return {t:'1cm 이상',  c:'var(--cold1)', bg:'var(--bluebg)', on:'#0b1220', k:2};
+    if(a!==null && a>0)   return {t:'',          c:'var(--ink4)',  bg:'transparent', k:1};
     return {t:'', c:'var(--ink3)', bg:'transparent', k:0};
   }
   /* 한파 — 공식 기준 중 숫자로 볼 수 있는 '아침 최저 −12℃(주의보)·−15℃(경보)'의 문턱만 쓴다.
      2일 지속·평년 대비 조건은 이 자료로 판정할 수 없어서 특보 이름 대신 기온 문턱 그대로 표시한다
-     ('주의보급'은 실제 특보로 오해했다 — 상황실과 같게, 2026-11-18). */
+     ('주의보급'은 실제 특보로 오해했다 — 상황실과 같게, 2026-11-18).
+     색은 파랑 3단계(2026-12-27 사용자 결정, 상황실 계절 감시 칸과 같은 차례): 크게 안 추우면 기본 회색 · −5℃ 이하 옅은 파랑 ·
+     −12℃ 이하 중간 파랑 · −15℃ 이하 가장 진한 파랑(site.css --cold1~3). 추위는 파랑으로만 — 예전 노랑 강추위·주황·빨강은 뺐다.
+     영하·영상은 막대 방향과 숫자가 이미 알려 준다. 영상에 빨강은 쓰지 않는다(빨강 = 경보). −5℃ 는 기상청 기준이 아니다.
+     on = 이름표 글자색(옅은 파랑 바탕엔 흰 글자가 안 읽혀 진한 글자).
+     이름표는 세 단계 모두 숫자만 — '강추위'만 이름이 있으면 −12·−15℃ 는 뭐냐는 말을 들었다(2026-12-27) */
   coldLevel(v){
     const a=this.num(v);
-    if(a!==null && a<=-15) return {t:'−15℃ 이하', c:'var(--severe)', bg:'var(--severeSoft)', k:4};
-    if(a!==null && a<=-12) return {t:'−12℃ 이하', c:'var(--warn)',   bg:'var(--warnSoft)',   k:3};
-    if(a!==null && a<=-5)  return {t:'강추위',  c:'var(--caution)', bg:'var(--cautionSoft)', k:2};
-    if(a!==null && a<=0)   return {t:'영하',    c:'var(--brand)',  bg:'transparent', k:1};
+    if(a!==null && a<=-15) return {t:'−15℃ 이하', c:'var(--cold3)', bg:'var(--bluebg)', on:'#fff',    k:4};
+    if(a!==null && a<=-12) return {t:'−12℃ 이하', c:'var(--cold2)', bg:'var(--bluebg)', on:'#0b1220', k:3};
+    if(a!==null && a<=-5)  return {t:'−5℃ 이하',  c:'var(--cold1)', bg:'var(--bluebg)', on:'#0b1220', k:2};
     return {t:'', c:'var(--ink3)', bg:'transparent', k:0};
   }
   tempColor(t){ const v=this.num(t); return v===null ? 'var(--ink3)' : (v<=-12 ? 'var(--warn)' : v<=0 ? 'var(--brand)' : 'var(--ink2)'); }
@@ -1778,27 +1784,38 @@ class Component extends DCLogic {
       return (lvK(y)-lvK(x)) || (key==='snow' ? (y-x) : (x-y)); });
     const vals = rows.map(val).filter(v=>v!==null);
     const maxSnow = Math.max(1, ...rows.map(r=>r.snow));
-    // 기온 막대는 0℃ 를 가운데 두고 영하는 왼쪽·영상은 오른쪽으로 뻗는다 — 한쪽 방향 '추운 만큼' 막대는
-    // 영상 날에 가장 긴 막대가 가장 더운 곳으로 읽혔다(2026-11-18). 끝 = 가장 큰 절댓값
-    const absEnd = Math.max(1, ...vals.map(v=>Math.abs(v)));
+    // 기온 막대는 0℃ 에서 영하는 왼쪽·영상은 오른쪽으로 뻗는다 — 한쪽 방향 '추운 만큼' 막대는
+    // 영상 날에 가장 긴 막대가 가장 더운 곳으로 읽혔다(2026-11-18).
+    // 0℃ 자리는 값 범위대로 옮긴다(2026-12-27) — 가운데 고정이면 전부 영하인 날 오른쪽 절반이 비었다.
+    // 전부 영하면 오른쪽 끝, 전부 영상이면 왼쪽 끝, 섞이면 그 비율 자리. 0℃ 에서 가장 먼 값이 칸 끝까지 닿는다
+    const tLo = Math.min(0, ...vals), tHi = Math.max(0, ...vals), tSpan = Math.max(1, tHi - tLo);
+    const zero = -tLo / tSpan * 100;   // 0℃ 자리(막대 칸 왼쪽에서 %)
+    const pc = n => (+n.toFixed(1))+'%';
+    // 0℃ 세로선은 영하·영상이 섞일 때만 — 끝에 오면 막대가 시작하는 칸 끝이 곧 0℃
+    const zeroTrack = (zero>0 && zero<100)
+      ? 'linear-gradient(to right, var(--surface3) calc('+pc(zero)+' - 1px), var(--ink3) calc('+pc(zero)+' - 1px), var(--ink3) calc('+pc(zero)+' + 1px), var(--surface3) calc('+pc(zero)+' + 1px))'
+      : '';
+    const zeroNote = zero>=100 ? '오른쪽 끝이 0℃ · 길수록 추움' : zero<=0 ? '왼쪽 끝이 0℃ · 길수록 따뜻함' : '세로선이 0℃ · 왼쪽 영하 · 오른쪽 영상 · 길수록 0℃에서 멂';
     const rankRows = rows.map(r=>{
       const v = val(r), isMine = r.s.name===myStation;
       const lv = key==='snow' ? this.snowLevel(v) : this.coldLevel(v);
-      const half = (v===null || key==='snow') ? 0 : Math.max(1.5, Math.round(Math.abs(v)/absEnd*50));
-      const pct = v===null ? 0 : (key==='snow' ? (v>0 ? Math.max(3, Math.round(v/maxSnow*100)) : 0) : half);
+      const bw = (v===null || key==='snow') ? 0 : Math.max(1.5, Math.abs(v)/tSpan*100);   // 기온 막대 길이(%)
+      const pct = v===null ? 0 : (key==='snow' ? (v>0 ? Math.max(3, Math.round(v/maxSnow*100)) : 0) : bw);
       const sub = key==='snow'
         ? ((r.snow>0 && lv.t ? lv.t+' · ' : '') + '오늘 최저 '+this.deg(r.low)+'℃')
-        : (key==='low' ? ('24시간 최저 체감 '+this.deg(r.feel)+'℃') : ('오늘 최저 '+this.deg(r.low)+'℃')) + (lv.t ? ' · '+lv.t : '');
+        /* 기온 탭 설명엔 단계 이름표를 붙이지 않는다 — '오늘 최저 −14℃ · −5℃ 이하'처럼 오늘 최저의 단계로 읽혔다(단계는 이 줄 값의 것, 막대 색이 말한다) */
+        : (key==='low' ? ('24시간 최저 체감 '+this.deg(r.feel)+'℃') : ('오늘 최저 '+this.deg(r.low)+'℃'));
       return {
         name: r.s.name,
         valTxt: (v===null ? '—' : (key==='snow' ? this.cm(v) : this.deg(v)+'℃')),
-        valColor: (v===null ? 'var(--ink3)' : (lv.k ? this.ink(lv.c) : 'var(--ink2)')),
-        barW: pct+'%',
-        barL: (key==='snow' || v===null) ? '0%' : (v<0 ? (50-half)+'%' : '50%'),
-        barColor: (v===null ? 'var(--border2)' : (key!=='snow' && v>=0) ? 'var(--ink3)' : (lv.k ? this.fill(lv.c) : 'var(--ink3)')),
-        trackBg: key==='snow' ? '' : 'linear-gradient(to right, var(--surface3) calc(50% - 1px), var(--ink3) calc(50% - 1px), var(--ink3) calc(50% + 1px), var(--surface3) calc(50% + 1px))',
+        valColor: (v===null ? 'var(--ink3)' : (lv.k>=2 ? this.ink(lv.c) : 'var(--ink2)')),   // 1cm 미만 눈은 회색 글자(단계 아님)
+        barW: pc(pct),
+        barL: (key==='snow' || v===null) ? '0%' : pc(v<0 ? Math.max(0, zero-bw) : Math.min(zero, 100-bw)),
+        /* 크게 안 추운 기온 막대는 옅은 회색(ink4) — 진한 회색(ink3)은 옅은 파랑(−5℃)보다 무거워 덜 추운 곳이 더 눈에 띄었다(2026-12-27) */
+        barColor: (v===null ? 'var(--border2)' : (key!=='snow' && v>=0) ? 'var(--ink4)' : (lv.k ? this.fill(lv.c) : (key==='snow' ? 'var(--ink3)' : 'var(--ink4)'))),
+        trackBg: key==='snow' ? '' : zeroTrack,
         sub,
-        subS: (key==='snow' ? (r.snow>0 ? lv.t||'' : '') : (lv.t||'')), subSColor: (lv.k ? this.ink(lv.c) : 'var(--ink3)'),
+        subS: (key==='snow' ? (r.snow>0 ? lv.t||'' : '') : (lv.t||'')), subSColor: (lv.k>=2 ? this.ink(lv.c) : 'var(--ink3)'),
         rowBg: (isMine ? 'var(--brandSoft)' : 'transparent'),
         rowBd: (isMine ? 'var(--brand)' : 'transparent'),
         nameW: (isMine ? 900 : 700),
@@ -1814,7 +1831,8 @@ class Component extends DCLogic {
     }));
 
     const tone = k => k ? {bg:'var(--'+k+'Soft)', bd:'var(--'+k+')', tag:'var(--'+k+')'} : {bg:'var(--surface)', bd:'var(--border)', tag:'var(--ink3)'};
-    const wT = tone(warnTone), tT = tone(topLv.k>=4 ? 'severe' : topLv.k>=3 ? 'warn' : topLv.k>=2 ? 'caution' : '');
+    // 배너 색은 단계 색 — 적설 1cm 노랑·5cm 주황·20cm 빨강. 기온 단계(파랑 3단계)는 파랑 한 가지(특보 띠의 예비특보와 같은 파랑)
+    const wT = tone(warnTone), tT = tone(topLv.k>=2 ? (/--cold\d/.test(topLv.c) ? 'brand' : ({'var(--severe)':'severe', 'var(--warn)':'warn', 'var(--caution)':'caution'})[topLv.c]||'') : '');
     return {
       demoText: '▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (대설경보·한파주의보 상황 연습용)',
       hasTyphoon: false,
@@ -1828,10 +1846,10 @@ class Component extends DCLogic {
       rankSrcTxt: (key==='snow' ? '기상청 단기예보 · 앞으로 24시간 신적설 합계' : key==='low' ? '날씨누리 · 기상청 단기예보' + (sortByMorn ? ' · '+mornLabel+' 추운 순' : '') : '날씨누리 시간별 예보 · 앞으로 24시간 중 가장 낮은 값'),
       rankChart: useChart ? this.rankDumbbell(rows, myStation, mornLabel) : null,
       rankLegend: useChart
-        ? this.rankLegend([['var(--ink2)','오늘 최저','ring'],['var(--brand)',mornLabel,'dot'],['var(--caution)','−5℃ 이하 강추위','dot'],['var(--warn)','−12℃ 이하','dot'],['var(--severe)','−15℃ 이하','dot']], '왼쪽일수록 추움')
+        ? this.rankLegend([['var(--ink2)','오늘 최저','ring'],['var(--ink4)',mornLabel,'dot'],['var(--cold1)','−5℃ 이하','dot'],['var(--cold2)','−12℃ 이하','dot'],['var(--cold3)','−15℃ 이하','dot']], '왼쪽일수록 추움')
         : key==='snow'
-        ? this.rankLegend([['var(--brand)','1cm 미만 눈'],['var(--caution)','1cm 이상'],['var(--warn)','5cm 이상'],['var(--severe)','20cm 이상']], '막대가 길수록 많음')
-        : this.rankLegend([['var(--ink3)','영상'],['var(--brand)','0℃ 이하 영하'],['var(--caution)','−5℃ 이하 강추위'],['var(--warn)','−12℃ 이하'],['var(--severe)','−15℃ 이하']], '가운데 세로선이 0℃ · 왼쪽 영하 · 오른쪽 영상 · 길수록 0℃에서 멂'),
+        ? this.rankLegend([['var(--ink4)','1cm 미만'],['var(--cold1)','1cm 이상'],['var(--cold2)','5cm 이상'],['var(--cold3)','20cm 이상']], '막대가 길수록 많음')
+        : this.rankLegend([['var(--ink4)','−5℃ 초과'],['var(--cold1)','−5℃ 이하'],['var(--cold2)','−12℃ 이하'],['var(--cold3)','−15℃ 이하']], zeroNote),
       rankTabs, rankRows: (useChart ? [] : this.withGo(rankRows)), rankEmpty: !stations.length, rankEmptyTxt: '예보 자료를 불러오는 중입니다.',
       midCols: wide ? 'minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)' : 'minmax(0,1fr)',
       c1Title: myStation+' 지금', c1Sub: '', c1Body: this.snowNowBody(me),
@@ -1863,7 +1881,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(this.tempColor(t)), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.deg(t)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, '℃'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:lv.on||'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       row('체감온도', this.deg(s.feels)+'℃', this.tempColor(s.feels)),
       row('지금 강수', pty, snowing ? 'var(--brand)' : null),
       row('습도', (s.humid!=null? s.humid+'%'+(s.effHumid!=null ? ' · 실효 '+Math.round(s.effHumid)+'%' : '') : '—')),
@@ -1922,7 +1940,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(this.tempColor(low)), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.deg(low)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, '℃'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:lv.on||'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       drop!==null ? row('오늘 최저보다', (drop>0 ? drop+'℃ 낮음' : drop<0 ? (-drop)+'℃ 높음' : '같음'), (drop>=10 ? 'var(--warn)' : null)) : null,
       row('24시간 최저 체감', this.deg(feel)+'℃', this.tempColor(feel)),
       (drop!==null && drop>=10)
@@ -1954,9 +1972,10 @@ class Component extends DCLogic {
     const summary = total<=0
       ? ('앞으로 24시간 눈 예보 없음 · 오늘 최저 '+this.deg(low)+'℃')
       : ('앞으로 24시간 예상 적설 '+this.cm(total)+' · 눈 오는 시간 '+snowH+'시간 · 가장 많을 때 '+peakAt+' '+this.cm(peak)+' · 오늘 최저 '+this.deg(low)+'℃');
-    const col=v=> v>=3 ? 'var(--severe)' : v>=1 ? 'var(--warn)' : v>0 ? 'var(--brand)' : 'var(--border2)';
+    // 시간당 눈 막대 — 적설 순위와 같은 파랑 진하기(2026-12-27): 조금 옅은 파랑 · 1cm 이상 중간 · 3cm 이상 가장 진한 파랑
+    const col=v=> v>=3 ? 'var(--cold3)' : v>=1 ? 'var(--cold2)' : v>0 ? 'var(--cold1)' : 'var(--border2)';
     return R('div',null,
-      R('div',{style:{fontSize:'14.5px', fontWeight:500, color:(lv.k>=3?lv.c:'var(--ink2)'), marginBottom:'12px'}}, summary),
+      R('div',{style:{fontSize:'14.5px', fontWeight:500, color:(lv.k>=3?'var(--brand)':'var(--ink2)'), marginBottom:'12px'}}, summary),   /* 5cm 이상이면 파랑 글자(글자로 읽히는 파랑) */
       R('div',{style:{display:'flex', overflowX:'auto', paddingBottom:'8px'}},
         this.hourLabels([['시각',16],['적설 cm',16],['',66],['기온',16],['결빙',16]]),
         list.map((x,i)=>{
@@ -1971,9 +1990,7 @@ class Component extends DCLogic {
               R('div',{style:{width:'50%', maxWidth:'26px', minWidth:'16px', height:h+'px', background:this.fill(col(v)), borderRadius:'4px 4px 0 0'}})),
             R('span',{style:{fontSize:'13.5px', height:'16px', lineHeight:'16px', fontWeight:700, color:this.ink(this.tempColor(x.temp)), fontVariantNumeric:'tabular-nums'}}, this.deg(x.temp)+'°'),
             R('span',{style:{fontSize:'13.5px', height:'16px', lineHeight:'16px', color:(k===2?'var(--severe)':'var(--warn)'), fontWeight:500}}, k===2?'결빙':k===1?'서리':''));
-        })),
-      R('div',{style:{fontSize:'13.5px', color:'var(--ink3)', marginTop:'4px', lineHeight:1.5}},
-        '기온이 파랑이면 영하입니다.'));
+        })));   /* '기온이 파랑이면 영하입니다' 안내는 뺐다 — 기온 글자는 검정(영상은 회색)이라 맞지 않았다(2026-12-27) */
   }
 
   // ── 기상청 해설 (중기전망 기온·강수 + 기상정보 전문) ──────────
@@ -2077,7 +2094,7 @@ class Component extends DCLogic {
                   'var(--warn)':'var(--warnFill)', 'var(--danger)':'var(--sevFill)', 'var(--severe)':'var(--sevFill)'})[c] || c; }
   /* 글자색 — 단계 색(초록·파랑·노랑·주황·빨강)은 글자에선 막대·이름표와 다른 색으로 보여 검정으로 쓴다.
      색은 바로 옆 막대·점·이름표(그림용 색)가 말한다. 단계 색이 아닌 회색 등은 그대로 */
-  ink(c){ return this.fill(c)!==c ? 'var(--ink)' : c; }
+  ink(c){ return (this.fill(c)!==c || /--cold\d/.test(c)) ? 'var(--ink)' : c; }   // 기온 파랑 3단계도 단계 색
   /* 단계 점 — 글자 앞에 막대와 같은 색 동그라미 */
   dot(c){ return React.createElement('i',{style:{display:'inline-block', width:'10px', height:'10px', borderRadius:'50%', background:this.fill(c), marginRight:'6px', verticalAlign:'0', flex:'none'}}); }
   fireLvColor(l){ return l>=4 ? 'var(--severe)' : l>=3 ? 'var(--warn)' : l>=2 ? 'var(--fireY)' : 'var(--safe)'; }

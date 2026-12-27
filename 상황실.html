@@ -1089,8 +1089,9 @@ class Component extends DCLogic {
     // cSafe = 정상·낮음·좋음·안전·평상(문제없음) — 색을 빼서 위험한 곳만 색이 남게. cGreen 은 강조색(관서 이름 줄·진행 막대)용으로 남긴다
     /* 새 색상표: cSafe(정상·낮음·없음·좋음) = 색 없음(옅은 회색 글자 ink2) — 상황실은 문제 있는 곳만 색(2026-12-26 사용자 요청),
        cOk = 소방드론 '가능'만 초록(2026-12-26 사용자 요청 — 종합 '가능' 이름표와 같은 초록), 강조(cGreen) = 기본 파랑, s… = 판정 칸 진한 바탕(두 화면 같은 색) */
-    const A = dark ? {cGreen:'#60a5fa',cSafe:'#a7b4cc',cOk:'#53c67b',cAmber:'#fbbf24',cOrange:'#fb923c',cRed:'#f87171',cBlue:'#60a5fa',cIndigo:'#60a5fa',cYellow:'#fbbf24',sAmber:'#a16207',sOrange:'#c2410c',sRed:'#b42318'}
-                   : {cGreen:'#1d4ed8',cSafe:'#475467',cOk:'#1e7a3c',cAmber:'#a16207',cOrange:'#c2410c',cRed:'#b42318',cBlue:'#1d4ed8',cIndigo:'#1d4ed8',cYellow:'#a16207',sAmber:'#a16207',sOrange:'#c2410c',sRed:'#b42318'};
+    /* cCold1~3 = 기온 파랑 3단계(−5·−12·−15℃, 2026-12-27) — 계절 감시 칸 숫자 글자색이라 어두운 화면은 밝은 파랑부터, 밝은 화면은 흰 바탕에 읽히는 진한 쪽으로 */
+    const A = dark ? {cGreen:'#60a5fa',cSafe:'#a7b4cc',cOk:'#53c67b',cAmber:'#fbbf24',cOrange:'#fb923c',cRed:'#f87171',cBlue:'#60a5fa',cIndigo:'#60a5fa',cYellow:'#fbbf24',sAmber:'#a16207',sOrange:'#c2410c',sRed:'#b42318',cCold1:'#93c5fd',cCold2:'#60a5fa',cCold3:'#2563eb'}
+                   : {cGreen:'#1d4ed8',cSafe:'#475467',cOk:'#1e7a3c',cAmber:'#a16207',cOrange:'#c2410c',cRed:'#b42318',cBlue:'#1d4ed8',cIndigo:'#1d4ed8',cYellow:'#a16207',sAmber:'#a16207',sOrange:'#c2410c',sRed:'#b42318',cCold1:'#3b82f6',cCold2:'#1d4ed8',cCold3:'#1e3a8a'};
     Object.keys(A).forEach(k=>r.setProperty('--'+k, A[k]));
     const L = dark
       ? [['rgba(131,145,171,.08)','#e9eef9','rgba(167,180,204,.9)','rgba(131,145,171,.45)'],
@@ -1417,8 +1418,11 @@ class Component extends DCLogic {
     if(info.mode==='cold'){
       const mo=s.morn||{}, t=(mo.t==null?null:+mo.t);
       /* 특보 이름(경보급·주의보급)은 쓰지 않는다 — 이미 특보가 났을 텐데 '주의보급'이 헷갈렸다(2026-11-16). 추위 정도만 */
-      /* 기상청 근거가 있는 값만(2026-11-16): −15℃ 한파경보 · −12℃ 한파주의보(아침 최저 기준) · 0℃ 영하(정의). 이름은 특보와 헷갈리지 않게 */
-      const lv = t==null ? null : t<=-15?['한파경보 기준(아침 최저 −15℃) 이하',RED]:t<=-12?['한파주의보 기준(아침 최저 −12℃) 이하',ORANGE]:null;
+      /* 색은 파랑 3단계(2026-12-27 사용자 결정, 재해 화면과 같은 차례): −15℃ 이하(한파경보 기준) 가장 진한 파랑 · −12℃ 이하(한파주의보 기준) 중간 파랑 ·
+         −5℃ 이하 옅은 파랑(기상청 기준은 아니고 '크게 추움' 표시) · 그보다 따뜻하면 기본색. 추위는 파랑으로만. 이름은 특보와 헷갈리지 않게 */
+      const C1='var(--cCold1,#93c5fd)', C2='var(--cCold2,#60a5fa)', C3='var(--cCold3,#2563eb)';
+      const coldLv = v => v==null ? null : v<=-15?['한파경보 기준(아침 최저 −15℃) 이하',C3]:v<=-12?['한파주의보 기준(아침 최저 −12℃) 이하',C2]:v<=-5?['아침 최저 −5℃ 이하',C1]:null;
+      const lv = coldLv(t);
       const drop = (mo.tomorrow && t!=null && s.tmin!=null) ? Math.round(t - s.tmin) : null;
       /* 결빙 = 0℃ 이하이면서 그 시각이나 앞 6시간 안에 비·눈(지금 비가 오면 처음 몇 시간도 젖은 것으로). 서리·살얼음 = 0℃ 이하·습도 90% 이상 */
       const wetAt=i=>{ const o=H[i]; return !!o && ((o.rain||0)>0 || (o.snow||0)>0 || /비|눈|소나기/.test(o.wx)); };
@@ -1445,7 +1449,7 @@ class Component extends DCLogic {
           if(!nx && s.mornNext && s.mornNext.t!=null) nx={ t:+s.mornNext.t, hour:s.mornNext.hour };
           if(!nx) return tile('b','내일 아침 최저','—','',null,['예보 들어오면 표시',null],null);
           const d2=(t==null)?null:Math.round(nx.t - t);
-          return tile('b','내일 아침 최저', r0(nx.t), '℃', (nx.t<=-15?['한파경보 기준(아침 최저 −15℃) 이하',RED]:nx.t<=-12?['한파주의보 기준(아침 최저 −12℃) 이하',ORANGE]:null),
+          return tile('b','내일 아침 최저', r0(nx.t), '℃', coldLv(nx.t),
             d2==null?null:[d2===0?'오늘 아침과 같음':('오늘 아침보다 '+Math.abs(d2)+'℃ '+(d2<0?'낮음':'높음')), d2<=-10?ORANGE:d2<0?BLUE:null], null); })(),
         si ? tile('c','결빙 위험', si.v, '', null, ['젖은 노면 '+si.n, RED], RED, true)
            : sf ? tile('c','결빙 위험', sf.v, '', null, ['서리 '+sf.n, ORANGE], ORANGE, true)
