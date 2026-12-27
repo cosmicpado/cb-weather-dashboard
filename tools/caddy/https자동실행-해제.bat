@@ -1,5 +1,5 @@
 @echo off
-rem 작업 스케줄러에 등록한 HTTPS(Caddy)를 지운다 - 다시 예전처럼 서버.bat 이 "HTTPS (Caddy)" 창으로 켠다.
+rem 작업 스케줄러에 등록한 HTTPS(Caddy)와 자동 복구를 지운다 - 다시 예전처럼 서버.bat 이 "HTTPS (Caddy)" 창으로 켠다.
 rem   관리자 권한이 필요하다 - 아니면 스스로 관리자 권한으로 다시 연다("예" 누르기).
 rem   실제 일은 caddy-task.ps1 이 한다.
 set "HERE=%~dp0"

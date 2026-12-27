@@ -8,24 +8,34 @@
 #     · 창이 없어 닫히거나 클릭으로 멈추지 않는다
 #     · 5분마다 살아 있는지 보고, 꺼져 있으면 다시 켠다(이미 돌고 있으면 그대로 둔다)
 #     · --watch : Caddyfile 이 바뀌면 끄지 않고 스스로 다시 읽는다(업데이트.bat 이 껐다 켤 필요가 없다)
+#   자동 복구(cbweather-caddy-watch, caddy-watch.ps1, 2026-12-27)도 함께 등록한다 — 켜진 채 갱신이 멈춘 Caddy 를 5분마다 보고 다시 켠다
+#     (2026-12-24 갱신 잠금 파일이 지워지지 않고 남아, Caddy 가 켜진 채 사흘 가까이 갱신을 못 했다).
 #   이 파일은 UTF-8(BOM) 으로 저장한다 — Windows PowerShell 5.1 은 BOM 이 없으면 한글을 깨뜨려 읽는다.
 param([ValidateSet('install', 'uninstall')][string]$Mode = 'install')
 
 $TaskName = 'cbweather-caddy'
+$WatchName = 'cbweather-caddy-watch'
 $Dir = $PSScriptRoot
 $Exe = Join-Path $Dir 'caddy.exe'
 $Cfg = Join-Path $Dir 'Caddyfile'
+$Watch = Join-Path $Dir 'caddy-watch.ps1'
 Set-Location $Dir
 
 function Stop-Caddy {
     Get-Process caddy -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 2
+    # 껐으니 잠금을 쥔 쪽이 없다 — 남은 갱신 잠금 파일을 지워, 새로 켠 Caddy 가 기다리지 않고 바로 갱신하게
+    Get-ChildItem -LiteralPath (Join-Path $Dir 'cert\locks') -Filter '*.lock' -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 if ($Mode -eq 'uninstall') {
+    if (Get-ScheduledTask -TaskName $WatchName -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName $WatchName -Confirm:$false
+    }
     if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-        Write-Host '  작업 스케줄러에서 지웠습니다.'
+        Write-Host '  작업 스케줄러에서 지웠습니다(자동 실행, 자동 복구).'
     } else {
         Write-Host '  등록되어 있지 않습니다.'
     }
@@ -72,6 +82,20 @@ $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccou
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($boot, $check) -Settings $settings `
     -Principal $principal -Description '충북소방 기상정보 통합플랫폼 HTTPS(Caddy) - tools\caddy\https자동실행-설치.bat 으로 등록' -Force | Out-Null
 Write-Host "  작업 스케줄러에 등록했습니다: $TaskName"
+
+# 자동 복구 — 5분마다 caddy-watch.ps1 이 켜진 채 갱신이 멈춘 Caddy 를 찾아 다시 켠다. 한 번에 3분 넘게 돌면 끊는다
+if (Test-Path $Watch) {
+    $wAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
+        -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$Watch`"" -WorkingDirectory $Dir
+    $wTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(3) -RepetitionInterval (New-TimeSpan -Minutes 5)
+    $wSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 3) -MultipleInstances IgnoreNew `
+        -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -Priority 4
+    Register-ScheduledTask -TaskName $WatchName -Action $wAction -Trigger $wTrigger -Settings $wSettings `
+        -Principal $principal -Description '충북소방 기상정보 통합플랫폼 HTTPS 자동 복구 - 켜진 채 인증서 갱신이 멈춘 Caddy 를 다시 켠다(tools\caddy\caddy-watch.ps1)' -Force | Out-Null
+    Write-Host "  자동 복구를 등록했습니다: $WatchName (5분마다 점검, 기록은 logs\caddy-watch.log)"
+} else {
+    Write-Host "  caddy-watch.ps1 이 없어 자동 복구는 등록하지 않았습니다. 업데이트.bat 으로 새 코드를 받은 뒤 다시 실행하세요."
+}
 
 Start-ScheduledTask -TaskName $TaskName
 Start-Sleep -Seconds 8

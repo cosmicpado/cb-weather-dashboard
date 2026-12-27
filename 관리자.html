@@ -414,12 +414,22 @@ body{word-break:keep-all;overflow-wrap:break-word}
     fetch('api/cert',{cache:'no-store',headers:hdr()}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       var B=$('cert'); if(!j||!j.ok||!j.used){ B.hidden=true; return; }
       var c=j.cert, off=j.running===false, run=off ? 'Caddy 꺼짐' : j.running ? 'Caddy 켜짐' : '', auto=j.task===true ? '자동 실행' : j.task===false ? '창으로 실행' : '';
-      var tail=[run, auto].filter(Boolean).join(' · '), html;
-      var fix='<small>서버 PC 의 tools\\caddy\\logs\\caddy.log 에서 renew · error 가 들어간 줄을 확인하세요. '+(j.task===false ? 'tools\\caddy\\https자동실행-설치.bat 으로 자동 실행을 켜 두면 재부팅·창 닫기에도 갱신이 멈추지 않습니다.' : 'Caddy 를 다시 켜면 바로 다시 받습니다.')+'</small>';
-      if(!c) html='<b>HTTPS 인증서를 찾지 못했습니다</b>'+(tail?' ('+esc(tail)+')':'')+fix;
-      else if(j.level==='err') html='<b>HTTPS 인증서가 만료되었습니다</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 지남). 직원 화면에 "안전하지 않음" 경고가 뜹니다.'+(tail?' ('+esc(tail)+')':'')+fix;
-      else if(j.level==='warn') html='<b>'+(off ? 'HTTPS(Caddy)가 꺼져 있습니다' : 'HTTPS 인증서 갱신이 늦어지고 있습니다')+'</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음)'+(tail?' · '+esc(tail):'')+fix;
-      else html='HTTPS 인증서 · '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음) · '+esc(c.issued)+' 발급'+(tail?' · '+esc(tail):'');
+      /* 자동 복구(2026-12-27, tools\caddy\caddy-watch.ps1) — 켜진 채 갱신이 멈춘 Caddy 를 5분마다 보고 다시 켠다. 자동 실행일 때만 있다 */
+      var heal=j.task!==true ? '' : j.watch!==true ? '자동 복구 꺼짐' : j.watch_ok===false ? '자동 복구 멈춤' : j.watch_ok===true ? '자동 복구' : '자동 복구 켜는 중';
+      var tail=esc([run, auto, heal].filter(Boolean).join(' · ')), html;
+      if(j.watch_restarted) tail+=(tail?' · ':'')+'<span title="'+esc(j.watch_reason)+'">'+esc(j.watch_restarted)+' 자동으로 다시 켬</span>';
+      var where='서버 PC 의 tools\\caddy\\logs\\caddy.log 에서 renew · error 가 들어간 줄을 확인하세요.';
+      var fix='<small>'+(j.task===false ? where+' tools\\caddy\\https자동실행-설치.bat 으로 자동 실행을 켜 두면 재부팅·창 닫기에도 갱신이 멈추지 않고, 켜진 채 멈춰도 스스로 다시 켭니다.'
+        : j.task!==true ? where+' Caddy 를 다시 켜면 바로 다시 받습니다.'
+        : off ? '자동 실행이 5분 안에 Caddy 를 다시 켭니다. 계속 꺼져 있으면 '+where
+        : j.watch!==true ? '서버 PC 에서 tools\\caddy\\https자동실행-설치.bat 을 실행하세요. Caddy 를 다시 켜서 바로 다시 받고, 자동 복구도 켜집니다.'
+        : j.watch_ok===false ? '자동 복구가 멈춰 있습니다. 서버 PC 에서 tools\\caddy\\https자동실행-설치.bat 을 실행하면 Caddy 와 자동 복구를 함께 다시 켭니다.'
+        : c ? '자동 복구가 5분 안에 Caddy 를 다시 켜서 다시 받게 합니다. 30분이 지나도 그대로면 '+where+' 자동 복구 기록은 caddy-watch.log 에 있습니다.'
+        : where+' 서버 PC 에서 tools\\caddy\\https자동실행-설치.bat 을 실행하면 Caddy 를 다시 켭니다.')+'</small>';
+      if(!c) html='<b>HTTPS 인증서를 찾지 못했습니다</b>'+(tail?' ('+tail+')':'')+fix;
+      else if(j.level==='err') html='<b>HTTPS 인증서가 만료되었습니다</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 지남). 직원 화면에 "안전하지 않음" 경고가 뜹니다.'+(tail?' ('+tail+')':'')+fix;
+      else if(j.level==='warn') html='<b>'+(off ? 'HTTPS(Caddy)가 꺼져 있습니다' : 'HTTPS 인증서 갱신이 늦어지고 있습니다')+'</b> — '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음)'+(tail?' · '+tail:'')+fix;
+      else html='HTTPS 인증서 · '+esc(c.expires)+' 만료 ('+certLeft(c.left_s)+' 남음) · '+esc(c.issued)+' 발급'+(tail?' · '+tail:'');
       B.className='cert'+(j.level==='ok'?'':' '+j.level); B.innerHTML=html; B.hidden=false;
     }).catch(function(){ $('cert').hidden=true; });
   }
