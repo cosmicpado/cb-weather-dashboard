@@ -1,6 +1,6 @@
 /* 로딩 화면 — 실시간 자료를 받기 전에 화면 전체를 덮는다(종합·재해·상황실 공용).
    모양은 공용 색(tokens.css)과 같은 값 — 바탕·글자·파랑 한 색, 그라데이션 없음. 화면 색 설정을 따른다
-   (종합·재해 = ggTheme, 상황실 = 벽면은 어둡게 · 휴대폰은 cbWallMobTheme).
+   (종합·재해 = 밝게, 상황실 = 벽면은 어둡게 · 휴대폰은 cbWallMobTheme).
    쓰는 법: cbLoadingScreen.show() / .sub('늦어질 때 안내') / .hide()
    부르는 곳: data-guard.js(종합·재해), 상황실.html(열자마자 + 자체 자료 재시도)
    깜빡임 막기 — 0.4초 안에 닫히면 아예 안 보인다(서서히 나타나기 전에 지움). 한번 보였으면 최소 0.8초는
@@ -18,7 +18,7 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function dark() {
     if (/상황실/.test(decodeURIComponent(location.pathname))) return !(phone() && get('cbWallMobTheme') === 'light');
-    return get('ggTheme') === 'dark';
+    return false;
   }
 
   function css() {
