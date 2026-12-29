@@ -2065,11 +2065,11 @@ class Component extends DCLogic {
     const sev = warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const prelimHit = (d.prelim||[]).filter(p=>/폭염/.test(p.type||'') && (p.north||0)>0);
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (prelimHit.length
           ? prelimHit.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ')
-          : '발효 중인 폭염특보 없음');
-    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'caution' : '');
+          : '발효 중인 특보 없음');   // 이름표가 '폭염 특보'
+    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'brand' : '');   // 경보 빨강 · 주의보 주황 · 예비특보 파랑
 
     // ── 위험 배너 ②예보 최고 체감 ──
     const rowsAll = stations.map(s=>{ const hi=this.num(s.tmax); return { s, feel:this.maxOf(s,'feels'), hi:(hi!==null ? hi : this.maxOf(s,'temp')), night:this.nightLow(s).t }; });
@@ -2122,8 +2122,8 @@ class Component extends DCLogic {
     return {
       demoText: '▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (폭염경보·열대야 상황 연습용)',
       hasTyphoon: false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
-      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:tT.tag, obsTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:cbSolid(wT.tag), warnTagFg:'#fff',
+      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:cbSolid(tT.tag), obsTagFg:'#fff',
       noteTxt: '※ 체감온도는 날씨누리 시간별 예보입니다(실측이 아님). 폭염주의보=일 최고 체감온도 33℃ 이상 2일 이상 지속 예상 · 경보=35℃ 이상 · 열대야=밤(18시~다음날 9시) 최저기온 25℃ 이상',
       rankTip: (key==='feel' ? '날씨누리 시간별 예보의 앞으로 24시간 중 가장 높은 체감온도입니다. 실측이 아닙니다.' : key==='hi' ? '오늘 최고기온 예보입니다. 날씨누리 값이 비면 시간별 예보의 최고를 씁니다.' : '날씨누리 시간별 예보로 본 다가오는 밤(18시~다음날 9시) 최저기온입니다. 25℃ 이상이면 열대야입니다.'),
       c1Tip: '기온은 이 관서 대표 기상 관측소의 실측입니다.', c2Tip: '날씨누리 시간별 예보의 체감온도로 봅니다. 폭염특보 기준인 33℃·35℃를 넘는 시간을 표시합니다.',
