@@ -147,6 +147,7 @@ window.cbDemoTimes = function(list){
 <script src="loading-screen.js"></script>
 <script src="data-guard.js"></script>
 <script src="data-adapter.js"></script>
+<script src="emd-wx.js"></script>   <!-- 구·읍·면·동 날씨 계산(종합 관서 지도와 같이 쓴다) — 순위의 읍·면·동별 보기 -->
 <script src="dashboard-data.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -332,10 +333,14 @@ window.cbDemoTimes = function(list){
     <div style="order:{{rankOrder}}; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--sh2); padding:16px 16px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
         <div style="display:flex; align-items:baseline; gap:8px;">
-          <span style="font-size:15px; font-weight:700; color:var(--ink); cursor:help;" title="{{rankTip}}">관서별 {{rankTitle}}</span>
+          <span style="font-size:15px; font-weight:700; color:var(--ink); cursor:help;" title="{{rankTip}}">{{rankByTxt}} {{rankTitle}}</span>
           <span style="font-size:13.5px; color:var(--ink3);">{{rankSrcTxt}}</span>
         </div>
-        <div style="display:flex; gap:5px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <sc-for list="{{rankBys}}" as="t">
+            <div onClick="{{t.pick}}" title="{{t.tip}}" style="padding:6px 12px; border-radius:10px; font-size:14.5px; font-weight:{{t.fw}}; cursor:pointer; border:1px solid {{t.bd}}; background:{{t.bg}}; color:{{t.fg}};">{{t.label}}</div>
+          </sc-for>
+          <sc-if value="{{rankByGap}}"><span style="width:1px; height:22px; background:var(--border2); margin:0 4px;"></span></sc-if>
           <sc-for list="{{rankTabs}}" as="t">
             <div onClick="{{t.pick}}" style="padding:6px 12px; border-radius:10px; font-size:14.5px; font-weight:500; cursor:pointer; border:1px solid {{t.bd}}; background:{{t.bg}}; color:{{t.fg}};" style-hover="filter:brightness(.97)">{{t.label}}</div>
           </sc-for>
@@ -343,7 +348,7 @@ window.cbDemoTimes = function(list){
       </div>
       <div style="display:flex; flex-direction:column; gap:0; border-top:1px solid var(--border);">
         <sc-for list="{{rankRows}}" as="r">
-          <div onClick="{{r.go}}" title="누르면 이 관서 화면으로" style="display:grid; grid-template-columns:70px 1fr 78px; align-items:center; gap:12px; height:34px; box-sizing:border-box; padding:0 8px; border-radius:0; background:{{r.rowBg}}; border:0; border-bottom:1px solid var(--border); cursor:pointer;" style-hover="filter:brightness(.97)">
+          <div onClick="{{r.go}}" title="{{r.goTip}}" style="display:grid; grid-template-columns:70px 1fr 78px; align-items:center; gap:12px; height:34px; box-sizing:border-box; padding:0 8px; border-radius:0; background:{{r.rowBg}}; border:0; border-bottom:1px solid var(--border); cursor:pointer;" style-hover="filter:brightness(.97)">
             <div style="display:flex; align-items:center; gap:5px;">
               <span style="font-size:13.5px; font-weight:{{r.nameW}}; color:{{r.nameColor}};">{{r.name}}</span>
             </div>
@@ -521,6 +526,8 @@ class Component extends DCLogic {
       // 순위 탭 — null 이면 지금 상황에 맞게 자동, 직원이 누르면 그 탭 유지
       rankTab: null,
       snowTab: null,
+      // 순위 보기 — 'office' 관서별 · 'emd' 읍·면·동별(관서를 골랐을 때). 이 기기에 기억
+      rankBy: (function(){ try{ return localStorage.getItem('cbRankBy')==='emd' ? 'emd' : 'office'; }catch(e){ return 'office'; } })(), emd:null, emdWx:null, emdTab:null,
       fireTab: null,
       // 탭 — 주소 ?mode=rain|snow|heat|fire 가 있으면 그것, 없으면 null = 자동
       mode: (function(){ try{ var m=new URLSearchParams(location.search).get('mode'); return (m==='rain'||m==='snow'||m==='heat'||m==='fire') ? m : null; }catch(e){ return null; } })(),
@@ -545,7 +552,7 @@ class Component extends DCLogic {
   /* 순위 그래프에서 관서를 누르면 그 관서 화면으로 바꾸고 맨 위(그 관서 정보)로 올린다 */
   goStation(name){ if(!name) return; this.setMyStation(name); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }
   withGo(rows){ const nos=(rows||[]).some(r=>r.subS) ? '' : 'nos';   // 휴대폰: 단계 이름이 하나도 없는 그래프는 설명 칸을 빼고 막대를 길게
-    return (rows||[]).map(r=>Object.assign({}, r, { rsCls:nos, go:()=>this.goStation(r.name), barL:r.barL||'0%', trackBg:r.trackBg||'var(--surface3)', subS:r.subS||'', subSColor:r.subSColor||'var(--ink3)' })); }
+    return (rows||[]).map(r=>Object.assign({}, r, { rsCls:nos, go:r.go||(()=>this.goStation(r.name)), goTip:r.goTip||'누르면 이 관서 화면으로', barL:r.barL||'0%', trackBg:r.trackBg||'var(--surface3)', subS:r.subS||'', subSColor:r.subSColor||'var(--ink3)' })); }
   /* (2026-12-26) — 관서 목록 맨 위 이름 검색(종합과 같은 칸 · cbPlaceSearch). PC 는 목록을 열면 바로 입력 칸에. ↑↓ · Enter · Esc */
   toggleStationPicker(){ const open = !this.state.stationPickerOpen; this.setState({stationPickerOpen:open, pkQ:'', pkAct:0});
     if (open && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(()=>{ const i = [].slice.call(document.querySelectorAll('.jpk .pks')).filter(x=>x.offsetParent)[0]; if (i) { try { i.focus({preventScroll:true}); } catch(e){ i.focus(); } } }, 30); }   // 묶음이 두 벌(PC 띠 · 휴대폰 윗줄) — 보이는 칸에
@@ -1143,6 +1150,13 @@ class Component extends DCLogic {
     };
     const res = isRain ? out : Object.assign(out, mode==='fire' ? this.fireVals(d, me, myStation, stations, wide) : mode==='heat' ? this.heatVals(d, me, myStation, stations, wide) : this.snowVals(d, me, myStation, stations, wide));
     res.cardName = cardName;
+    /* 순위 보기 — 관서를 고르면 [관서별 | 읍·면·동별]. 충청북도(도 전체)는 관서별만 */
+    const byEmd = !isWide && st.rankBy==='emd';
+    res.rankByTxt = '관서별'; res.rankByGap = !isWide;
+    res.rankBys = isWide ? [] : [['office','관서별','관서 12곳을 비교합니다'],['emd','읍·면·동별',myStation+' 안 읍·면·동을 비교합니다']].map(([k,label,tip])=>{ const on=(k==='emd')===byEmd;
+      return { label, tip, fw:(on?700:500), bg:(on?'var(--surface)':'var(--surface2)'), fg:(on?'var(--brand)':'var(--ink2)'), bd:(on?'var(--brand)':'var(--border2)'),
+        pick:()=>{ try{ localStorage.setItem('cbRankBy', k); }catch(e){} this.setState({rankBy:k}); } }; });
+    if(byEmd) Object.assign(res, this.emdRank(mode, myStation, stations));
     /* (2026-12-26) — 재해 메뉴(띠 위 탭 줄): 종류 이름 옆 작은 이름표 = 그 종류 지금 특보(고른 범위 — 충북 전체면 충북, 관서면 그 관서 · 아래 공식특보 칸과 같은 특보).
        가장 높은 것 하나(경보 먼저)만 — 나머지는 마우스를 올리면. 경보 빨강 · 주의보 주황 · 예비특보 파랑, 없으면 비움. 띠 안 공식특보·최다 칸은 특보가 없을 때도 옅은 회색 바탕 */
     const JRX = {rain:/호우|태풍/, snow:/대설|한파/, heat:/폭염/, fire:/건조|강풍/}, jmw = this.mineWarns(d, me);
@@ -2025,6 +2039,68 @@ class Component extends DCLogic {
             R('span',{style:{fontSize:'13.5px', color:'var(--ink3)'}}, m.time||'')),
           R('div',{style:{fontSize:'14.5px', color:'var(--ink2)', lineHeight:1.5, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden'}}, m.text||''));
       }));
+  }
+
+  // ════════════════ 순위 — 읍·면·동별 보기 ════════════════
+  /* 관서 안 읍·면·동(emd-geo/<관서>.js)을 같은 막대로 비교한다. 값은 종합 관서 지도의 동 팝업과 같은 계산(emd-wx.js):
+     실측(강수·습도·바람) = 동 안 AWS, 없으면 가장 가까운 AWS · 예보(기온·체감) = 기상청 동네예보 5km 칸의 앞으로 12시간.
+     AWS 33곳·예보 칸 121개를 동 238곳이 나눠 쓰므로 이웃 동끼리 값이 같은 경우가 많다 — 같은 출처·같은 값인 동은 한 줄로 묶고
+     ('○○동 외 N곳', 마우스를 올리면 동 이름 전부) 줄마다 출처를 적는다.
+     적설은 동네예보 칸 자료에 없어 관서별에서만 본다. 시연 중에는 가짜 관서 값과 맞지 않아 보여 주지 않는다. */
+  ensureEmd(name){
+    if(!window.cbEmd || this._emdFor===name) return;
+    this._emdFor = name;
+    cbEmd.loadGeo(name, g=>{ if(this._emdFor===name) this.setState({emd:{name, list:g.list||[]}}); });
+    cbEmd.loadWx(wx=>this.setState({emdWx:wx}));
+  }
+  emdRank(mode, myStation, stations){
+    const st=this.state, E=st.emd, W=st.emdWx;
+    const none = txt => ({rankByTxt:'읍·면·동별', rankTitle:'', rankSrcTxt:'', rankTip:'', rankTabs:[], rankRows:[], rankChart:null, rankLegend:null, rankEmpty:true, rankEmptyTxt:txt});
+    if(st.demo) return none('시연 중에는 읍·면·동별 비교를 보여 주지 않습니다. 시연을 끄면 보입니다.');
+    if(!window.cbEmd) return none('읍·면·동 자료를 불러오지 못했습니다.');
+    this.ensureEmd(myStation);
+    if(!E || E.name!==myStation || !W) return none('읍·면·동 자료를 불러오는 중입니다.');
+    const stF = n => stations.filter(s=>s.name===n)[0] || {};
+    const nums = (w,k) => (w.hr||[]).map(h=>this.num(h[k])).filter(v=>v!==null);
+    const mx = a => a.length ? Math.max(...a) : null, mn = a => a.length ? Math.min(...a) : null;
+    // [키, 단추 이름, 제목, 단위, 실측?, 작은 값이 위?]
+    const KS = {
+      rain:[['rn1','1시간','1시간 강수량','mm',1,0],['r12','12시간','12시간 강수량','mm',1,0],['rday','일누적','오늘 강수량','mm',1,0]],
+      snow:[['tlo','최저기온','12시간 최저기온','℃',0,1],['flo','체감','12시간 최저 체감온도','℃',0,1]],
+      heat:[['fhi','최고 체감','12시간 최고 체감온도','℃',0,0],['thi','최고기온','12시간 최고기온','℃',0,0]],
+      fire:[['reh','습도','지금 습도','%',1,1],['wsd','풍속','지금 풍속','m/s',1,0]]
+    }[mode] || [];
+    const K = KS.filter(k=>k[0]===st.emdTab)[0] || KS[0];
+    const val = w => ({ rn1:this.num(w.rn1), r12:this.num(w.r12), rday:this.num(w.rday), reh:this.num(w.reh), wsd:this.num(w.wsd),
+                        tlo:mn(nums(w,'t')), flo:mn(nums(w,'fl')), fhi:mx(nums(w,'fl')), thi:mx(nums(w,'t')) })[K[0]];
+    const rows = (E.list||[]).map(e=>{ const w=cbEmd.wx(e, W, stF)||{}; return {e, w, v:val(w)}; })
+      .sort((a,b)=>{ if(a.v===null) return 1; if(b.v===null) return -1; return K[5] ? a.v-b.v : b.v-a.v; });
+    const vs = rows.map(r=>r.v).filter(v=>v!==null), lo=mn(vs), hi=mx(vs);
+    const fromZero = K[3]==='mm' || K[3]==='m/s';
+    const lvOf = v => K[0]==='fhi' ? this.heatLevel(v) : (K[0]==='tlo' || K[0]==='flo') ? this.coldLevel(v) : {t:'', c:'var(--ink3)', bg:'transparent', k:0};
+    const fmt = v => v===null ? '—' : K[3]==='℃' ? this.deg(v)+'℃' : K[3]==='%' ? Math.round(v)+'%' : (Math.round(v*10)/10)+K[3];
+    const src = r => K[4] ? (r.w.aws ? r.w.aws+' AWS' : '동네예보 실황') : '동네예보 칸';
+    // 같은 출처·같은 값 → 한 줄(순서는 값 순 그대로)
+    const groups = [], gi = {};
+    rows.forEach(r=>{ const k = src(r)+'|'+r.v; if(gi[k]==null){ gi[k]=groups.length; groups.push(Object.assign({}, r, {names:[r.e.n]})); } else groups[gi[k]].names.push(r.e.n); });
+    const rankRows = groups.map(r=>{
+      const v=r.v, lv=lvOf(v), more=r.names.length-1;
+      const pct = v===null || hi===null ? 0 : fromZero ? (hi>0 ? Math.max(v>0?3:0, Math.round(v/hi*100)) : 0)
+        : K[5] ? Math.max(3, Math.round((hi+3-v)/Math.max(1, hi+3-lo)*100)) : Math.max(3, Math.round((v-lo+3)/Math.max(1, hi-lo+3)*100));
+      return { name:r.e.n, valTxt:fmt(v), valColor:(v===null ? 'var(--ink3)' : 'var(--ink)'), barW:pct+'%', barL:'0%',
+        barColor:(v===null ? 'var(--border2)' : (lv.k ? this.fill(lv.c) : 'var(--ink3)')), trackBg:'',
+        sub:(more ? '외 '+more+'곳 · ' : '')+src(r), subS:(lv.k>=2 ? lv.t : ''), subSColor:(lv.k ? this.ink(lv.c) : 'var(--ink3)'),
+        rowBg:'transparent', nameW:700, nameColor:'var(--ink)',
+        go:()=>{}, goTip:r.names.join(', ')+' · '+src(r)+(K[4] ? ' 실측' : ' · 앞으로 12시간') };
+    });
+    return {
+      rankByTxt:'읍·면·동별', rankTitle:K[2],
+      rankSrcTxt: K[4] ? 'AWS 실측 · 동 안 AWS, 없으면 가장 가까운 AWS' : '기상청 동네예보(5km 칸) · 앞으로 12시간',
+      rankTip: (K[4] ? '종합 관서 지도의 동 날씨와 같은 값입니다. 동 안에 AWS 가 없으면 가장 가까운 AWS 값을 씁니다.' : '기상청 동네예보의 5km 칸 값입니다. 같은 칸에 든 동은 값이 같습니다.')+' 실측 AWS 는 33곳뿐이라 이웃 동끼리 값이 같은 경우가 많습니다.',
+      rankTabs: KS.map(k=>({ label:k[1], bg:(K===k?'var(--brand)':'var(--surface)'), fg:(K===k?'#fff':'var(--ink2)'), bd:(K===k?'var(--brand)':'var(--border2)'), pick:()=>this.setState({emdTab:k[0]}) })),
+      rankRows: this.withGo(rankRows), rankChart:null, rankEmpty: !rankRows.length, rankEmptyTxt:'읍·면·동 자료가 없습니다.',
+      rankLegend: this.rankLegend([], (mode==='snow' ? '적설은 동별 예보가 없어 관서별에서만 봅니다 · ' : '') + '같은 AWS·같은 예보 칸이라 값이 같은 동은 한 줄로 묶었습니다 · 마우스를 올리면 동 이름 전부')
+    };
   }
 
   // ════════════════ 폭염·열대야 탭 (5~10월, 대설·한파 자리) ════════════════
