@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import feedback  # noqa: E402  — 의견 받기(/api/feedback)
 import access_log  # noqa: E402  — 접속 기록(.data/access) · 관리자 화면 접속 통계(/api/access)
+import cert_status  # noqa: E402  — HTTPS 인증서 만료 경고(/api/cert) · 관리자 화면 맨 위
 FILES = ['data.js', 'data-cctv.js']
 SERVE_EXT = {'.html', '.js', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2'}
 # Cloudflare _headers 와 같게 둔다. CSP 를 스크립트 출처까지 조이지 않는 이유는 _headers 주석 참고.
@@ -198,6 +199,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             return self._feedback('GET')
         if base == '/api/access':
             return self._access_stats()
+        if base == '/api/cert':
+            return self._cert_status()
         # 화면을 내줄 때는 세지 않고 방문자 번호 쿠키(cbv)만 준다. 세는 것은 화면이 3초 넘게 보인 뒤 보내는 /api/hit(access-hit.js)
         page = unquote(short_to_file(base)).rsplit('/', 1)[-1]
         if page in access_log.PAGES and self.headers.get('Sec-Fetch-Dest', 'document') in ('document', 'iframe'):
@@ -250,8 +253,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
     def _access_stats(self):
         """관리자 화면 '접속 통계' — 관리자(서버 PC 또는 관리자 키)만."""
+        self._admin_json(access_log.stats)
+
+    def _cert_status(self):
+        """관리자 화면 맨 위 'HTTPS 인증서' 줄 — 만료가 가까운데 갱신이 안 되고 있으면 경고(tools/cert_status.py)."""
+        self._admin_json(lambda: cert_status.status(caddy_host()))
+
+    def _admin_json(self, make):
         if feedback._is_admin(self._client_ip(), self.headers):
-            code, out = 200, access_log.stats()
+            code, out = 200, make()
         else:
             code, out = 403, {'ok': False, 'err': '관리자만 볼 수 있습니다'}
         b = json.dumps(out, ensure_ascii=False).encode('utf-8')

@@ -60,12 +60,12 @@ window.CB_NOTICES = [];
     }
   }
   /* 새 공지 알림 카드 — 종합 현황(종합.html)만 부른다. 상황실 전광판은 누를 사람이 없어 화면을 가리므로 띄우지 않는다.
-     [보기] → 공지사항 탭(본 것으로 기억) · [닫기] → 이 창(탭)에서만 숨김, 공지를 볼 때까지 다음에 열면 다시 뜬다. */
+     [보기] → 공지사항 탭(본 것으로 기억) · [닫기] → 이 기기에서 그 공지로는 다시 띄우지 않는다(더 새 공지가 올라오면 다시 뜬다). 빨간 점은 공지를 볼 때까지 남는다. */
   window.cbNotices.toast = function () {
     function run() {
       if (!window.cbNotices.unseen() || document.getElementById('cb-ntoast')) return;
       try { if (localStorage.getItem('cbNoticeToastOff') === '1') return; } catch (e) {}   // 알림 설정에서 끔
-      try { if (sessionStorage.getItem('cbNoticeToastClosed') === latest()) return; } catch (e) {}
+      try { if (localStorage.getItem('cbNoticeToastClosed') === latest()) return; } catch (e) {}
       var n = window.cbNotices.unseen(), top = L[0];
       var c = document.createElement('div'); c.id = 'cb-ntoast'; c.setAttribute('role', 'status');
       c.style.cssText = 'position:fixed;right:calc(18px + var(--cb-fab-w,0px));bottom:calc(18px + var(--cb-navh,0px));z-index:9000;width:min(360px,calc(100vw - 36px - var(--cb-fab-w,0px)));box-sizing:border-box;' +
@@ -79,7 +79,7 @@ window.CB_NOTICES = [];
       var bs = 'height:32px;padding:0 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;';
       var close = document.createElement('button'); close.type = 'button'; close.textContent = '닫기';
       close.style.cssText = bs + 'border:1px solid var(--border2,#d3dbe9);background:var(--surface2,#f3f7fc);color:var(--ink2,#4b5a74);';
-      close.onclick = function () { try { sessionStorage.setItem('cbNoticeToastClosed', latest()); } catch (e) {} c.remove(); };
+      close.onclick = function () { try { localStorage.setItem('cbNoticeToastClosed', latest()); } catch (e) {} c.remove(); };
       var go = document.createElement('a'); go.href = '도움말.html#notice'; go.textContent = '보기';
       go.style.cssText = bs + 'display:inline-flex;align-items:center;border:1px solid var(--brand,#1d4ed8);background:var(--brand,#1d4ed8);color:#fff;text-decoration:none;';
       row.appendChild(close); row.appendChild(go);

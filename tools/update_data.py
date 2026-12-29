@@ -2261,6 +2261,32 @@ def _strip_area_wrappers(text):
     return _re.sub(r'([^,()\s]+)\s*\(([^()]*)\)', lambda m: m.group(2).strip() or m.group(1), text or '')
 
 
+def _wide_zone_names():
+    """이 상황판 광역의 육상 특보구역 이름 — 가장 잘게 나뉜 것만(reg_map 에서 '충청북도(전체)'와, 하위 구역이 있는 상위 구역
+    '청주'(→ 청주동부·청주서부)는 뺀다). 차례는 reg_map 차례."""
+    names = [v for v in dict.fromkeys((P.get('reg_map') or {}).values()) if v and '(전체)' not in v]
+    return [v for v in names if not any(o != v and o.startswith(v) for o in names)]
+
+
+def _resolve_exclusions(text):
+    """'충청북도(청주서부 제외)' → 이 광역 특보구역에서 청주서부를 뺀 나머지('보은, 괴산, …, 청주동부').
+    기상청 특보현황(getPwnStatus t6)은 광역 거의 전부일 때 '광역(구역, 구역 제외)'로 쓴다.
+    ⚠ 예전엔 _strip_area_wrappers 가 괄호 껍데기만 벗겨 '청주서부 제외'의 '청주서부'를 특보 지역으로 읽었다 →
+      2026-12-26 11:00 에 해제된 청주서부에 '14:00 발효 한파주의보'가 떴다(14:00 은 특보현황 발표시각).
+    우리 광역이 아닌 '광역(… 제외)'(예: '서울(서울동남권 제외)')는 그대로 둔다 — 어차피 관할 매칭이 안 된다."""
+    import re as _re
+    wides = set(P.get('wide_names') or []) | set(P.get('sido_words') or [])
+    def norm(x):
+        return _re.sub(r'(시|군)$', '', str(x or '').strip())
+    def sub(m):
+        if m.group(1).strip() not in wides:
+            return m.group(0)
+        ex = [norm(e) for e in _re.split(r'[,·]', m.group(2).replace('제외', '')) if norm(e)]
+        keep = [z for z in _wide_zone_names() if not any(norm(z) == e or norm(z).startswith(e) for e in ex)]
+        return ', '.join(keep)
+    return _re.sub(r'([^,()\s]+)\s*\(([^()]*제외[^()]*)\)', sub, text or '')
+
+
 def _expand_areas(s):
     """지역 문자열의 권역명(서울동북권)을 그 권역의 구 목록으로 바꾼다 → 화면·상황실·알림이 전부
     '지역 문자열에 관서 이름이 있나'로 판정하므로 이 한 곳으로 구 단위가 맞아떨어진다.
@@ -2903,7 +2929,7 @@ def fetch_warnings():
             wrn_type = next((w for w in WRN_TYPES if w in head), None)
             if not wrn_type:
                 continue
-            body_text = _strip_area_wrappers(_drop_sea_zones(body_text))   # 바다 구역 제외, '경기도(수원)' 의 '경기도'는 근거가 아니다
+            body_text = _strip_area_wrappers(_resolve_exclusions(_drop_sea_zones(body_text)))   # 바다 구역 제외, '충청북도(청주서부 제외)' = 청주서부 뺀 나머지, '경기도(수원)' 의 '경기도'는 근거가 아니다
             matched = [k for k in NORTH_GG_KEYWORDS if _kw_in_text(body_text, k)]
             if not matched:
                 continue
@@ -3842,6 +3868,8 @@ def fetch_messages():
             'text': msg[:300],
             'region': region,
             'sn': int(it.get('SN', 0)),   # 고유번호 — 알림 중복판정 키용(화면 미표시)
+            'step': str(it.get('EMRG_STEP_NM') or '').strip(),   # 긴급단계 — '안전안내'·'긴급재난'·'위급재난'(2026-12-26, 현황 칸에서 단계별로 세려고)
+            'kind': str(it.get('DST_SE_NM') or '').strip(),      # 재해 구분 — '한파'·'대설'·'호우' …
         })
 
     # 최신 발송 우선 — 발송 시각, 같으면 SN(어제·오늘을 합치면 SN 만으로는 순서가 안 맞을 수 있다)

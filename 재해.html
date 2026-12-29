@@ -21,6 +21,81 @@
 <link rel="stylesheet" href="tokens.css">   <!-- 공용 색(바탕·글자·상태색) — 세 화면이 함께 쓴다 -->
 <link rel="stylesheet" href="ui.css">   <!-- 윗줄·단추 공용 모양(종합·재해 같이 씀) -->
 <style>.dz-root{visibility:hidden}</style>   <!-- 화면 모양(helmet 안 style)이 들어오기 전 한순간 크기 없는 아이콘·시연 단추가 크게 보이던 것을 가린다. helmet style 에서 다시 보이게 한다 -->
+<link rel="stylesheet" href="site.css">   <!-- 새 색상표·세 화면 공용 모양(2026-12-27, 시험 페이지에서 옮김) -->
+<script>/* 판정 이름표 바탕 — 밝은·어두운 화면 모두 같은 진한 색(흰 글자) */
+window.cbSolid=function(c){ var m={'var(--severe)':'var(--sevS)','var(--sev)':'var(--sevS)','var(--danger)':'var(--sevS)','var(--warn)':'var(--warnS)','var(--caution)':'var(--ambS)','var(--amb)':'var(--ambS)','var(--safe)':'var(--okS)','var(--ok)':'var(--okS)','var(--brand)':'var(--blueS)','var(--blue)':'var(--blueS)'}; return m[c]||c; };</script>
+<style id="cb-test">
+/* 이 화면 전용 색 이름 — 새 색상표로(화면 틀 style 보다 뒤에 와도 이기도록 :root:root) */
+:root:root{--bg2:#e9edf3;--surface2:#f3f5f8;--surface3:#e6eaf0;--brand2:#1d4ed8;--brandSoft:#eef3ff;--cyan:#1d4ed8;
+  --safeSoft:#e8f5ec;--cautionSoft:#fdf6e3;--warnSoft:#fff1e6;--dangerSoft:#fdeeed;--severeSoft:#fdeeed;
+  --sh1:0 1px 2px rgba(16,24,40,.06);--sh2:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.07);--headerBg:rgba(233,237,243,.88);--grid:rgba(16,24,40,.05)}
+.hd-live{display:none!important}
+.jmt{display:inline-flex;align-items:center;gap:6px;height:40px;padding-left:16px;margin-left:14px;border-left:1px solid var(--border2);white-space:nowrap;min-width:0;overflow:hidden}
+.jmt .ml{font-size:14.5px;font-weight:600;color:var(--ink2)}
+.jmt .mt-s{display:flex;align-items:center;gap:3px;flex:none;margin:0 4px 0 6px}
+.jmt .mt-s i{display:block;width:24px;height:8px;border-radius:3px;background:var(--surface,#fff);box-shadow:inset 0 0 0 1px var(--border2)}
+.jmt .mt-s em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink3);line-height:1}
+.jmt .mt-s i.gr{background:var(--okFill);box-shadow:none}.jmt .mt-s i.bl{background:var(--blueFill);box-shadow:none}.jmt .mt-s i.am{background:var(--ambFill);box-shadow:none}.jmt .mt-s i.or{background:var(--warnFill);box-shadow:none}.jmt .mt-s i.rd{background:var(--sevFill);box-shadow:none}
+.jmt .mt-s em.gr{color:var(--ok)}.jmt .mt-s em.bl{color:var(--blue)}.jmt .mt-s em.am{color:var(--amb)}.jmt .mt-s em.or{color:var(--warn)}.jmt .mt-s em.rd{color:var(--sev)}
+.jmt b{font-size:14.5px;font-weight:800;color:var(--ink)}
+.jmt.bl b,.jmt.bl .rs{color:var(--blue)}.jmt.am b,.jmt.am .rs{color:var(--amb)}.jmt.or b,.jmt.or .rs{color:var(--warn)}.jmt.rd b,.jmt.rd .rs{color:var(--sev)}
+.jmt .rs{font-size:13px;font-weight:700;min-width:0;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.jmt .ml2{display:none;font-size:14.5px;font-weight:600;color:var(--ink2)}
+@media (min-width:1101px) and (max-width:1500px){.jmt .rs{max-width:150px}}
+@media (min-width:1101px) and (max-width:1500px){.jmt .ml{display:none}.jmt .ml2{display:inline}.jmt .mt-s i{width:20px}}   /* 종합과 같은 규칙 — 관서 고르기가 띠로 내려가 윗줄에 자리가 생겼다 */
+@media (max-width:1100px) and (min-width:821px){.jmt .ml,.jmt .ml2,.jmt .rs{display:none}}
+.jmt{margin-left:0;flex:0 1 auto}.jts{display:none}   /* 세로 선 양옆 16px — 종합과 같게(예전엔 종합 22px · 재해 14px 로 따로 놀았다) */
+/* ── (2026-12-26) — 윗줄은 종합과 같은 한 줄(이름 · 재대본 눈금 … 화면 전환 · 도구). 윗줄 메뉴 아래 재해 탭 줄은 본문 맨 위 탭 줄(띠 위)로 ── */
+.dz-row{align-items:center!important}.dz-nav{align-items:center!important}
+@media (min-width:821px){.dz-row{row-gap:8px!important}}   /* 좁은 PC 에서 메뉴가 둘째 줄로 갈 때 줄 사이 — 종합(8px)과 같게(예전 12px 라 4px 아래에 있었다) */
+.dz-navc>.pgsub{display:none!important}
+@media (min-width:821px){.hd-bar .hdsc{display:none!important}}   /* 볼 곳 고르기는 두 벌 — PC 는 띠 왼쪽(.bdsc), 휴대폰은 윗줄(.hdsc). 같은 값·같은 동작 */
+/* 재해 메뉴 — PC 는 윗줄 '재해별 집중 감시' 펼침 메뉴(공용 site.css .ndd — 종합과 같은 자리), 휴대폰은 본문 맨 위 탭 줄(.jnav — 아래 휴대폰 칸) */
+.jnav{display:none}
+/* 띠 한 장 — 종합 띠와 같은 흰 띠(같은 여백·높이): 왼쪽 볼 곳 고르기(옅은 회색 묶음) · 오른쪽(종합 숫자 상자 자리) 공식특보 · 최다 */
+.jband{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:16px;box-shadow:var(--sh2);padding:12px 16px 12px 20px;min-height:84px;box-sizing:border-box;position:relative;z-index:40}   /* 관서 목록이 아래 칸 위로 — 윗줄(50)보다는 아래 */
+.jband .scope{flex:none;height:auto;background:var(--surface2)!important;box-shadow:none!important;align-self:flex-start;margin-top:6px}   /* 띠 위에서 18px(종합 띠와 같은 자리) — 공식특보 글이 길어 띠가 높아져도 볼 곳 고르기는 움직이지 않는다 */
+.jband .scope .pkl{top:calc(100% + 8px);left:13px;right:auto}
+@media (hover:hover){.jband .scope .home:not(.on):hover,.jband .scope .sel:not(:disabled):hover,.jband .scope .locT:hover{background:var(--surface)!important}}
+.jb2{flex:1 1 0;min-width:0;display:grid;gap:10px}
+@media (min-width:821px) and (max-width:1100px){.jband{flex-wrap:wrap;row-gap:12px}.jb2{flex:1 1 100%}}   /* 종합 띠와 같게 — 폭 821~1100 은 볼 곳 고르기 아랫줄로 */
+.jbx{display:flex;align-items:center;gap:12px;min-height:58px;box-sizing:border-box;padding:10px 14px;border-radius:12px;min-width:0}
+.jtag{flex:none;font-size:13.5px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.jtx{font-size:14.5px;font-weight:500;color:var(--ink);line-height:1.4}
+.jtx2{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jsub{font-size:13.5px;color:var(--ink2);line-height:1.4}
+/* 볼 곳 고르기 — 종합과 같은 한 묶음(공용 site.css). 재해는 관서 단위라 두 칸 '⌂ 충청북도 › 관서 선택 ▾ | 📍' */
+.jscope .selw>.pkl{z-index:61}
+@media (max-width:820px){
+  .dz-row{column-gap:8px}
+  .dz-brand{flex:none!important}html.hd-slim .dz-brand{flex:none}   /* 휴대폰 — 이름 줄을 빼고 로고 옆에 묶음(종합과 같게) */
+  .jscope .selw{flex:1 1 0!important}.jscope .selw>.sel{width:100%!important}   /* 두 칸이라 관서 칸이 남는 폭을 쓴다 */
+  .jmt{flex:1 1 100%;order:3;margin:0;padding:6px 4px 2px;border-left:0;height:auto;flex-wrap:wrap;row-gap:4px;overflow:visible}
+  .jmt .rs{flex:1 0 100%;white-space:normal;max-width:none}
+  .jmt .jts{display:inline;margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink4)}
+  html.hd-slim .jmt{display:none!important}
+  /* 재해 메뉴 — 본문 맨 위 세 칸 같은 폭 밑줄 탭(예전 휴대폰 탭과 같은 자리·모양 — 터치라 펼침 메뉴 대신). 고른 종류 = 파란 글자 + 이름 밑 파란 줄,
+     나머지 = 회색 글자. 칸이 좁아 특보는 이름 옆 색 점(없으면 빈 자리 — 이름이 움직이지 않게). 회색 바탕 위라 선은 한 단계 진한 --border2 */
+  .jnav{display:flex;align-items:stretch;border-bottom:1px solid var(--border2)}
+  .jnav button{flex:1 1 0;min-width:0;display:flex;align-items:stretch;justify-content:center;gap:5px;height:46px;box-sizing:border-box;padding:0 2px;margin:0 0 -1px;border:0;border-radius:0;background:transparent;font-family:inherit;color:var(--ink3);cursor:pointer}
+  .jnav .tn{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600;white-space:nowrap;border-top:3px solid transparent;border-bottom:3px solid transparent;box-sizing:border-box}
+  .jnav .ic{display:none;width:16px;height:16px;flex:none}
+  .jnav [data-k=rain] .mi-rain,.jnav [data-k=snow] .mi-snow,.jnav [data-k=heat] .mi-heat,.jnav [data-k=fire] .mi-fire{display:block}
+  .jnav .tb{align-self:center;flex:none;font-size:0;line-height:0;width:7px;height:7px;border-radius:50%}
+  .jnav .tb.z{visibility:hidden}
+  .jnav .tb.cb{background:var(--blue)}.jnav .tb.cw{background:var(--warn)}.jnav .tb.cs{background:var(--sev)}
+  .jnav button.on{color:var(--brand);cursor:default}
+  .jnav button.on .tn{font-weight:700;border-bottom-color:var(--brand)}
+  .jnav button:focus-visible{outline:2px solid var(--brand);outline-offset:-4px;border-radius:8px}
+  /* 띠 — 볼 곳 고르기는 윗줄에 있어 공식특보 · 최다만(세로로) */
+  .jband{flex-direction:column;align-items:stretch;padding:10px;gap:10px;min-height:0}
+  .jband .bdsc{display:none!important}
+  .jb2{flex:none}
+  .jbx{padding:10px 12px}
+  .dz-body{padding-left:12px!important;padding-right:12px!important}   /* 본문 옆 여백을 윗줄·종합과 같게(12px) — 예전엔 20px 라 띠가 로고보다 안쪽에서 시작했다 */
+}
+@media (min-width:821px) and (max-width:1300px){.jband .scope .home .hm-l{display:none}.jband .scope .home{padding:0 11px!important}}   /* 좁은 PC — 종합 띠와 같게 '충청북도' 글자는 빼고 ⌂ 만 */
+</style>
 </head>
 <body>
 <x-dc>
@@ -65,6 +140,7 @@ window.cbDemoTimes = function(list){
 <script src="cmd.js"></script>
 <script src="header.js"></script>
 <script src="more-menu.js"></script>
+<script src="stage.js"></script>   <!-- 윗줄 재대본 눈금·기준 창이 종합과 같은 단계(재대본 직접 발령·관리자 기준 포함)를 쓰게 서버 조회를 켠다 -->
 <script src="alerts.js"></script>
 <script src="alert-settings.js"></script>   <!-- 🔔 새 특보·재난문자 알림 카드·소리 + 알림 설정 창(종합 현황과 같이 쓴다) -->   <!-- '/' 명령 칸 · 시연 단추 숨김(종합 현황과 같이 쓴다) -->
 <script src="data.js"></script>
@@ -131,13 +207,21 @@ window.cbDemoTimes = function(list){
   <div class="dz-top hd-bar" style="position:sticky; top:0; z-index:50; background:var(--bg); padding:calc(16px + env(safe-area-inset-top,0px)) 20px 8px;">
     <div class="dz-row">
       <div class="dz-brand"><div class="hd-logo"><img src="icon.svg" alt=""></div>
-        <div class="hd-name"><div class="hd-tt">충북소방 기상정보통합플랫폼<span class="hd-live">● LIVE</span></div><div class="hd-ts">자료 {{updatedHm}} 기준 | 약 5분 주기 갱신</div></div></div>
-      <span class="seg scope" aria-label="볼 범위"><button class="home {{homeCls}}" onClick="{{pickWide}}" title="충청북도 전체 보기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span class="hm-l">충북 </span>전체</button>
+        <div class="hd-name"><div class="hd-tt">충북소방 기상정보통합플랫폼</div><div class="hd-ts">자료 {{updatedHm}} 기준 | 약 5분 주기 갱신</div></div></div><span class="jmt {{jm.cls}}" title="{{jm.tip}}" style="cursor:pointer" onClick="{{jm.open}}"><span class="ml">충북 재대본</span><span class="ml2">재대본</span><b>{{jm.big}}</b><span class="mt-s"><sc-for list="{{jm.segs}}" as="g" hint-placeholder-count="5"><i class="{{g.c}}"></i></sc-for></span><svg class="jgo" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><sc-if value="{{jm.up}}" hint-placeholder-val="{{ false }}"><span class="rs">{{jm.rs}}</span></sc-if><span class="jts">자료 {{updatedHm}}</span></span>
+      <span class="seg scope jscope hdsc" aria-label="볼 범위"><button class="home {{homeCls}}" onClick="{{pickWide}}" title="충청북도 전체 보기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span class="hm-l">충청북도</span></button>
       <span class="selw">
-        <button class="sel {{selCls}}" onClick="{{toggleStationPicker}}" aria-label="관서 선택"><small>관서</small><b>{{stationLabel}}</b><svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="sel {{selCls}}" onClick="{{toggleStationPicker}}" aria-label="관서 선택" aria-haspopup="listbox"><small>관서</small><b><span class="lg">{{stationLabel}}</span><span class="sm">{{stationLabelS}}</span></b><svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <sc-if value="{{stationPickerOpen}}">
             <div onClick="{{toggleStationPicker}}" style="position:fixed; inset:0; z-index:59;"></div>
-            <div style="position:absolute; top:calc(100% + 7px); left:0; right:-4px; z-index:61; background:var(--surface); border:1px solid var(--border2); border-radius:12px; box-shadow:var(--sh2); padding:6px; min-width:{{pickerMinW}}; max-height:70vh; overflow:auto;">
+            <div class="pkl pkg jpk" role="listbox" aria-label="관서 목록">
+              <div class="pks-w"><svg class="pks-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pks" type="search" placeholder="관서·읍·면·동 이름으로 찾기" aria-label="관서·읍·면·동 이름으로 찾기" autocomplete="off" enterkeyhint="search" onInput="{{pkInput}}" onKeyDown="{{pkKey}}"></div>
+              <sc-if value="{{pkHasQ}}">
+                <div class="pk-res">
+                  <sc-for list="{{pkRes}}" as="r"><button type="button" role="option" class="sr {{r.cls}}" onClick="{{r.pick}}"><b>{{r.a}}<mark>{{r.m}}</mark>{{r.z}}</b><span>{{r.ctx}}</span></button></sc-for>
+                  <sc-if value="{{pkNone}}"><p class="en">맞는 곳이 없습니다 — 관서·읍·면·동 이름으로 찾아 보세요</p></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{pkNoQ}}">
               <sc-if value="{{hasSido}}">
                 <div style="font-size:13.5px; color:var(--ink3); font-weight:500; padding:4px 12px 6px;">시도</div>
                 <div style="display:flex; flex-wrap:wrap; gap:4px; padding:0 5px 8px; border-bottom:1px solid var(--border); margin-bottom:6px; max-width:330px;">
@@ -154,36 +238,30 @@ window.cbDemoTimes = function(list){
                   </sc-for>
                 </div>
               </sc-if>
-              <sc-if value="{{hasPickerHead}}">
-                <div style="font-size:13.5px; color:var(--ink3); font-weight:500; padding:4px 12px 6px;">내 관서 선택</div>
+                <button type="button" role="option" class="ea {{wideOn}}" onClick="{{pickWide}}">충청북도 전체</button>
+                <div class="eg"><sc-for list="{{stationList2}}" as="s"><button type="button" role="option" class="{{s.cls}}" onClick="{{s.pick}}">{{s.name}}</button></sc-for></div>
               </sc-if>
-              <div style="display:grid; grid-template-columns:repeat({{stationCols}}, minmax(0,1fr)); gap:0 4px;">
-              <sc-for list="{{stationList}}" as="s">
-                <div onClick="{{s.pick}}" style="padding:8px 12px; border-radius:8px; font-size:14.5px; cursor:pointer; background:{{s.selBg}}; color:{{s.selColor}}; font-weight:{{s.selW}};" style-hover="background:var(--surface2)">{{s.name}}</div>
-              </sc-for>
-              </div>
             </div>
           </sc-if>
-      </span></span>
+      </span><button class="locT" type="button" onClick="{{locMe}}" title="내 위치로 관서 찾기" aria-label="내 위치"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></button></span>
       <span class="hd-slimts">{{updatedHm}} 기준</span>
-      <nav class="dz-nav"><div class="dz-navc"><span class="pgs" aria-label="화면 전환"><a href="종합.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lf">종합 현황</span><span class="ls">종합</span></a><a class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="lf">재해별 집중 감시</span><span class="ls">집중감시</span></a><a href="상황실.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span class="lf">실시간 상황판</span><span class="ls">상황판</span></a></span>
+      <nav class="dz-nav"><div class="dz-navc"><span class="pgs" aria-label="화면 전환"><a href="종합.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lf">종합 현황</span><span class="ls">종합</span></a><span class="ndd"><a class="on" aria-current="page" tabindex="0" aria-haspopup="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="lf">재해별 집중 감시</span><span class="ls">집중감시</span><svg class="ndc" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="ndp" role="menu" aria-label="재해 종류"><span class="ndl"><sc-for list="{{jtabs}}" as="t"><button type="button" role="menuitem" class="ndi {{t.cur}}" data-k="{{t.k}}" title="{{t.tip}}" onClick="{{t.pick}}"><span class="tn"><svg class="ic mi-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 14a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 6.5 14"/><path d="M8 17l-1 3"/><path d="M12 17l-1 3"/><path d="M16 17l-1 3"/></svg><svg class="ic mi-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M3.3 7 20.7 17"/><path d="M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg><svg class="ic mi-heat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><svg class="ic mi-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5.5-3.5-7-.3 2-1.5 3-2.5 3 .5-3-1-6-4-8 .2 3-2 5.2-3.3 7.1A7 7 0 0 0 12 22z"/></svg>{{t.name}}</span><span class="tb {{t.stc}}">{{t.bt}}</span></button></sc-for></span></span></span><a href="상황실.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span class="lf">실시간 상황판</span><span class="ls">상황판</span></a></span>
         <div class="pgsub" aria-label="재해 종류"><sc-for list="{{modeTabs}}" as="t"><a onClick="{{t.pick}}" title="{{t.title}}" class="{{t.cls}}" data-k="{{t.k}}"><svg class="ic mi-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 14a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 6.5 14"/><path d="M8 17l-1 3"/><path d="M12 17l-1 3"/><path d="M16 17l-1 3"/></svg><svg class="ic mi-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M3.3 7 20.7 17"/><path d="M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg><svg class="ic mi-heat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><svg class="ic mi-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5.5-3.5-7-.3 2-1.5 3-2.5 3 .5-3-1-6-4-8 .2 3-2 5.2-3.3 7.1A7 7 0 0 0 12 22z"/></svg>{{t.name}}</a></sc-for></div></div>
         <span class="hd-tools">
-          <!-- 도구 — 종합 현황과 같은 순서·크기·그림: 공지·도움말 · 의견 보내기 · 시연(평소 숨김, '/' test) · 화면 색 -->
+          <!-- 도구 — 종합 현황과 같은 순서·크기·그림: 공지·도움말 · 의견 보내기 · 시연(평소 숨김, '/' test) -->
           <a href="도움말.html#notice" class="ib" title="공지사항·도움말" aria-label="공지사항"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></a>
           <button onClick="{{openFeedback}}" class="ib" title="의견 보내기 — 불편한 점·틀린 값·바라는 점을 개발 담당자에게 보냅니다" aria-label="의견 보내기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
           <button onClick="{{toggleDemo}}" title="{{demoTitle}}" aria-label="시연" class="dz-demo {{demoCls}}" style="{{demoBtnStyle}}">{{demoBtnLabel}}</button>
           <button onClick="{{openAlerts}}" class="ib" title="알림 설정 — 경보음·화면 알림 카드·Windows 알림" aria-label="알림 설정" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
-          <button class="ib hd-more" type="button" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" title="공지사항, 의견 보내기, 화면 색"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>   <!-- 휴대폰 ⋯ 메뉴(more-menu.js) -->
+          <button class="ib hd-more" type="button" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" title="공지사항, 의견 보내기"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>   <!-- 휴대폰 ⋯ 메뉴(more-menu.js) -->
         </span></nav>
     </div>
   </div>
 
-  <div style="max-width:1600px; margin:0 auto; padding:8px 20px 16px; display:flex; flex-direction:column; gap:12px;">
-    <!-- 재해 종류 탭 — PC 는 윗줄 화면 전환 묶음 안(종합 현황 · 호우·태풍·대설·한파·건조·산불 · 실시간 상황판), 휴대폰은 여기 한 줄 -->
-    <div class="dz-modebar"><h2>재해별 집중 감시</h2>
-      <div class="dz-tabs pgsub" aria-label="재해 종류"><sc-for list="{{modeTabs}}" as="t"><a onClick="{{t.pick}}" title="{{t.title}}" class="{{t.cls}}" data-k="{{t.k}}"><svg class="ic mi-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 14a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 6.5 14"/><path d="M8 17l-1 3"/><path d="M12 17l-1 3"/><path d="M16 17l-1 3"/></svg><svg class="ic mi-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M3.3 7 20.7 17"/><path d="M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg><svg class="ic mi-heat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><svg class="ic mi-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5.5-3.5-7-.3 2-1.5 3-2.5 3 .5-3-1-6-4-8 .2 3-2 5.2-3.3 7.1A7 7 0 0 0 12 22z"/></svg>{{t.name}}</a></sc-for></div>
-    </div>
+  <div class="dz-body" style="max-width:1600px; margin:0 auto; padding:8px 20px 16px; display:flex; flex-direction:column; gap:12px;">
+    <!-- (2026-12-26) — 휴대폰 재해 메뉴: 본문 맨 위 탭 줄(예전 휴대폰 탭 자리·모양). PC 는 이 줄 대신 윗줄 '재해별 집중 감시' 펼침 메뉴(종합과 같은 자리).
+         이름 옆 색 점 = 그 종류 지금 특보(고른 범위 — 아래 공식특보 칸과 같은 특보, 없으면 빈 자리) -->
+    <div class="jnav" role="tablist" aria-label="재해 종류"><sc-for list="{{jtabs}}" as="t"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" data-k="{{t.k}}" title="{{t.tip}}" onClick="{{t.pick}}"><span class="tn"><svg class="ic mi-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 14a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 6.5 14"/><path d="M8 17l-1 3"/><path d="M12 17l-1 3"/><path d="M16 17l-1 3"/></svg><svg class="ic mi-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M3.3 7 20.7 17"/><path d="M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg><svg class="ic mi-heat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg><svg class="ic mi-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-2-5.5-3.5-7-.3 2-1.5 3-2.5 3 .5-3-1-6-4-8 .2 3-2 5.2-3.3 7.1A7 7 0 0 0 12 22z"/></svg>{{t.name}}</span><span class="tb {{t.stc}}">{{t.bt}}</span></button></sc-for></div>
 
     <!-- 시연 중임을 절대 착각하지 않도록 크게 못박는다 (가짜 숫자를 실제로 오인하면 대형사고) -->
     <sc-if value="{{demo}}">
@@ -193,29 +271,62 @@ window.cbDemoTimes = function(list){
       </div>
     </sc-if>
 
+    <!-- (2026-12-26) — 띠 한 장(종합 띠와 같은 모양): 왼쪽 = 볼 곳 고르기(종합과 같은 묶음), 오른쪽(종합 숫자 상자 자리) = 공식특보 · 최다(예전 본문 첫 줄 두 띠).
+         휴대폰은 볼 곳 고르기가 윗줄에 있어 띠에는 공식특보 · 최다만(세로로) -->
+    <div class="jband">
+      <span class="seg scope jscope bdsc" aria-label="볼 범위"><button class="home {{homeCls}}" onClick="{{pickWide}}" title="충청북도 전체 보기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span class="hm-l">충청북도</span></button>
+      <span class="selw">
+        <button class="sel {{selCls}}" onClick="{{toggleStationPicker}}" aria-label="관서 선택" aria-haspopup="listbox"><small>관서</small><b><span class="lg">{{stationLabel}}</span><span class="sm">{{stationLabelS}}</span></b><svg class="car" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <sc-if value="{{stationPickerOpen}}">
+            <div onClick="{{toggleStationPicker}}" style="position:fixed; inset:0; z-index:59;"></div>
+            <div class="pkl pkg jpk" role="listbox" aria-label="관서 목록">
+              <div class="pks-w"><svg class="pks-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pks" type="search" placeholder="관서·읍·면·동 이름으로 찾기" aria-label="관서·읍·면·동 이름으로 찾기" autocomplete="off" enterkeyhint="search" onInput="{{pkInput}}" onKeyDown="{{pkKey}}"></div>
+              <sc-if value="{{pkHasQ}}">
+                <div class="pk-res">
+                  <sc-for list="{{pkRes}}" as="r"><button type="button" role="option" class="sr {{r.cls}}" onClick="{{r.pick}}"><b>{{r.a}}<mark>{{r.m}}</mark>{{r.z}}</b><span>{{r.ctx}}</span></button></sc-for>
+                  <sc-if value="{{pkNone}}"><p class="en">맞는 곳이 없습니다 — 관서·읍·면·동 이름으로 찾아 보세요</p></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{pkNoQ}}">
+              <sc-if value="{{hasSido}}">
+                <div style="font-size:13.5px; color:var(--ink3); font-weight:500; padding:4px 12px 6px;">시도</div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px; padding:0 5px 8px; border-bottom:1px solid var(--border); margin-bottom:6px; max-width:330px;">
+                  <sc-for list="{{sidoList}}" as="sd">
+                    <div onClick="{{sd.pick}}" style="padding:6px 8px; border-radius:8px; cursor:pointer; font-size:13.5px; font-weight:700; white-space:nowrap; background:{{sd.bg}}; color:{{sd.fg}}; border:1px solid {{sd.bd}};">{{sd.label}}</div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{hasScopes}}">
+                <div style="font-size:13.5px; color:var(--ink3); font-weight:500; padding:4px 12px 6px;">권역</div>
+                <div style="display:flex; gap:5px; padding:0 5px 8px; border-bottom:1px solid var(--border); margin-bottom:6px;">
+                  <sc-for list="{{scopeList}}" as="g">
+                    <div onClick="{{g.pick}}" style="flex:1; text-align:center; padding:8px 4px; border-radius:8px; cursor:pointer; font-size:14.5px; font-weight:700; white-space:nowrap; background:{{g.bg}}; color:{{g.fg}}; border:1px solid {{g.bd}};">{{g.label}}</div>
+                  </sc-for>
+                </div>
+              </sc-if>
+                <button type="button" role="option" class="ea {{wideOn}}" onClick="{{pickWide}}">충청북도 전체</button>
+                <div class="eg"><sc-for list="{{stationList2}}" as="s"><button type="button" role="option" class="{{s.cls}}" onClick="{{s.pick}}">{{s.name}}</button></sc-for></div>
+              </sc-if>
+            </div>
+          </sc-if>
+      </span><button class="locT" type="button" onClick="{{locMe}}" title="내 위치로 관서 찾기" aria-label="내 위치"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></button></span>
+      <div class="jb2" style="grid-template-columns:{{bannerCols}};">
+        <div class="jbx" style="background:{{jbWarnBg}};">
+          <span class="jtag" style="color:{{warnTagFg}}; background:{{warnTagBg}};">{{warnTagName}}</span>
+          <span class="jtx"><sc-for list="{{warnSegs}}" as="g"><span style="{{g.st}}">{{g.t}}</span></sc-for></span>   <!-- 고른 관서 시·군은 진하게·밑줄(warnSegs) -->
+        </div>
+        <div class="jbx" style="background:{{jbObsBg}};">
+          <span class="jtag" style="color:{{obsTagFg}}; background:{{obsTagBg}};">{{obsTag}}</span>
+          <div class="jtx2"><span class="jtx">{{obsText}}</span><sc-if value="{{jbHasSub}}"><span class="jsub">{{obsSub}}</span></sc-if></div>
+        </div>
+      </div>
+    </div>
     <!-- ── ⓪ 태풍 — 호우·태풍 탭에서, 진행 중일 때만 나타난다 (끝난 태풍이 남아 있으면 그게 오정보) ── -->
     <sc-if value="{{hasTyphoon}}">
       <div style="background:var(--surface); border:2px solid {{typBorder}}; border-radius:16px; box-shadow:var(--sh2); padding:16px 16px;">
         {{typhoonBody}}
       </div>
     </sc-if>
-
-    <!-- ── ① 위험 배너 — 공식특보 / 실측·예보 최다를 절대 섞지 않는다 ── -->
-    <div style="display:grid; grid-template-columns:{{bannerCols}}; gap:12px;">
-      <div style="background:{{warnBg}}; border:1px solid {{warnBorder}}; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
-        <span style="font-size:13.5px; font-weight:500; color:{{warnTagFg}}; background:{{warnTagBg}}; padding:3px 8px; border-radius:6px; white-space:nowrap;">공식특보</span>
-        <span style="font-size:14.5px; font-weight:500; color:var(--ink); line-height:1.4;">{{warnText}}</span>
-      </div>
-      <div style="background:{{obsBg}}; border:1px solid {{obsBorder}}; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px;">
-        <span style="font-size:13.5px; font-weight:500; color:{{obsTagFg}}; background:{{obsTagBg}}; padding:3px 8px; border-radius:6px; white-space:nowrap;">{{obsTag}}</span>
-        <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
-          <span style="font-size:14.5px; font-weight:500; color:var(--ink); line-height:1.4;">{{obsText}}</span>
-          <span style="font-size:13.5px; color:var(--ink2); line-height:1.4;">{{obsSub}}</span>
-        </div>
-      </div>
-    </div>
-    <!-- 특보 기준 설명 — 평소엔 접어 두고 '기준 보기'로 펼친다(2026-11-20 — 매번 세 줄을 차지했다) -->
-    <details class="dz-note"><summary>ⓘ 기준 보기</summary><div>{{noteTxt}}</div></details>
 
     <!-- ── ② 관서별 순위 (핵심) — 호우=실측 강수량, 대설·한파=예상 적설·최저기온·체감 ── -->
     <div style="order:{{rankOrder}}; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--sh2); padding:16px 16px;">
@@ -230,9 +341,9 @@ window.cbDemoTimes = function(list){
           </sc-for>
         </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; flex-direction:column; gap:0; border-top:1px solid var(--border);">
         <sc-for list="{{rankRows}}" as="r">
-          <div onClick="{{r.go}}" title="누르면 이 관서 화면으로" style="display:grid; grid-template-columns:70px 1fr 78px; align-items:center; gap:12px; padding:8px 8px; border-radius:10px; background:{{r.rowBg}}; border:1px solid {{r.rowBd}}; cursor:pointer;" style-hover="filter:brightness(.97)">
+          <div onClick="{{r.go}}" title="누르면 이 관서 화면으로" style="display:grid; grid-template-columns:70px 1fr 78px; align-items:center; gap:12px; height:34px; box-sizing:border-box; padding:0 8px; border-radius:0; background:{{r.rowBg}}; border:0; border-bottom:1px solid var(--border); cursor:pointer;" style-hover="filter:brightness(.97)">
             <div style="display:flex; align-items:center; gap:5px;">
               <span style="font-size:13.5px; font-weight:{{r.nameW}}; color:{{r.nameColor}};">{{r.name}}</span>
             </div>
@@ -255,6 +366,8 @@ window.cbDemoTimes = function(list){
       {{rankLegend}}
     </div>
 
+    <!-- 특보 기준 설명 — 평소엔 접어 두고 '기준 보기'로 펼친다(2026-11-20 — 매번 세 줄을 차지했다) -->
+    <details class="dz-note" style="order:{{rankOrder}};"><summary>ⓘ 기준 보기</summary><div>{{noteTxt}}</div></details>
     <!-- ── ③ 우리 관할 세 장 — 호우: 지금·6시간 예측·강풍 / 대설·한파: 지금·결빙 위험·한파 ── -->
     <div style="order:{{midOrder}}; display:grid; grid-template-columns:{{midCols}}; gap:12px;">
       <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--sh2); padding:16px 16px; min-width:0;">
@@ -433,7 +546,25 @@ class Component extends DCLogic {
   goStation(name){ if(!name) return; this.setMyStation(name); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }
   withGo(rows){ const nos=(rows||[]).some(r=>r.subS) ? '' : 'nos';   // 휴대폰: 단계 이름이 하나도 없는 그래프는 설명 칸을 빼고 막대를 길게
     return (rows||[]).map(r=>Object.assign({}, r, { rsCls:nos, go:()=>this.goStation(r.name), barL:r.barL||'0%', trackBg:r.trackBg||'var(--surface3)', subS:r.subS||'', subSColor:r.subSColor||'var(--ink3)' })); }
-  toggleStationPicker(){ this.setState({stationPickerOpen:!this.state.stationPickerOpen}); }
+  /* (2026-12-26) — 관서 목록 맨 위 이름 검색(종합과 같은 칸 · cbPlaceSearch). PC 는 목록을 열면 바로 입력 칸에. ↑↓ · Enter · Esc */
+  toggleStationPicker(){ const open = !this.state.stationPickerOpen; this.setState({stationPickerOpen:open, pkQ:'', pkAct:0});
+    if (open && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(()=>{ const i = [].slice.call(document.querySelectorAll('.jpk .pks')).filter(x=>x.offsetParent)[0]; if (i) { try { i.focus({preventScroll:true}); } catch(e){ i.focus(); } } }, 30); }   // 묶음이 두 벌(PC 띠 · 휴대폰 윗줄) — 보이는 칸에
+  pkView(st){ const q = String(st.pkQ||'').trim(), hits = (q && window.cbPlaceSearch) ? cbPlaceSearch(q, {max:12}) : [];
+    return { pkHasQ: !!q, pkNoQ: !q, pkNone: !!q && !hits.length,
+      pkRes: hits.map((x, i)=>{ const h = window.cbPlaceHL ? cbPlaceHL(x.n, q) : {a:x.n, m:'', z:''};
+        return { a:h.a, m:h.m, z:h.z, ctx:(window.cbPlaceCtx ? cbPlaceCtx(x, true) : ''), cls:(i===(st.pkAct||0) ? 'on' : ''), pick:()=>this.pickPlace(x) }; }),
+      pkInput: (e)=>this.setState({pkQ:e.target.value, pkAct:0}),
+      pkKey: (e)=>this.pkKey(e, hits) }; }
+  pkKey(e, hits){ const k = e.key;
+    if ((k === 'ArrowDown' || k === 'ArrowUp') && hits.length) { e.preventDefault(); const n = hits.length; this.setState({pkAct:((this.state.pkAct||0) + (k === 'ArrowDown' ? 1 : n - 1)) % n}); }
+    else if (k === 'Enter') { e.preventDefault(); const x = hits[this.state.pkAct||0] || hits[0]; if (x) this.pickPlace(x); }
+    else if (k === 'Escape') { if (e.target.value) { e.target.value = ''; this.setState({pkQ:'', pkAct:0}); } else this.setState({stationPickerOpen:false}); } }
+  /* 검색에서 고르기 — 관서·구는 그 관서, 읍·면·동은 그 읍·면·동의 관서(이 화면은 관서 단위) */
+  pickPlace(x){ if (!x) return; this.setState({pkQ:'', pkAct:0}); this.setMyStation(x.o); }
+  /* 내 위치 → 관서(종합 📍 와 같은 계산 · cbLocStation). PC 는 GPS 가 없어 틀릴 수 있다고 알린다 */
+  locMe(){ if (!window.cbLocStation) return; if (window.cbPlaceMsg) cbPlaceMsg('내 위치를 찾는 중…');
+    cbLocStation((n)=>{ this.setMyStation(n); if (window.cbPlaceMsg) cbPlaceMsg(n + ' 관서로 바꿨습니다' + ((window.matchMedia && matchMedia('(pointer:fine)').matches) ? ' · PC는 GPS가 없어 실제 위치와 다를 수 있습니다' : '')); },
+      (m)=>{ if (window.cbPlaceMsg) cbPlaceMsg(m); }); }
 
   /* 새 특보·예비특보·재난문자·댐 방류 급증 알림(alerts.js) — 자료가 바뀔 때만. 본 것 기억은 종합 현황과 함께(page:'main') — 종합에서 본 알림을 재해에서 다시 띄우지 않는다.
      시연 중이면 시연 상황으로만 비교하고 기억하지 않는다 */
@@ -793,8 +924,8 @@ class Component extends DCLogic {
     const warns = this.mineWarns(d, me).filter(w=>/호우|태풍/.test(w.type||''));
     const sev = warns.filter(w=>w.level==='severe').length>0;
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
-      : '발효 중인 호우특보 없음';
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
+      : '발효 중인 특보 없음';   // 이름표가 '호우·태풍 특보'
     const prelimRain = (d.prelim||[]).filter(p=>/호우|태풍/.test(p.type||''));
     const warnText2 = (!warns.length && prelimRain.length) ? ('예비특보 ' + prelimRain.map(p=>p.type).join('·')) : warnText;
 
@@ -863,7 +994,7 @@ class Component extends DCLogic {
         barColor: (r.v===null ? 'var(--border2)' : this.fill(lv.c)),
         sub: sub,
         subS: (r.a.ok ? '' : '자료없음'),
-        rowBg: (isMine ? 'var(--brandSoft)' : (lv.k>=3 ? lv.bg : 'transparent')),
+        rowBg: (isMine ? 'var(--brandSoft)' : 'transparent'),
         rowBd: (isMine ? 'var(--brand)' : 'transparent'),
         nameW: (isMine ? 900 : 700),
         nameColor: (isMine ? 'var(--brand)' : 'var(--ink)')
@@ -916,9 +1047,13 @@ class Component extends DCLogic {
       footB: '관서 강수량은 대표 기상 관측소 값입니다. 관할 다른 지점 값은 종합 현황 상세 지도의 ▲ 에 마우스를 올리면 보입니다',
       clockTime, myStation,
       updatedHm: ((d.updated||'').match(/(\d\d:\d\d)/)||['','--:--'])[1],
-      stationLabel: isWide ? '선택' : myStation,
+      jm: this.jmStage(d),
+      stationLabel: isWide ? '관서 선택' : myStation, stationLabelS: isWide ? '관서' : myStation, wideOn: isWide ? 'on' : '',
+      stationList2: stations.map(s=>({ name:s.name, cls:(s.name===myStation?'on':''), pick:()=>this.setMyStation(s.name) })),
+      ...this.pkView(st),
+      locMe: ()=>this.locMe(),
       pickWide: ()=>this.setMyStation(WIDE),
-      homeCls: isWide ? 'on' : '', selCls: isWide ? '' : 'on',   /* 볼 범위 — 지금 보는 쪽이 흰 칸 */
+      homeCls: isWide ? 'on' : '', selCls: isWide ? 'ph' : '',   /* 안 고른 관서 칸은 회색 글자(종합과 같은 묶음) */
       updatedTxt:(d.updated||'--').replace(/:\d\d$/,''),
       // 관서 선택
       hasSido:!!(((window.REGION_CONF||{}).sidoList||[]).length),
@@ -972,12 +1107,12 @@ class Component extends DCLogic {
         return (t && (t.eff==='1'||t.eff==='2')) ? 'var(--severe)' : 'var(--warn)'; })(),
       typhoonBody: this.typhoonBody(d),
       // 배너
-      warnText: warnText2,
+      warnText: warnText2, warnSegs: this.warnSegs(warns, warnText2, myStation),
       warnBg: (warns.length ? (sev?'var(--severeSoft)':'var(--warnSoft)') : 'var(--surface)'),
       warnBorder: (warns.length ? (sev?'var(--severe)':'var(--warn)') : 'var(--border)'),
-      warnTagBg: (warns.length ? (sev?'var(--severe)':'var(--warn)') : 'var(--ink3)'), warnTagFg: (warns.length ? 'var(--tagOn)' : '#fff'),
+      warnTagBg: cbSolid(warns.length ? (sev?'var(--severe)':'var(--warn)') : 'var(--ink3)'), warnTagFg: '#fff',
       obsText, obsSub, obsBg:(obsLv.k>=2?obsLv.bg:'var(--surface)'),
-      obsBorder:(obsLv.k>=2?this.fill(obsLv.c):'var(--border)'), obsTagBg:(obsLv.k>=2?obsLv.c:'var(--ink3)'), obsTagFg:(obsLv.k>=2?'var(--tagOn)':'#fff'),
+      obsBorder:(obsLv.k>=2?this.fill(obsLv.c):'var(--border)'), obsTagBg:cbSolid(obsLv.k>=2?obsLv.c:'var(--ink3)'), obsTagFg:'#fff',
       // 랭킹
       rankLegend: null, rankChart: null,
       rankTabs, rankRows: this.withGo(rankRows), rankEmpty: rankRows.length===0,
@@ -995,8 +1130,10 @@ class Component extends DCLogic {
       radarAge: this.ageTxt(radarMin) + (radarMin!==null && radarMin<30 ? ' 관측' : ' 관측 ⚠'),
       radarAgeColor: this.ageColor(radarMin, 30),
       /* '1분 전 자료'만 쓰면 특보가 1분 전에 난 것처럼 읽혀(2026-11-12) → 발효 건수를 앞에, 시각은 '그림 갱신'으로 */
-      warnImgAge: (function(self){ var seen={}, n=(d.warnings||[]).filter(function(w){ var k=(w.type||'')+'|'+String(w.area||'').replace(/(시|군)$/,''); if(seen[k]) return false; seen[k]=1; return true; }).length;
-        return (n ? '발효 특보 '+n+'건' : '발효 특보 없음') + ' · 그림 ' + self.ageTxt(warnImgMin) + ' 갱신'; })(this),
+      /* 숫자는 종합·상황실 위 칸과 같은 '특보 시·군 n / 11'(stage.js cntAll, 2026-12-26). 예전엔 자료 줄을 '종류|지역 글'로만 겹침을 빼고 세서,
+         출처 두 곳(특보현황 글·API 허브)의 같은 한파주의보가 따로 세져 '발효 특보 12건'처럼 뜻 없는 숫자가 나왔다 */
+      warnImgAge: (function(self){ var o = self.offCnt(d, stations), n = o.n;   /* 특보 관서 n / 12 — 종합·상황판과 같은 수(2026-12-27) */
+        return (n ? '특보 관서 '+n+' / '+o.of : '발효 특보 없음') + ' · 그림 ' + self.ageTxt(warnImgMin) + ' 갱신'; })(this),
       warnImgAgeColor: (warnImgMin!==null && warnImgMin>60) ? this.ageColor(warnImgMin, 20) : ((d.warnings||[]).length ? 'var(--warn)' : 'var(--ink3)'),
       warnImgSrc: 'images/kma_warn.png'+(((ki.wrn||{}).ts)?('?v='+encodeURIComponent(ki.wrn.ts)):''),
       wrnUrl,
@@ -1006,6 +1143,21 @@ class Component extends DCLogic {
     };
     const res = isRain ? out : Object.assign(out, mode==='fire' ? this.fireVals(d, me, myStation, stations, wide) : mode==='heat' ? this.heatVals(d, me, myStation, stations, wide) : this.snowVals(d, me, myStation, stations, wide));
     res.cardName = cardName;
+    /* (2026-12-26) — 재해 메뉴(띠 위 탭 줄): 종류 이름 옆 작은 이름표 = 그 종류 지금 특보(고른 범위 — 충북 전체면 충북, 관서면 그 관서 · 아래 공식특보 칸과 같은 특보).
+       가장 높은 것 하나(경보 먼저)만 — 나머지는 마우스를 올리면. 경보 빨강 · 주의보 주황 · 예비특보 파랑, 없으면 비움. 띠 안 공식특보·최다 칸은 특보가 없을 때도 옅은 회색 바탕 */
+    const JRX = {rain:/호우|태풍/, snow:/대설|한파/, heat:/폭염/, fire:/건조|강풍/}, jmw = this.mineWarns(d, me);
+    res.jtabs = (res.modeTabs||[]).map(t=>{ const rx = JRX[t.k] || /(?!)/, ws = jmw.filter(w=>rx.test(w.type||'')),
+        ty = ws.map(w=>w.type||'').filter((x,i,a)=>x && a.indexOf(x)===i), bo = ty.filter(x=>/경보/.test(x)),
+        sv = bo.length>0 || ws.some(w=>w.level==='severe'),
+        pre = (d.prelim||[]).filter(p=>rx.test(p.type||'') && (t.k==='rain' || (p.north||0)>0));
+      return Object.assign({}, t, { sel:(t.cls==='on' ? 'true' : 'false'), cur:(t.cls==='on' ? 'cur' : ''),
+        bt: ty.length ? (bo[0]||ty[0]) : (pre.length ? '예비특보' : ''),
+        tip: (t.title||t.name||'') + (ty.length ? ' · 지금 ' + ty.join(', ') : (pre.length ? ' · 예비특보 있음' : '')),
+        stc: ty.length ? (sv ? 'cs' : 'cw') : (pre.length ? 'cb' : 'z') }); });
+    res.warnTagName = ({rain:'호우·태풍 특보', snow:'대설·한파 특보', heat:'폭염 특보', fire:'건조·강풍 특보'})[mode] || '공식특보';   // 지금 보는 종류(PC 는 탭 줄이 없다)
+    res.jbWarnBg = res.warnBg==='var(--surface)' ? 'var(--surface2)' : res.warnBg;
+    res.jbObsBg = res.obsBg==='var(--surface)' ? 'var(--surface2)' : res.obsBg;
+    res.jbHasSub = !!res.obsSub;
     if(rep){
       res.c1Title = cardName+' 지금';
       res.c1Sub = '도내 '+rep.why;
@@ -1092,11 +1244,11 @@ class Component extends DCLogic {
       const isMine=r.s.name===myStation, lvA=this.coldLevel(r.low), lvB=this.coldLevel(r.morn);
       const hasA=r.low!==null, hasB=r.morn!==null, top=Math.max(hasA?lvA.k:0, hasB?lvB.k:0);
       const tint=top>=3 ? (lvB.k>=lvA.k ? lvB.bg : lvA.bg) : 'transparent';
-      const dotB=lvB.k>=2 ? lvB.c : 'var(--brand)';
+      const dotB=lvB.k>=2 ? lvB.c : 'var(--ink4)';   // 크게 안 추우면 옅은 회색 점 — 추울수록 파랑이 진해진다(2026-12-27)
       const gap=(hasA&&hasB) ? r.morn-r.low : null;
       const tip=r.s.name+' · 오늘 최저 '+(hasA?this.deg(r.low)+'℃':'자료 없음')+' · '+mornLabel+' '+(hasB?this.deg(r.morn)+'℃':'자료 없음')
         +(hasB&&lvB.t?' ('+lvB.t+')':'')+(gap===null||gap===0?'':' · '+Math.abs(gap)+'℃ '+(gap<0?'낮음':'높음'));
-      return R('div',{key:r.s.name, title:tip+' · 누르면 이 관서 화면으로', onClick:()=>this.goStation(r.s.name), style:{cursor:'pointer', display:'grid', gridTemplateColumns:cols, gap:'12px', alignItems:'center', height:'34px', padding:'0 8px', borderRadius:'10px', background:(isMine?'var(--brandSoft)':tint), border:'1px solid '+(isMine?'var(--brand)':'transparent')}},
+      return R('div',{key:r.s.name, title:tip+' · 누르면 이 관서 화면으로', onClick:()=>this.goStation(r.s.name), style:{cursor:'pointer', display:'grid', gridTemplateColumns:cols, gap:'12px', alignItems:'center', height:'34px', boxSizing:'border-box', padding:'0 8px', borderRadius:0, background:(isMine?'var(--brandSoft)':'transparent'), borderBottom:'1px solid var(--border)'}},
         R('span',{style:{fontSize:'13.5px', fontWeight:(isMine?900:700), color:(isMine?'var(--brand)':'var(--ink)'), whiteSpace:'nowrap'}}, r.s.name),
         R('div',{style:{position:'relative', height:'100%', margin:'0 12px'}},
           ticks.map(t=>R('div',{key:t, style:{position:'absolute', left:x(t)+'%', top:'-1px', bottom:'-1px', width:'1px', background:(t===0?'var(--ink3)':'var(--border)')}})),
@@ -1106,7 +1258,7 @@ class Component extends DCLogic {
         R('span',{style:{textAlign:'right', fontSize:'14.5px', fontWeight:500, color:'var(--ink2)', fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap'}}, hasA?this.deg(r.low)+'℃':'—'),
         R('span',{style:{textAlign:'right', fontSize:'15px', fontWeight:700, color:'var(--ink)', fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap'}}, hasB?this.deg(r.morn)+'℃':'—'));
     });
-    return R('div',null, head, body);
+    return R('div',null, head, R('div',{style:{borderTop:'1px solid var(--border)'}}, body));
   }
   legendBody(){
     const R=React.createElement;
@@ -1168,7 +1320,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(lv.c), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.mm(a.rn60)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, 'mm/h'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:lv.c, padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       row('15분', this.mm(a.rn15), 'mm'),
       row('12시간', this.mm(a.rn12h), 'mm'),
       row('오늘 누적', this.mm(a.rnday), 'mm'),
@@ -1269,7 +1421,7 @@ class Component extends DCLogic {
       list.map((t,i)=>{
         const n=t.now||{}, st=this.typStrength(n.ws);
         const near = (t.eff==='1'||t.eff==='2');
-        const chip=(txt,bg)=>R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:bg, padding:'3px 8px', borderRadius:'6px', whiteSpace:'nowrap'}}, txt);
+        const chip=(txt,bg)=>R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(bg), padding:'3px 8px', borderRadius:'6px', whiteSpace:'nowrap'}}, txt);
         const cell=(label,val)=>R('div',{style:{display:'flex', flexDirection:'column', gap:'2px'}},
           R('span',{style:{fontSize:'13.5px', color:'var(--ink3)'}}, label),
           R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink)', fontVariantNumeric:'tabular-nums'}}, val));
@@ -1390,7 +1542,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(lv.c), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.mm(w.wss)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, 'm/s'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:lv.c, padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       row('풍향', dir ? (dir+'풍') : '—'),
       row('10분 평균', this.mm(w.ws10) + (this.num(w.ws10)===null?'':' m/s')),
       (function(bf){ return bf
@@ -1432,7 +1584,7 @@ class Component extends DCLogic {
         R('div',{style:{display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap'}},
           R('span',{style:{fontSize:'15px', fontWeight:700, color:'var(--ink)'}}, x.name),
           R('span',{style:{fontSize:'13.5px', color:'var(--ink3)'}}, x.river),
-          R('span',{style:{marginLeft:'auto', fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:c, padding:'2px 8px', borderRadius:'999px'}}, x.label)),
+          R('span',{style:{marginLeft:'auto', fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(c), padding:'2px 8px', borderRadius:'999px'}}, x.label)),
         R('div',{style:{display:'flex', alignItems:'baseline', gap:'6px'}},
           R('span',{style:{fontSize:'13.5px', color:'var(--ink3)'}}, '총 방류량'),
           R('span',{style:{fontSize:'21px', fontWeight:700, color:(x.state==='normal'?'var(--ink)':c), fontVariantNumeric:'tabular-nums'}}, fmt(x.out)),
@@ -1550,24 +1702,30 @@ class Component extends DCLogic {
       return {h, k:0};
     });
   }
-  /* 공식 대설 기준 (기상청): 주의보 24시간 신적설 5cm↑ · 경보 20cm↑(산지 30cm↑) */
+  /* 공식 대설 기준 (기상청): 주의보 24시간 신적설 5cm↑ · 경보 20cm↑(산지 30cm↑).
+     색은 기온과 같은 파랑 3단계(2026-12-27): 1cm 미만 옅은 회색 · 1cm 이상 옅은 파랑 · 5cm 이상 중간 · 20cm 이상 가장 진한 파랑.
+     이름표는 숫자만(특보 이름 대신 기준 숫자). 1cm 미만은 값이 이미 '1cm 미만'이라 이름표를 붙이지 않는다 */
   snowLevel(v){
     const a=this.num(v);
-    if(a!==null && a>=20) return {t:'20cm 이상', c:'var(--severe)', bg:'var(--severeSoft)', k:4};   /* 특보 이름 대신 기준 숫자 */
-    if(a!==null && a>=5)  return {t:'5cm 이상', c:'var(--warn)',   bg:'var(--warnSoft)',   k:3};
-    if(a!==null && a>=1)  return {t:'적설',    c:'var(--caution)', bg:'var(--cautionSoft)', k:2};
-    if(a!==null && a>0)   return {t:'눈',      c:'var(--brand)',  bg:'transparent', k:1};
+    if(a!==null && a>=20) return {t:'20cm 이상', c:'var(--cold3)', bg:'var(--bluebg)', on:'#fff',    k:4};
+    if(a!==null && a>=5)  return {t:'5cm 이상',  c:'var(--cold2)', bg:'var(--bluebg)', on:'#0b1220', k:3};
+    if(a!==null && a>=1)  return {t:'1cm 이상',  c:'var(--cold1)', bg:'var(--bluebg)', on:'#0b1220', k:2};
+    if(a!==null && a>0)   return {t:'',          c:'var(--ink4)',  bg:'transparent', k:1};
     return {t:'', c:'var(--ink3)', bg:'transparent', k:0};
   }
   /* 한파 — 공식 기준 중 숫자로 볼 수 있는 '아침 최저 −12℃(주의보)·−15℃(경보)'의 문턱만 쓴다.
      2일 지속·평년 대비 조건은 이 자료로 판정할 수 없어서 특보 이름 대신 기온 문턱 그대로 표시한다
-     ('주의보급'은 실제 특보로 오해했다 — 상황실과 같게, 2026-11-18). */
+     ('주의보급'은 실제 특보로 오해했다 — 상황실과 같게, 2026-11-18).
+     색은 파랑 3단계(2026-12-27 사용자 결정, 상황실 계절 감시 칸과 같은 차례): 크게 안 추우면 기본 회색 · −5℃ 이하 옅은 파랑 ·
+     −12℃ 이하 중간 파랑 · −15℃ 이하 가장 진한 파랑(site.css --cold1~3). 추위는 파랑으로만 — 예전 노랑 강추위·주황·빨강은 뺐다.
+     영하·영상은 막대 방향과 숫자가 이미 알려 준다. 영상에 빨강은 쓰지 않는다(빨강 = 경보). −5℃ 는 기상청 기준이 아니다.
+     on = 이름표 글자색(옅은 파랑 바탕엔 흰 글자가 안 읽혀 진한 글자).
+     이름표는 세 단계 모두 숫자만 — '강추위'만 이름이 있으면 −12·−15℃ 는 뭐냐는 말을 들었다(2026-12-27) */
   coldLevel(v){
     const a=this.num(v);
-    if(a!==null && a<=-15) return {t:'−15℃ 이하', c:'var(--severe)', bg:'var(--severeSoft)', k:4};
-    if(a!==null && a<=-12) return {t:'−12℃ 이하', c:'var(--warn)',   bg:'var(--warnSoft)',   k:3};
-    if(a!==null && a<=-5)  return {t:'강추위',  c:'var(--caution)', bg:'var(--cautionSoft)', k:2};
-    if(a!==null && a<=0)   return {t:'영하',    c:'var(--brand)',  bg:'transparent', k:1};
+    if(a!==null && a<=-15) return {t:'−15℃ 이하', c:'var(--cold3)', bg:'var(--bluebg)', on:'#fff',    k:4};
+    if(a!==null && a<=-12) return {t:'−12℃ 이하', c:'var(--cold2)', bg:'var(--bluebg)', on:'#0b1220', k:3};
+    if(a!==null && a<=-5)  return {t:'−5℃ 이하',  c:'var(--cold1)', bg:'var(--bluebg)', on:'#0b1220', k:2};
     return {t:'', c:'var(--ink3)', bg:'transparent', k:0};
   }
   tempColor(t){ const v=this.num(t); return v===null ? 'var(--ink3)' : (v<=-12 ? 'var(--warn)' : v<=0 ? 'var(--brand)' : 'var(--ink2)'); }
@@ -1581,11 +1739,12 @@ class Component extends DCLogic {
     const sev = warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const prelimHit = (d.prelim||[]).filter(p=>RX.test(p.type||'') && (p.north||0)>0);
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (prelimHit.length
           ? prelimHit.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ')
-          : '발효 중인 대설·한파특보 없음');
-    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'caution' : '');
+          : '발효 중인 특보 없음');   // 이름표가 '대설·한파 특보'
+    /* 띠 색 — 특보 등급 하나(2026-12-26, 종합·상황실과 같게): 경보 빨강 · 주의보 주황(한파도) · 예비특보 파랑 */
+    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'brand' : '');
 
     // ── 위험 배너 ②예보 최다 — 눈이 오면 적설 최다, 아니면 가장 추운 곳 ──
     const rowsAll = stations.map(s=>{ const m=this.morningLow(s); return { s, snow:this.snowSum(s), low:this.num(s.tmin), feel:this.minOf(s,'feels'), morn:m.t, mornNext:m.tomorrow }; });
@@ -1625,28 +1784,39 @@ class Component extends DCLogic {
       return (lvK(y)-lvK(x)) || (key==='snow' ? (y-x) : (x-y)); });
     const vals = rows.map(val).filter(v=>v!==null);
     const maxSnow = Math.max(1, ...rows.map(r=>r.snow));
-    // 기온 막대는 0℃ 를 가운데 두고 영하는 왼쪽·영상은 오른쪽으로 뻗는다 — 한쪽 방향 '추운 만큼' 막대는
-    // 영상 날에 가장 긴 막대가 가장 더운 곳으로 읽혔다(2026-11-18). 끝 = 가장 큰 절댓값
-    const absEnd = Math.max(1, ...vals.map(v=>Math.abs(v)));
+    // 기온 막대는 0℃ 에서 영하는 왼쪽·영상은 오른쪽으로 뻗는다 — 한쪽 방향 '추운 만큼' 막대는
+    // 영상 날에 가장 긴 막대가 가장 더운 곳으로 읽혔다(2026-11-18).
+    // 0℃ 자리는 값 범위대로 옮긴다(2026-12-27) — 가운데 고정이면 전부 영하인 날 오른쪽 절반이 비었다.
+    // 전부 영하면 오른쪽 끝, 전부 영상이면 왼쪽 끝, 섞이면 그 비율 자리. 0℃ 에서 가장 먼 값이 칸 끝까지 닿는다
+    const tLo = Math.min(0, ...vals), tHi = Math.max(0, ...vals), tSpan = Math.max(1, tHi - tLo);
+    const zero = -tLo / tSpan * 100;   // 0℃ 자리(막대 칸 왼쪽에서 %)
+    const pc = n => (+n.toFixed(1))+'%';
+    // 0℃ 세로선은 영하·영상이 섞일 때만 — 끝에 오면 막대가 시작하는 칸 끝이 곧 0℃
+    const zeroTrack = (zero>0 && zero<100)
+      ? 'linear-gradient(to right, var(--surface3) calc('+pc(zero)+' - 1px), var(--ink3) calc('+pc(zero)+' - 1px), var(--ink3) calc('+pc(zero)+' + 1px), var(--surface3) calc('+pc(zero)+' + 1px))'
+      : '';
+    const zeroNote = zero>=100 ? '오른쪽 끝이 0℃ · 길수록 추움' : zero<=0 ? '왼쪽 끝이 0℃ · 길수록 따뜻함' : '세로선이 0℃ · 왼쪽 영하 · 오른쪽 영상 · 길수록 0℃에서 멂';
     const rankRows = rows.map(r=>{
       const v = val(r), isMine = r.s.name===myStation;
       const lv = key==='snow' ? this.snowLevel(v) : this.coldLevel(v);
-      const half = (v===null || key==='snow') ? 0 : Math.max(1.5, Math.round(Math.abs(v)/absEnd*50));
-      const pct = v===null ? 0 : (key==='snow' ? (v>0 ? Math.max(3, Math.round(v/maxSnow*100)) : 0) : half);
+      const bw = (v===null || key==='snow') ? 0 : Math.max(1.5, Math.abs(v)/tSpan*100);   // 기온 막대 길이(%)
+      const pct = v===null ? 0 : (key==='snow' ? (v>0 ? Math.max(3, Math.round(v/maxSnow*100)) : 0) : bw);
       const sub = key==='snow'
         ? ((r.snow>0 && lv.t ? lv.t+' · ' : '') + '오늘 최저 '+this.deg(r.low)+'℃')
-        : (key==='low' ? ('24시간 최저 체감 '+this.deg(r.feel)+'℃') : ('오늘 최저 '+this.deg(r.low)+'℃')) + (lv.t ? ' · '+lv.t : '');
+        /* 기온 탭 설명엔 단계 이름표를 붙이지 않는다 — '오늘 최저 −14℃ · −5℃ 이하'처럼 오늘 최저의 단계로 읽혔다(단계는 이 줄 값의 것, 막대 색이 말한다) */
+        : (key==='low' ? ('24시간 최저 체감 '+this.deg(r.feel)+'℃') : ('오늘 최저 '+this.deg(r.low)+'℃'));
       return {
         name: r.s.name,
         valTxt: (v===null ? '—' : (key==='snow' ? this.cm(v) : this.deg(v)+'℃')),
-        valColor: (v===null ? 'var(--ink3)' : (lv.k ? this.ink(lv.c) : 'var(--ink2)')),
-        barW: pct+'%',
-        barL: (key==='snow' || v===null) ? '0%' : (v<0 ? (50-half)+'%' : '50%'),
-        barColor: (v===null ? 'var(--border2)' : (key!=='snow' && v>=0) ? 'var(--ink3)' : (lv.k ? this.fill(lv.c) : 'var(--ink3)')),
-        trackBg: key==='snow' ? '' : 'linear-gradient(to right, var(--surface3) calc(50% - 1px), var(--ink3) calc(50% - 1px), var(--ink3) calc(50% + 1px), var(--surface3) calc(50% + 1px))',
+        valColor: (v===null ? 'var(--ink3)' : (lv.k>=2 ? this.ink(lv.c) : 'var(--ink2)')),   // 1cm 미만 눈은 회색 글자(단계 아님)
+        barW: pc(pct),
+        barL: (key==='snow' || v===null) ? '0%' : pc(v<0 ? Math.max(0, zero-bw) : Math.min(zero, 100-bw)),
+        /* 크게 안 추운 기온 막대는 옅은 회색(ink4) — 진한 회색(ink3)은 옅은 파랑(−5℃)보다 무거워 덜 추운 곳이 더 눈에 띄었다(2026-12-27) */
+        barColor: (v===null ? 'var(--border2)' : (key!=='snow' && v>=0) ? 'var(--ink4)' : (lv.k ? this.fill(lv.c) : (key==='snow' ? 'var(--ink3)' : 'var(--ink4)'))),
+        trackBg: key==='snow' ? '' : zeroTrack,
         sub,
-        subS: (key==='snow' ? (r.snow>0 ? lv.t||'' : '') : (lv.t||'')), subSColor: (lv.k ? this.ink(lv.c) : 'var(--ink3)'),
-        rowBg: (isMine ? 'var(--brandSoft)' : (lv.k>=3 ? lv.bg : 'transparent')),
+        subS: (key==='snow' ? (r.snow>0 ? lv.t||'' : '') : (lv.t||'')), subSColor: (lv.k>=2 ? this.ink(lv.c) : 'var(--ink3)'),
+        rowBg: (isMine ? 'var(--brandSoft)' : 'transparent'),
         rowBd: (isMine ? 'var(--brand)' : 'transparent'),
         nameW: (isMine ? 900 : 700),
         nameColor: (isMine ? 'var(--brand)' : 'var(--ink)')
@@ -1661,12 +1831,13 @@ class Component extends DCLogic {
     }));
 
     const tone = k => k ? {bg:'var(--'+k+'Soft)', bd:'var(--'+k+')', tag:'var(--'+k+')'} : {bg:'var(--surface)', bd:'var(--border)', tag:'var(--ink3)'};
-    const wT = tone(warnTone), tT = tone(topLv.k>=4 ? 'severe' : topLv.k>=3 ? 'warn' : topLv.k>=2 ? 'caution' : '');
+    // 배너 색은 단계 색 — 적설 1cm 노랑·5cm 주황·20cm 빨강. 기온 단계(파랑 3단계)는 파랑 한 가지(특보 띠의 예비특보와 같은 파랑)
+    const wT = tone(warnTone), tT = tone(topLv.k>=2 ? (/--cold\d/.test(topLv.c) ? 'brand' : ({'var(--severe)':'severe', 'var(--warn)':'warn', 'var(--caution)':'caution'})[topLv.c]||'') : '');
     return {
       demoText: '▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (대설경보·한파주의보 상황 연습용)',
       hasTyphoon: false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
-      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:tT.tag, obsTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:cbSolid(wT.tag), warnTagFg:'#fff',
+      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:cbSolid(tT.tag), obsTagFg:'#fff',
       noteTxt: '※ 적설은 기상청 단기예보의 예상 신적설입니다(실측 적설이 아님). 대설주의보=24시간 신적설 5cm · 경보=20cm(산지 30cm) · 한파주의보=아침 최저 −12℃ 이하 2일 이상 또는 전날보다 10℃ 이상 하강 · 경보=−15℃ 이하 2일 이상 또는 15℃ 이상 하강',
       rankTip: (key==='snow' ? '기상청 단기예보의 앞으로 24시간 예상 신적설 합계입니다. 실측 적설이 아닙니다.' : key==='low' ? '오늘 최저기온 예보입니다. 날씨누리 값이 비면 기상청 단기예보를 씁니다. 빈 점이 오늘 최저, 찬 점이 날씨누리 시간별 예보의 다음 아침(3~9시) 최저입니다. 왼쪽일수록 춥습니다. 평소에는 오늘 최저가 낮은 순, 한파특보 중에는 다음 아침이 낮은 순입니다.' : '날씨누리 시간별 예보의 앞으로 24시간 중 가장 낮은 체감온도입니다. 실측이 아닙니다.'),
       c1Tip: '기온은 이 관서 대표 기상 관측소의 실측입니다.', c2Tip: '날씨누리 시간별 예보로 판단합니다. 앞으로 24시간 중 0도 이하이면서 앞뒤로 비·눈이 있는 시간을 결빙 위험으로 봅니다.',
@@ -1675,10 +1846,10 @@ class Component extends DCLogic {
       rankSrcTxt: (key==='snow' ? '기상청 단기예보 · 앞으로 24시간 신적설 합계' : key==='low' ? '날씨누리 · 기상청 단기예보' + (sortByMorn ? ' · '+mornLabel+' 추운 순' : '') : '날씨누리 시간별 예보 · 앞으로 24시간 중 가장 낮은 값'),
       rankChart: useChart ? this.rankDumbbell(rows, myStation, mornLabel) : null,
       rankLegend: useChart
-        ? this.rankLegend([['var(--ink2)','오늘 최저','ring'],['var(--brand)',mornLabel,'dot'],['var(--caution)','−5℃ 이하 강추위','dot'],['var(--warn)','−12℃ 이하','dot'],['var(--severe)','−15℃ 이하','dot']], '왼쪽일수록 추움')
+        ? this.rankLegend([['var(--ink2)','오늘 최저','ring'],['var(--ink4)',mornLabel,'dot'],['var(--cold1)','−5℃ 이하','dot'],['var(--cold2)','−12℃ 이하','dot'],['var(--cold3)','−15℃ 이하','dot']], '왼쪽일수록 추움')
         : key==='snow'
-        ? this.rankLegend([['var(--brand)','1cm 미만 눈'],['var(--caution)','1cm 이상'],['var(--warn)','5cm 이상'],['var(--severe)','20cm 이상']], '막대가 길수록 많음')
-        : this.rankLegend([['var(--ink3)','영상'],['var(--brand)','0℃ 이하 영하'],['var(--caution)','−5℃ 이하 강추위'],['var(--warn)','−12℃ 이하'],['var(--severe)','−15℃ 이하']], '가운데 세로선이 0℃ · 왼쪽 영하 · 오른쪽 영상 · 길수록 0℃에서 멂'),
+        ? this.rankLegend([['var(--ink4)','1cm 미만'],['var(--cold1)','1cm 이상'],['var(--cold2)','5cm 이상'],['var(--cold3)','20cm 이상']], '막대가 길수록 많음')
+        : this.rankLegend([['var(--ink4)','−5℃ 초과'],['var(--cold1)','−5℃ 이하'],['var(--cold2)','−12℃ 이하'],['var(--cold3)','−15℃ 이하']], zeroNote),
       rankTabs, rankRows: (useChart ? [] : this.withGo(rankRows)), rankEmpty: !stations.length, rankEmptyTxt: '예보 자료를 불러오는 중입니다.',
       midCols: wide ? 'minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)' : 'minmax(0,1fr)',
       c1Title: myStation+' 지금', c1Sub: '', c1Body: this.snowNowBody(me),
@@ -1710,10 +1881,10 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(this.tempColor(t)), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.deg(t)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, '℃'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:lv.c, padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:lv.on||'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       row('체감온도', this.deg(s.feels)+'℃', this.tempColor(s.feels)),
       row('지금 강수', pty, snowing ? 'var(--brand)' : null),
-      row('습도', (s.humid!=null? s.humid+'%' : '—')),
+      row('습도', (s.humid!=null? s.humid+'%'+(s.effHumid!=null ? ' · 실효 '+Math.round(s.effHumid)+'%' : '') : '—')),
       row('바람', (s.wind!=null? s.wind+' m/s' : '—')),
       row('오늘 최저 / 최고', this.deg(s.tmin)+' / '+this.deg(s.tmax)+'℃'),
       R('div',{style:{fontSize:'13.5px', color:'var(--ink3)', marginTop:'8px', lineHeight:1.6}},
@@ -1735,21 +1906,21 @@ class Component extends DCLogic {
     const head = ice.length
       ? {t:'블랙아이스·빙판 위험', c:'var(--severe)', bg:'var(--severeSoft)', sub:spans(2).join(', ')}
       : frost.length
-        ? {t:'서리·살얼음 가능', c:'var(--caution)', bg:'var(--cautionSoft)', sub:spans(1).join(', ')}
+        ? {t:'서리·살얼음 가능', c:'var(--warn)', bg:'var(--warnSoft)', sub:spans(1).join(', ')}
         : {t:'결빙 위험 시간 없음', c:'var(--safe)', bg:'var(--surface2)', sub:'앞으로 24시간 영하이면서 젖은 시간이 없습니다'};
     return R('div',null,
       R('div',{style:{background:head.bg, borderRadius:'12px', padding:'12px 12px', marginBottom:'12px'}},
         R('div',{style:{fontSize:'15px', fontWeight:700, color:head.c}}, head.t),
         R('div',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink)', marginTop:'4px', lineHeight:1.5}}, head.sub)),
-      // 24칸 띠 — 시간마다 색으로 (빨강 결빙 · 노랑 서리 · 회색 없음)
+      // 24칸 띠 — 시간마다 색으로 (빨강 결빙 · 주황 서리 · 회색 없음)
       R('div',{style:{display:'flex', gap:'2px'}},
         list.map((x,i)=>R('div',{key:i, title:(x.h.hour+' '+this.deg(x.h.temp)+'℃'), style:{flex:1, height:'18px', borderRadius:'4px',
-          background:(x.k===2?'var(--sevFill)':x.k===1?'var(--cautionFill)':'var(--surface3)')}}))),
+          background:(x.k===2?'var(--sevFill)':x.k===1?'var(--warnFill)':'var(--surface3)')}}))),
       R('div',{style:{display:'flex', justifyContent:'space-between', fontSize:'13.5px', color:'var(--ink3)', marginTop:'3px'}},
         R('span',null,(list[0]||{h:{}}).h.hour), R('span',null,(list[list.length-1]||{h:{}}).h.hour)),
       R('div',{style:{fontSize:'13.5px', color:'var(--ink3)', marginTop:'8px', lineHeight:1.55}},
         R('b',{style:{color:'var(--severe)'}},'빨강'),' 기온 0℃ 이하 + 앞 6시간 안에 비·눈 · ',
-        R('b',{style:{color:'var(--caution)'}},'노랑'),' 0℃ 이하 + 습도 90% 이상',
+        R('b',{style:{color:'var(--warn)'}},'주황'),' 0℃ 이하 + 습도 90% 이상',
         R('br'), '그늘진 도로·교량·고갯길은 표시된 시간이 지나도 얼어 있을 수 있습니다.'));
   }
 
@@ -1769,7 +1940,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(this.tempColor(low)), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, this.deg(low)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, '℃'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:lv.c, padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:lv.on||'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       drop!==null ? row('오늘 최저보다', (drop>0 ? drop+'℃ 낮음' : drop<0 ? (-drop)+'℃ 높음' : '같음'), (drop>=10 ? 'var(--warn)' : null)) : null,
       row('24시간 최저 체감', this.deg(feel)+'℃', this.tempColor(feel)),
       (drop!==null && drop>=10)
@@ -1801,9 +1972,10 @@ class Component extends DCLogic {
     const summary = total<=0
       ? ('앞으로 24시간 눈 예보 없음 · 오늘 최저 '+this.deg(low)+'℃')
       : ('앞으로 24시간 예상 적설 '+this.cm(total)+' · 눈 오는 시간 '+snowH+'시간 · 가장 많을 때 '+peakAt+' '+this.cm(peak)+' · 오늘 최저 '+this.deg(low)+'℃');
-    const col=v=> v>=3 ? 'var(--severe)' : v>=1 ? 'var(--warn)' : v>0 ? 'var(--brand)' : 'var(--border2)';
+    // 시간당 눈 막대 — 적설 순위와 같은 파랑 진하기(2026-12-27): 조금 옅은 파랑 · 1cm 이상 중간 · 3cm 이상 가장 진한 파랑
+    const col=v=> v>=3 ? 'var(--cold3)' : v>=1 ? 'var(--cold2)' : v>0 ? 'var(--cold1)' : 'var(--border2)';
     return R('div',null,
-      R('div',{style:{fontSize:'14.5px', fontWeight:500, color:(lv.k>=3?lv.c:'var(--ink2)'), marginBottom:'12px'}}, summary),
+      R('div',{style:{fontSize:'14.5px', fontWeight:500, color:(lv.k>=3?'var(--brand)':'var(--ink2)'), marginBottom:'12px'}}, summary),   /* 5cm 이상이면 파랑 글자(글자로 읽히는 파랑) */
       R('div',{style:{display:'flex', overflowX:'auto', paddingBottom:'8px'}},
         this.hourLabels([['시각',16],['적설 cm',16],['',66],['기온',16],['결빙',16]]),
         list.map((x,i)=>{
@@ -1817,10 +1989,8 @@ class Component extends DCLogic {
             R('div',{style:{width:'100%', height:'66px', display:'flex', alignItems:'flex-end', justifyContent:'center'}},
               R('div',{style:{width:'50%', maxWidth:'26px', minWidth:'16px', height:h+'px', background:this.fill(col(v)), borderRadius:'4px 4px 0 0'}})),
             R('span',{style:{fontSize:'13.5px', height:'16px', lineHeight:'16px', fontWeight:700, color:this.ink(this.tempColor(x.temp)), fontVariantNumeric:'tabular-nums'}}, this.deg(x.temp)+'°'),
-            R('span',{style:{fontSize:'13.5px', height:'16px', lineHeight:'16px', color:(k===2?'var(--severe)':'var(--caution)'), fontWeight:500}}, k===2?'결빙':k===1?'서리':''));
-        })),
-      R('div',{style:{fontSize:'13.5px', color:'var(--ink3)', marginTop:'4px', lineHeight:1.5}},
-        '기온이 파랑이면 영하입니다.'));
+            R('span',{style:{fontSize:'13.5px', height:'16px', lineHeight:'16px', color:(k===2?'var(--severe)':'var(--warn)'), fontWeight:500}}, k===2?'결빙':k===1?'서리':''));
+        })));   /* '기온이 파랑이면 영하입니다' 안내는 뺐다 — 기온 글자는 검정(영상은 회색)이라 맞지 않았다(2026-12-27) */
   }
 
   // ── 기상청 해설 (중기전망 기온·강수 + 기상정보 전문) ──────────
@@ -1895,11 +2065,11 @@ class Component extends DCLogic {
     const sev = warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const prelimHit = (d.prelim||[]).filter(p=>/폭염/.test(p.type||'') && (p.north||0)>0);
     const warnText = warns.length
-      ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
+      ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
       : (prelimHit.length
           ? prelimHit.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ')
-          : '발효 중인 폭염특보 없음');
-    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'caution' : '');
+          : '발효 중인 특보 없음');   // 이름표가 '폭염 특보'
+    const warnTone = warns.length ? (sev?'severe':'warn') : (prelimHit.length ? 'brand' : '');   // 경보 빨강 · 주의보 주황 · 예비특보 파랑
 
     // ── 위험 배너 ②예보 최고 체감 ──
     const rowsAll = stations.map(s=>{ const hi=this.num(s.tmax); return { s, feel:this.maxOf(s,'feels'), hi:(hi!==null ? hi : this.maxOf(s,'temp')), night:this.nightLow(s).t }; });
@@ -1952,8 +2122,8 @@ class Component extends DCLogic {
     return {
       demoText: '▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (폭염경보·열대야 상황 연습용)',
       hasTyphoon: false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
-      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:tT.tag, obsTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:cbSolid(wT.tag), warnTagFg:'#fff',
+      obsTag:topTag, obsText:topText, obsSub:topSub, obsBg:tT.bg, obsBorder:this.fill(tT.bd), obsTagBg:cbSolid(tT.tag), obsTagFg:'#fff',
       noteTxt: '※ 체감온도는 날씨누리 시간별 예보입니다(실측이 아님). 폭염주의보=일 최고 체감온도 33℃ 이상 2일 이상 지속 예상 · 경보=35℃ 이상 · 열대야=밤(18시~다음날 9시) 최저기온 25℃ 이상',
       rankTip: (key==='feel' ? '날씨누리 시간별 예보의 앞으로 24시간 중 가장 높은 체감온도입니다. 실측이 아닙니다.' : key==='hi' ? '오늘 최고기온 예보입니다. 날씨누리 값이 비면 시간별 예보의 최고를 씁니다.' : '날씨누리 시간별 예보로 본 다가오는 밤(18시~다음날 9시) 최저기온입니다. 25℃ 이상이면 열대야입니다.'),
       c1Tip: '기온은 이 관서 대표 기상 관측소의 실측입니다.', c2Tip: '날씨누리 시간별 예보의 체감온도로 봅니다. 폭염특보 기준인 33℃·35℃를 넘는 시간을 표시합니다.',
@@ -2148,12 +2318,43 @@ class Component extends DCLogic {
   ms(v){ const a=this.num(v); return a===null ? '—' : a.toFixed(1).replace(/\.0$/,'')+'m/s'; }
   // 산불위험예보 — 관서 이름(시군)으로 찾고, 없으면 같은 시(청주서부 → '청주')로
   // 특보 띠 — 충청북도를 고르면 도 전체, 관서를 고르면 그 관서에 걸린 특보만
+  /* 특보 지역 글 — 청주동부·서부는 '청주' 하나 · 2곳 이상이면 '(N개 시·군)'(stage.js cbAreaText — 종합·상황실과 같은 글) */
+  /* 윗줄 재대본 눈금 — 종합과 같은 계산(stage.js cbStage) */
+  jmStage(d){ const sg = window.cbStage ? window.cbStage(d.warnings||[], d.prelim||[], d.typhoon||[]) : {rank:0, big:'평상'};
+    const rk = Math.min(4, sg.rank||0), JC = ['gr','bl','am','or','rd'][rk];
+    return { cls: JC, big: (sg.big || '평상') + (rk >= 2 && sg.name ? ' ('+sg.name+')' : ''), up: rk > 0, rs: sg.reason || '',
+      open: () => { if (window.cbStagePop) window.cbStagePop(d); },   // 기준·현황 창(종합과 같은 창)
+      tip: '충북 재난안전대책본부(재대본) 비상단계 — 눌러서 단계 기준과 지금 현황 보기' + (sg.reason ? '\n지금: ' + sg.reason : ''),
+      segs: ['평상','준비','1','2','3'].map((t,k)=>({ t, c:(k<=rk?JC:''), e:(k===rk?JC:'') })) }; }
+  areaLabel(a){ return window.cbAreaText ? cbAreaText(a).label : String(a||''); }
+  /* 특보 띠 글 조각(2026-12-25) — 관서를 고르면 지역 중 그 관서 시·군을 진하게·밑줄(종합 목록·상황실과 같게). 충청북도를 고르면 꾸밈 없음.
+     돌려줌 = [{t, st}] — 꾸밈이 같은 이웃 조각은 하나로 합친다 */
+  warnSegs(warns, text, nm){
+    if(!warns.length || !window.cbAreaText) return [{t:text, st:''}];
+    const EM='font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;', out=[];
+    const put=(t,st)=>{ const z=out[out.length-1]; if(z && z.st===st) z.t+=t; else out.push({t, st}); };
+    warns.forEach((w,i)=>{ const at=cbAreaText(w.area);
+      put((i?' · ':'')+(w.type||'')+' ', '');
+      at.parts.forEach((o,j)=>{ if(j) put(', ', ''); put(o.text, (!this._wide && o.names.indexOf(nm)>=0) ? EM : ''); });
+      if(at.cnt) { put(' ', ''); put(at.cnt, 'white-space:nowrap;'); } });   // '(10개 시·군)'을 한 덩어리로(가운뎃점 뒤에서 끊기지 않게)
+    return out;
+  }
+  /* 특보 관서 수(2026-12-27) — 관서 12곳 기준, 관서마다 가장 높은 것 하나(경보 > 주의보 > 예비특보). 종합 띠·상황판 통계 칸과 같은 수 */
+  offCnt(d, stations){ const RC=window.REGION_CONF||{}, ADM=RC.admin||{}, base=n=>String(n||'').replace(/(시|군)$/,''), keep=this._wide; let w=0, a=0, p=0;
+    this._wide=false;
+    (stations||[]).forEach(s=>{ const ws=this.mineWarns(d, s);
+      if(ws.some(x=>String(x.type||'').indexOf('경보')>=0)) w++; else if(ws.length) a++;
+      else { const keys=[s.name, ADM[s.name]].filter(Boolean).map(base);
+        if((d.prelim||[]).some(g=>(g.items||[]).some(it=>{ const ar=String(it.area||''); return (it.north||it.north_match) && (keys.some(k=>ar.indexOf(k)>=0) || /^(충청북도|충북)\s*(\(|$)/.test(ar.trim())); }))) p++; } });
+    this._wide=keep; return { w, a, p, n:w+a+p, of:(stations||[]).length||12 }; }
   mineWarns(d, me){
     const RC=window.REGION_CONF||{}, base=n=>String(n||'').replace(/(시|군)$/,''), seen={};
-    const names=[me.name, me.sigun, (RC.admin||{})[me.name]].filter(Boolean).map(base);
-    const all=(d.warnings||[]).filter(w=>{ const k=w.type+'|'+base(w.area); if(seen[k]) return false; seen[k]=1; return true; });   // '영동'·'영동군' 두 줄을 한 줄로
+    const names=[me.name, (RC.admin||{})[me.name]].filter(Boolean).map(base);   // 별칭(sigun)은 특보에 쓰지 않는다(2026-12-27)
+    const src=window.cbWarnGroup ? cbWarnGroup(d.warnings||[]) : (d.warnings||[]);   // 중복 빼고 같은 특보·같은 시각은 한 줄로(stage.js — 종합·상황실과 같게)
+    const all=src.filter(w=>{ const k=w.type+'|'+base(w.area); if(seen[k]) return false; seen[k]=1; return true; });   // '영동'·'영동군' 두 줄을 한 줄로
     if(this._wide) return all;
     return all.filter(w=>String(w.area||'').split(/[,·\/()]/).some(p=>{ p=p.trim(); if(!p) return false;
+      if((RC.admin||{})[p]) return p===me.name;   // 관서 이름(청주동부·청주서부)이 그대로 오면 그 관서만
       return p.indexOf('전역')>=0 || (RC.wideNames||[]).indexOf(p)>=0 || names.indexOf(base(p))>=0; }));
   }
   fireGroupOf(d, s){
@@ -2166,7 +2367,7 @@ class Component extends DCLogic {
                   'var(--warn)':'var(--warnFill)', 'var(--danger)':'var(--sevFill)', 'var(--severe)':'var(--sevFill)'})[c] || c; }
   /* 글자색 — 단계 색(초록·파랑·노랑·주황·빨강)은 글자에선 막대·이름표와 다른 색으로 보여 검정으로 쓴다.
      색은 바로 옆 막대·점·이름표(그림용 색)가 말한다. 단계 색이 아닌 회색 등은 그대로 */
-  ink(c){ return this.fill(c)!==c ? 'var(--ink)' : c; }
+  ink(c){ return (this.fill(c)!==c || /--cold\d/.test(c)) ? 'var(--ink)' : c; }   // 기온 파랑 3단계도 단계 색
   /* 단계 점 — 글자 앞에 막대와 같은 색 동그라미 */
   dot(c){ return React.createElement('i',{style:{display:'inline-block', width:'10px', height:'10px', borderRadius:'50%', background:this.fill(c), marginRight:'6px', verticalAlign:'0', flex:'none'}}); }
   fireLvColor(l){ return l>=4 ? 'var(--severe)' : l>=3 ? 'var(--warn)' : l>=2 ? 'var(--fireY)' : 'var(--safe)'; }
@@ -2227,9 +2428,9 @@ class Component extends DCLogic {
     const warns=this.mineWarns(d, me).filter(w=>/건조|강풍/.test(w.type||''));
     const sev=warns.some(w=>w.level==='severe' || String(w.type||'').indexOf('경보')>=0);
     const pre=(d.prelim||[]).filter(p=>/건조|강풍/.test(p.type||'') && (p.north||0)>0);
-    const warnText = warns.length ? warns.map(w=>(w.type||'')+' '+(w.area||'')).join(' · ')
-      : (pre.length ? pre.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ') : '발효 중인 건조·강풍특보 없음');
-    const wTone = warns.length ? (sev?'severe':'warn') : (pre.length?'caution':'');
+    const warnText = warns.length ? warns.map(w=>(w.type||'')+' '+this.areaLabel(w.area)).join(' · ')
+      : (pre.length ? pre.map(p=>p.type+' '+(p.items||[]).filter(i=>i.north).map(i=>i.area).join(', ')).join(' · ') : '발효 중인 특보 없음');   // 이름표가 '건조·강풍 특보'
+    const wTone = warns.length ? (sev?'severe':'warn') : (pre.length?'brand':'');   // 특보 등급 색 하나 — 경보 빨강 · 주의보 주황 · 예비 파랑(2026-12-26)
     // ②가장 메마른 관서(실효습도)
     const rows0 = stations.map(s=>({ s, eff:this.num(s.effHumid), hum:this.num(s.humid), wss:this.num(((s.aws||{}).wind||{}).wss),
       wds:((s.aws||{}).wind||{}).wds }));
@@ -2255,7 +2456,7 @@ class Component extends DCLogic {
                 : ((this.dirTxt(r.wds)?this.dirTxt(r.wds)+'풍 · ':'')+'실효 '+this.pct(r.eff));
       return { name:r.s.name, valTxt:(v===null?'—':(key==='wind'?this.ms(v):this.pct(v))),
         valColor:(v===null?'var(--ink3)':(lv.k?this.ink(lv.c):'var(--ink2)')), barW:pct+'%', barColor:(v===null?'var(--border2)':(lv.k?this.fill(lv.c):'var(--ink3)')),
-        sub:(lv.t?lv.t+' · ':'')+sub, subS:String(lv.t||'').replace(/^(순간|평균) /,''), subSColor:(lv.k?this.ink(lv.c):'var(--ink3)'), rowBg:(isMine?'var(--brandSoft)':(lv.k>=3?lv.bg:'transparent')), rowBd:(isMine?'var(--brand)':'transparent'),
+        sub:(lv.t?lv.t+' · ':'')+sub, subS:String(lv.t||'').replace(/^(순간|평균) /,''), subSColor:(lv.k?this.ink(lv.c):'var(--ink3)'), rowBg:(isMine?'var(--brandSoft)':'transparent'), rowBd:(isMine?'var(--brand)':'transparent'),
         nameW:(isMine?900:700), nameColor:(isMine?'var(--brand)':'var(--ink)') };
     });
     const rankTabs=TABS.map(t=>({ label:t.label, bg:(key===t.k?'var(--brand)':'var(--surface)'), fg:(key===t.k?'#fff':'var(--ink2)'),
@@ -2268,8 +2469,8 @@ class Component extends DCLogic {
       isFire:true,
       demoText:'▶ 시연 모드 — 아래 숫자는 전부 가짜입니다 (건조경보·산불 상황 연습용)',
       hasTyphoon:false,
-      warnText, warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:wT.tag, warnTagFg:'var(--tagOn)',
-      obsTag:'가장 메마름', obsText, obsSub, obsBg:oT.bg, obsBorder:this.fill(oT.bd), obsTagBg:oT.tag, obsTagFg:'var(--tagOn)',
+      warnText, warnSegs:this.warnSegs(warns, warnText, myStation), warnBg:wT.bg, warnBorder:this.fill(wT.bd), warnTagBg:cbSolid(wT.tag), warnTagFg:'#fff',
+      obsTag:'가장 메마름', obsText, obsSub, obsBg:oT.bg, obsBorder:this.fill(oT.bd), obsTagBg:cbSolid(oT.tag), obsTagFg:'#fff',
       noteTxt:'※ 건조주의보=실효습도 35% 이하가 2일 이상 지속 예상 · 경보=25% 이하 2일 이상(기상청) — 오후 한때 35% 아래로 내려가는 것만으로는 특보 수준이 아닙니다. 여기 실효습도는 기상청과 같은 식(같은 시각 습도 5일치 가중합)으로 관서 AWS 습도에서 계산한 실시간 값이며, 하루 중 오후에 가장 낮습니다. 기상청 공식값(ASOS)은 관서 칸에 함께 적었습니다. 강풍은 작은 불씨도 크게 번지게 하므로 함께 봅니다.',
       rankTip:(key==='eff'?'관서 AWS 습도를 쌓아 최근 5일 가중으로 계산한 값입니다. 기상청 공식값(ASOS 5곳)과 다를 수 있고, 이력이 모자라면 가까운 ASOS 자료로 채웁니다.':key==='hum'?'기상청 AWS 실측 습도입니다.':'기상청 AWS 실측 순간최대풍속입니다.'),
       c1Tip:'기상청 AWS 실측값과, AWS 습도로 계산한 실효습도입니다.', c2Tip:'국립산림과학원 산불위험예보(시군별)입니다. 공식 판정처럼 시군 평균 지수로 단계를 정합니다.',
@@ -2311,7 +2512,7 @@ class Component extends DCLogic {
       R('div',{style:{display:'flex', alignItems:'baseline', gap:'8px', marginBottom:'8px'}},
         R('span',{style:{fontSize:'34px', fontWeight:700, color:this.ink(this.humColor(eff)), lineHeight:1, fontVariantNumeric:'tabular-nums'}}, eff===null?'—':Math.round(eff)),
         R('span',{style:{fontSize:'14.5px', fontWeight:500, color:'var(--ink2)'}}, '%'),
-        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'var(--tagOn)', background:lv.c, padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
+        lv.t ? R('span',{style:{fontSize:'13.5px', fontWeight:700, color:'#fff', background:cbSolid(lv.c), padding:'3px 8px', borderRadius:'6px'}}, lv.t) : null),
       (function(o, self){ return o && o.he!=null
         ? row('기상청 공식 ('+o.stn+' '+String(o.tm||'').slice(11,13)+'시)', self.pct(o.he), self.humColor(o.he)) : null; })(s.effHumidOff, this),
       row('지금 습도', this.pct(hum), this.humColor(hum)),
@@ -2525,5 +2726,271 @@ setInterval(function(){
     h.style.visibility = more ? 'visible' : 'hidden';
   });
 }, 1000);
+</script>
+<script>/* (2026-12-26) — 윗줄 '충북 재대본' 눈금을 누르면 뜨는 창: 지금 단계·까닭 + 단계 기준(관리자 화면에서 고친 기준이 있으면 그것) + 기준마다 지금 몇 개 시·군인지.
+   종합·재해가 같이 쓴다. 단계는 stage.js cbStage 그대로, 시·군 세기도 stage.js facts 와 같은 방식
+   (실제 화면으로 옮길 땐 stage.js 가 이 셈을 내보내게 해 한곳에서 계산한다) */
+(function(){
+  var BIG = ['평상','준비','1단계','2단계','3단계'], CL = ['gr','bl','am','or','rd'], SUB = ['','','주의','경계','심각'];
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function conf(){ return window.REGION_CONF || {}; }
+  function sigunList(){ var a = conf().admin || {}, seen = {}, out = [];
+    Object.keys(a).forEach(function(k){ var v = String(a[k] || k).replace(/(시|군)$/, ''); if (!seen[v]) { seen[v] = 1; out.push(v); } }); return out; }
+  function sigunsIn(area){
+    var a = String(area || ''), RC = conf(), admin = RC.admin || {}, list = sigunList(), hit = {};
+    if (/전역/.test(a) || (RC.wideNames || ['충청북도', '충북']).some(function(w){ return a.split(/[,·\/()\s]/).indexOf(w) >= 0; }) && !list.some(function(s){ return a.indexOf(s) >= 0; })) {
+      list.forEach(function(s){ hit[s] = 1; }); return hit; }
+    Object.keys(admin).forEach(function(o){ if (a.indexOf(o) >= 0) hit[String(admin[o]).replace(/(시|군)$/, '')] = 1; });
+    list.forEach(function(s){ if (a.indexOf(s) >= 0) hit[s] = 1; });
+    return hit;
+  }
+  function count(o){ return Object.keys(o).length; }
+  function union(a, b){ var o = {}; Object.keys(a).forEach(function(k){ o[k] = 1; }); Object.keys(b).forEach(function(k){ o[k] = 1; }); return o; }
+  function facts(warnings, prelim, typhoon){
+    var S = { rain:{ p:{}, a:{}, w:{} }, snow:{ p:{}, a:{}, w:{} }, ty:{ p:{}, a:{}, w:{} } };
+    function kindOf(t){ return /태풍/.test(t) ? 'ty' : /호우/.test(t) ? 'rain' : /대설/.test(t) ? 'snow' : ''; }
+    (warnings || []).forEach(function(w){ var t = String(w.type || ''), k = kindOf(t); if (!k) return;
+      var s = sigunsIn(w.area); S[k].a = union(S[k].a, s); if (t.indexOf('경보') >= 0 || w.level === 'severe') S[k].w = union(S[k].w, s); });
+    (prelim || []).forEach(function(g){ var k = kindOf(String(g.type || '')); if (!k) return;
+      (g.items || []).forEach(function(it){ if (!(it.north || it.north_match)) return;
+        var s = sigunsIn(String(it.area || '').split('(')[0]); if (!count(s)) s = sigunsIn(it.area); S[k].p = union(S[k].p, s); }); });
+    var tyInfo = (typhoon || []).some(function(x){ return x && (x.near_kr || ['1', '2', '3'].indexOf(String(x.eff)) >= 0); });
+    return { S:S, tyInfo:tyInfo };
+  }
+  function setOf(F, k, lv){ return k === 'rs' ? union(F.S.rain[lv], F.S.snow[lv]) : ((F.S[k] || {})[lv] || {}); }
+  function names(o){ return count(o) >= sigunList().length ? '도 전역' : Object.keys(o).join('·'); }
+  /* 기준 한 가지 — '대설·호우 예비특보 3개 시·군 이상' + 지금 값(맞으면 단계 색 + ✓) */
+  function cond(c, F){
+    var K = window.cbStage.KIND || {}, LV = window.cbStage.LEVEL || {};
+    if (c.k === 'tyinfo') return '<span class="jp-cd'+(F.tyInfo ? ' ok' : '')+'"><span class="jp-t">태풍정보 발표 <small>한반도 영향</small></span><span class="jp-v">'+(F.tyInfo ? '발표 중' : '없음')+'</span></span>';
+    var s = setOf(F, c.k, c.lv), n = count(s), need = Math.max(1, +c.n || 1), nm = names(s);
+    return '<span class="jp-cd'+(n >= need ? ' ok' : '')+'"><span class="jp-t">'+esc((K[c.k] || c.k)+' '+(LV[c.lv] || c.lv))+' <small>'+need+'개 시·군 이상</small></span>'
+      + '<span class="jp-v"'+(n ? ' title="'+esc(nm)+'"' : '')+'>지금 '+n+(n && (n <= 4 || nm === '도 전역') ? ' · '+esc(nm) : '')+'</span></span>';   // 시·군 이름은 4곳까지(많으면 마우스를 올려 본다)
+  }
+  var last = null;
+  function close(){ if (!last) return; var o = last; last = null; o.bg.remove(); document.removeEventListener('keydown', o.key); try { if (o.from && o.from.focus) o.from.focus(); } catch (e) {} }
+  window.cbStagePop = function(d){
+    if (!window.cbStage) return;
+    d = d || window.DASH || {};
+    close();
+    var sg = window.cbStage(d.warnings || [], d.prelim || [], d.typhoon || []), F = facts(d.warnings, d.prelim, d.typhoon);
+    var R = window.cbStageRules, T = R && R.targets && R.targets.hq, own = !!(T && T.mode === 'own' && T.stages), ST = own ? T.stages : (window.cbStage.TABLE || {});
+    var rk = Math.min(4, sg.rank || 0), C = CL[rk], ar = sg.manual ? Math.min(4, sg.autoRank || 0) : rk;
+    var hm = (String(d.updated || '').match(/(\d\d:\d\d)/) || ['', ''])[1];
+    var now = '<section class="jp-now '+C+'"><div class="jp-st"><span class="jp-lb">지금</span><b>'+esc(BIG[rk])+(SUB[rk] ? ' <small>'+SUB[rk]+'</small>' : '')+'</b>'+(hm ? '<span class="jp-ts">자료 '+esc(hm)+' 기준</span>' : '')+'</div>'
+      + '<div class="jp-m">'+BIG.map(function(x, k){ return '<i class="'+(k <= rk ? C : '')+'"></i>'; }).join('')+'</div>'
+      + '<div class="jp-ml">'+BIG.map(function(x, k){ return '<span'+(k === rk ? ' class="on"' : '')+'>'+x+'</span>'; }).join('')+'</div>'
+      + '<p class="jp-rs">'+(sg.manual ? '충북 재대본이 발령한 단계입니다'+(sg.manualAt ? ' ('+esc(sg.manualAt)+')' : '')+' · 특보 기준으로는 '+esc(BIG[ar]) : esc(sg.reason || '호우·대설·태풍 특보 없음'))+'</p>'
+      + (sg.review ? '<p class="jp-rv">'+esc(sg.review)+'</p>' : '') + '</section>';
+    var rows = BIG.map(function(x, k){
+      var tag = k === rk ? '<span class="jp-tag '+CL[k]+'">'+(sg.manual ? '재대본 발령' : '지금')+'</span>' : (sg.manual && k === ar ? '<span class="jp-tag gh">특보 기준</span>' : '');
+      var head = '<div class="jp-k"><i class="'+CL[k]+'"></i><b>'+x+'</b>'+(SUB[k] ? '<small>'+SUB[k]+'</small>' : '')+tag+'</div>', body;
+      if (!k) body = '<div class="jp-g"><span class="jp-t">아래 기준에 하나도 해당하지 않을 때</span></div>';
+      else { var gs = (ST[k] || []).filter(function(g){ return g && g.length; });
+        body = gs.length ? gs.map(function(g, i){ return '<div class="jp-g">'+(i ? '<em>또는</em>' : '')+g.map(function(c){ return cond(c, F); }).join('<em>그리고</em>')+'</div>'; }).join('')
+          : k === 4 ? '<div class="jp-g"><span class="jp-t">광역적 경보 — 재대본이 판단해 발령 <small>자동으로 올리지 않음</small></span></div>'
+            + '<div class="jp-g"><span class="jp-cd"><span class="jp-t">경보 4개 시·군 이상이거나 도 전역이면 \'3단계 발령 검토\' 알림 <small>이 플랫폼이 정한 참고 알림</small></span><span class="jp-v">지금 대설·호우 경보 '+count(setOf(F, 'rs', 'w'))+' · 태풍 경보 '+count(setOf(F, 'ty', 'w'))+'</span></span></div>'
+          : '<div class="jp-g"><span class="jp-t">자동 기준 없음</span></div>'; }
+      return '<div class="jp-r s'+k+(k === rk ? ' cur' : '')+'">'+head+'<div class="jp-c">'+body+'</div></div>';
+    }).join('');
+    var html = now + '<h4 class="jp-sh">단계 기준<small>하나라도 맞으면 그 단계 · 여럿이 맞으면 높은 단계</small></h4><div class="jp-tbl">'+rows+'</div>'
+      + '<ul class="jp-nt"><li>호우·대설·태풍 특보로만 정합니다. 한파·폭염·강풍·건조 특보는 단계에 넣지 않습니다(특보 칸에서 봅니다).</li>'
+      + '<li>시·군 수로 셉니다 — 청주동부·청주서부는 \'청주\' 하나. 관서를 골라도 충북 하나의 단계입니다.</li>'
+      + '<li>'+(own ? '관리자 화면에서 고친 소방본부 기준입니다.' : '충청북도 재난안전대책본부 「기상특보 단계별 비상근무체계」 표 그대로입니다.')+'</li></ul>'
+      + '<div class="jp-pick"><button type="button" class="jp-btn" data-stagepick="1">비상단계 직접 지정</button><span>재대본이 발령한 단계를 모든 사용자 화면에 띄웁니다(지정 번호 필요, 24시간 유지)</span></div>';
+    var bg = document.createElement('div'); bg.className = 'jp-bg';
+    bg.innerHTML = '<div class="jp" role="dialog" aria-modal="true" aria-label="충북 재대본 비상단계"><div class="jp-h"><h3>충북 재대본 비상단계</h3><button type="button" class="jp-x" aria-label="닫기">×</button></div><div class="jp-b">'+html+'</div></div>';
+    var o = { bg:bg, from:document.activeElement, key:function(e){ if (e.key === 'Escape') close(); } };
+    bg.addEventListener('mousedown', function(e){ if (e.target === bg) close(); });
+    bg.querySelector('.jp-x').onclick = close;
+    var pk = bg.querySelector('[data-stagepick]');   // 지정 창(STAGE_PICK_JS — 상황판과 같은 창)을 이 화면에서 바로
+    if (pk) { if (window.cbStagePicker) pk.onclick = function(){ close(); window.cbStagePicker(); }; else pk.remove(); }
+    document.addEventListener('keydown', o.key);
+    document.body.appendChild(bg); last = o;
+    try { bg.querySelector('.jp-x').focus({ preventScroll:true }); } catch (e) {}
+  };
+})();</script>
+<script src="duty.js"></script>
+<style>/* (2026-12-27) — 지정 창 색: 상황판 색 이름을 이 화면 색으로 */
+.cbsp{--panel:var(--card);--panel2:var(--soft);--fg:var(--ink);--dim:var(--ink3);--acc:var(--brand);--accFg:#fff;--cBlue:var(--blue);--cAmber:var(--amb);--cOrange:var(--warn);--cRed:var(--sev);color-scheme:light dark}</style>
+<script>
+/* ▶ 재대본 비상단계 직접 지정(2026-11-16) — 위 줄 비상단계 칸을 누르면. 재대본이 특보 기준과 다르게 발령했을 때 화면을 맞춘다.
+   [자동]은 특보로 계산하던 대로. 지정은 서버에 저장돼 모든 화면에 1분 안에 반영되고 24시간 뒤 저절로 자동으로 돌아간다(stage.js cbStageOv).
+   지정 번호(관리자 페이지 비상단계 · 근무 탭에서 정함)를 넣어야 바뀐다 — 서버 PC 는 번호 없이(2026-11-16 추가). 누가 언제 바꿨는지
+   서버 .data/stage_log.jsonl 에 남는다. 배치 편집 중엔 열지 않는다 */
+(function(){
+  var box=null;
+  function el(t,css,txt){ var e=document.createElement(t); if(css) e.style.cssText=css; if(txt!=null) e.textContent=txt; return e; }
+  function close(){ if(box){ box.remove(); box=null; } document.removeEventListener('keydown', onKey, true); }
+  function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); close(); } }
+  var NAMES=['평상','준비','1단계','2단계','3단계'], COLS=['var(--dim,#8e9bb0)','var(--cBlue,#54aaff)','var(--cAmber,#ffb020)','var(--cOrange,#ff9a3c)','var(--cRed,#ff5a5a)'];
+  function open(){
+    close();
+    var st=(window.WALL_DATA||{}).stage||{}, ov=window.cbStageOv&&window.cbStageOv.active(), autoBig=st.autoBig||st.big||'평상';
+    var F=function(a,b,c){ return 'clamp('+a+'px,'+b+'vw,'+c+'px)'; };
+    box=el('div','position:fixed;inset:0;z-index:2147482000;background:rgba(5,8,14,.62);display:flex;align-items:center;justify-content:center;padding:3vh 3vw;font-family:inherit;');
+    box.className='cbsp'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','재대본 비상단계 지정');
+    box.addEventListener('mousedown', function(e){ if(e.target===box) close(); });
+    var card=el('div','width:min(1180px,94vw);background:var(--panel,#151b26);color:var(--fg,#f2f5fa);border:2px solid var(--line,#28313f);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55);padding:'+F(18,1.6,40)+';display:flex;flex-direction:column;gap:'+F(12,1,24)+';');
+    box.appendChild(card);
+    var hd=el('div','display:flex;align-items:center;gap:14px;');
+    hd.appendChild(el('div','font-size:'+F(22,1.9,46)+';font-weight:800;letter-spacing:-.02em;','충북 재대본 비상단계 지정'));
+    var x=el('button','margin-left:auto;width:'+F(36,2.4,58)+';height:'+F(36,2.4,58)+';border-radius:12px;border:2px solid var(--dim,#8e9bb0);background:transparent;color:var(--fg,#f2f5fa);font-size:'+F(18,1.3,30)+';cursor:pointer;','✕');
+    x.setAttribute('aria-label','닫기'); x.onclick=close; hd.appendChild(x); card.appendChild(hd);
+    card.appendChild(el('div','font-size:'+F(15,1.15,28)+';color:var(--dim,#8e9bb0);line-height:1.5;',
+      ov ? '지금: 재대본 발령 '+NAMES[ov.rank]+' ('+ov.at+' 지정 · 24시간 뒤 자동으로)' : '지금: 자동(호우·대설·태풍 특보로 계산)'));
+    /* 모두에게 반영된다는 경고(2026-11-23) — 이 화면만 바뀌는 줄 알고 시험 삼아 누르는 일이 없게 */
+    card.appendChild(el('div','font-size:'+F(15,1.15,28)+';font-weight:700;line-height:1.5;color:var(--cAmber,#ffb020);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.45);border-radius:12px;padding:'+F(10,.8,18)+' '+F(14,1.1,24)+';',
+      '⚠ 여기서 바꾸면 이 화면만이 아니라 모든 사용자의 종합 현황·상황판에 바로 반영됩니다 (24시간 유지)'));
+    /* 지정 번호 —[확인]으로 먼저 맞는지 본 뒤에야 단계 단추가 켜진다(2026-11-16). 서버 PC 는 번호 없이 [확인]만 */
+    var pinRow=el('div','display:flex;align-items:center;justify-content:center;gap:'+F(10,1,20)+';flex-wrap:wrap;');
+    pinRow.appendChild(el('span','font-size:'+F(15,1.15,28)+';font-weight:700;color:var(--fg,#f2f5fa);','지정 번호'));
+    var pin=el('input','width:'+F(140,10,240)+';text-align:center;font:inherit;font-size:'+F(18,1.4,34)+';letter-spacing:.3em;padding:'+F(6,.5,12)+' '+F(10,.8,18)+';border-radius:10px;border:2px solid var(--line,#28313f);background:var(--panel2,#1b2230);color:var(--fg,#f2f5fa);');
+    pin.type='password'; pin.inputMode='numeric'; pin.maxLength=7; pin.autocomplete='off'; pin.placeholder='•••••••';
+    var ok=el('button','font:inherit;font-size:'+F(15,1.15,28)+';font-weight:800;padding:'+F(6,.5,12)+' '+F(14,1.2,26)+';border-radius:10px;cursor:pointer;border:2px solid var(--acc,#17AFAB);background:var(--acc,#17AFAB);color:var(--accFg,#0b1220);','확인');
+    pinRow.appendChild(pin); pinRow.appendChild(ok);
+    pinRow.appendChild(el('span','width:100%;text-align:center;font-size:'+F(12,.9,22)+';color:var(--dim,#8e9bb0);','번호는 관리자에게 문의하세요'));
+    card.appendChild(pinRow);
+    /* 휴대폰처럼 좁으면 3칸씩 두 줄(한 줄 6칸이면 '1 단 계'처럼 세로로 꺾였다) */
+    var row=el('div','display:grid;grid-template-columns:'+(window.innerWidth<560?'repeat(3,1fr)':'1.4fr repeat(5,1fr)')+';gap:'+F(8,.8,18)+';opacity:.35;pointer-events:none;transition:opacity .2s;');
+    var msg=el('div','min-height:1.4em;text-align:center;font-size:'+F(15,1.15,28)+';font-weight:700;color:var(--cRed,#ff5a5a);');
+    var okPin=null;
+    function unlock(){ row.style.opacity='1'; row.style.pointerEvents='auto'; pin.disabled=true; ok.disabled=true; ok.textContent='확인됨 ✓'; ok.style.cursor='default';
+      msg.style.color='var(--dim,#8e9bb0)'; msg.textContent='단계를 고르세요'; }
+    function check(){ var v=pin.value.trim(); msg.style.color='var(--dim,#8e9bb0)'; msg.textContent='확인 중…';
+      window.cbStageOv.check(v).then(function(j){ if(j&&j.ok){ okPin=v; unlock(); }
+        else { msg.style.color='var(--cRed,#ff5a5a)'; msg.textContent=(j&&j.err)||'확인하지 못했습니다'; pin.value=''; pin.focus(); } }); }
+    ok.onclick=check; pin.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } });
+    function save(rank, duty){
+      if(!confirm('모든 사용자 화면의 비상단계가 \''+(rank===null?'자동(특보 기준)':NAMES[rank])+'\'(으)로 바뀝니다.\n\n지정할까요?')) return;
+      msg.style.color='var(--dim,#8e9bb0)'; msg.textContent='저장 중…';
+      window.cbStageOv.set(rank, okPin, duty).then(function(j){ if(j&&j.ok){ close(); } else { msg.style.color='var(--cRed,#ff5a5a)'; msg.textContent=(j&&j.err)||'저장하지 못했습니다'; } }); }
+    /* 준비~3단계를 고르면 그 단계의 비상근무 내용(기준표 값)을 칸에 채워 보여 준다 — 재대본 발령에 맞게 고쳐 쓸 수 있다 */
+    var dutyBox=el('div','display:none;flex-direction:column;gap:'+F(8,.7,16)+';padding:'+F(12,1.1,26)+';border-radius:14px;background:var(--panel2,#1b2230);');
+    var btns=[];
+    function pick(rank){
+      btns.forEach(function(b){ b.el.style.borderColor = b.rank===rank ? b.col : 'var(--line,#28313f)'; b.el.style.background = b.rank===rank ? 'var(--panel2,#1b2230)' : 'transparent'; });
+      dutyBox.innerHTML=''; dutyBox.style.display='flex';
+      /* 자동·평상도 고른 뒤 [지정]을 눌러야 저장된다(2026-11-16) — 근무 내용 칸은 없다 */
+      if(rank===null || rank===0){
+        var lab = rank===null ? '자동' : '평상', col = rank===null ? 'var(--fg,#f2f5fa)' : COLS[0];
+        dutyBox.appendChild(el('div','text-align:center;font-size:'+F(14,1.05,26)+';color:var(--dim,#8e9bb0);',
+          rank===null ? '호우·대설·태풍 특보로 단계를 계산하던 대로 돌아갑니다' : '비상근무 없이 평상으로 지정합니다'));
+        var g0=el('button','align-self:center;font:inherit;font-size:'+F(16,1.25,30)+';font-weight:800;padding:'+F(8,.7,16)+' '+F(22,1.8,40)+';border-radius:12px;cursor:pointer;border:3px solid '+col+';background:transparent;color:'+col+';','「'+lab+'」(으)로 지정');
+        g0.onclick=function(){ save(rank, null); };
+        dutyBox.appendChild(g0); return;
+      }
+      var D=(window.cbDuty && window.cbDuty.get()) || {rows:[]}, cur=(ov && ov.rank===rank && ov.duty) ? ov.duty : null;
+      var rows=cur || D.rows.map(function(r){ return {who:r.who, what:r['s'+rank]||''}; });
+      dutyBox.appendChild(el('div','font-size:'+F(14,1.05,26)+';font-weight:800;color:var(--fg,#f2f5fa);',NAMES[rank]+' 비상근무 — 재대본 발령 기준을 변경하고 싶으면 수정할 수 있습니다'));
+      rows.forEach(function(r){
+        var ln=el('div','display:grid;grid-template-columns:'+F(130,11,260)+' 1fr;gap:'+F(8,.7,16)+';align-items:center;');
+        ln.appendChild(el('span','font-size:'+F(14,1.05,26)+';color:var(--dim,#8e9bb0);',r.who));
+        var inp=el('input','font:inherit;font-size:'+F(15,1.15,28)+';padding:'+F(6,.5,12)+' '+F(10,.8,18)+';border-radius:10px;border:2px solid var(--line,#28313f);background:var(--panel,#151b26);color:var(--fg,#f2f5fa);');
+        inp.maxLength=40; inp.value=r.what||''; inp.placeholder='(비우면 이 부서 줄은 안 나옴)'; inp.dataset.who=r.who;
+        ln.appendChild(inp); dutyBox.appendChild(ln); });
+      var go=el('button','align-self:center;margin-top:'+F(4,.4,10)+';font:inherit;font-size:'+F(16,1.25,30)+';font-weight:800;padding:'+F(8,.7,16)+' '+F(22,1.8,40)+';border-radius:12px;cursor:pointer;border:3px solid '+COLS[rank]+';background:transparent;color:'+COLS[rank]+';','「'+NAMES[rank]+'」(으)로 지정');
+      go.onclick=function(){ var duty=Array.prototype.map.call(dutyBox.querySelectorAll('input'), function(i){ return {who:i.dataset.who, what:i.value.trim()}; });
+        var same=!cur && duty.every(function(d,k){ return d.what===(rows[k].what||''); });   /* 기준표 그대로면 따로 저장하지 않는다 */
+        save(rank, same ? null : duty); };
+      dutyBox.appendChild(go);
+    }
+    function btn(label, col, on, rank){
+      var b=el('button','border-radius:14px;padding:'+F(12,1.2,28)+' 6px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;'
+        +'border:3px solid '+(on?col:'var(--line,#28313f)')+';background:'+(on?'var(--panel2,#1b2230)':'transparent')+';color:'+col+';');
+      b.appendChild(el('span','font-size:'+F(20,1.7,42)+';font-weight:800;white-space:nowrap;',label));
+      b.onclick=function(){ pick(rank); };
+      btns.push({el:b, rank:rank, col:col});
+      return b;
+    }
+    row.appendChild(btn('자동', 'var(--fg,#f2f5fa)', !ov, null));
+    NAMES.forEach(function(n,i){ row.appendChild(btn(n, COLS[i], !!(ov && ov.rank===i), i)); });
+    card.appendChild(row); card.appendChild(dutyBox); card.appendChild(msg);
+    card.appendChild(el('div','font-size:'+F(12,.85,20)+';color:var(--dim,#8e9bb0);line-height:1.6;',
+      '재대본이 특보 기준과 다르게 발령했을 때만 지정하세요. 바꾼 기록은 서버에 남습니다. · 바깥을 누르거나 Esc 로 닫기'));
+    document.body.appendChild(box);
+    document.addEventListener('keydown', onKey, true);
+    setTimeout(function(){ try{ pin.focus(); }catch(e){} }, 50);
+  }
+  window.cbStagePicker=function(){ if(!window.WALL_EDITING && !box && window.cbStageOv) open(); };   /* '/' 명령 stage 로만 연다(단추·칸 누르기 없음) */
+})();
+</script>
+<script>/* (2026-12-26) — 지역 이름 검색(관서·구·읍·면·동) + 내 위치로 관서 찾기. 종합·재해가 같이 쓴다.
+   이름 목록은 emd-geo/<관서>.js 에서 뽑아 넣었다(생성기 — 실제로 옮길 땐 build_emd_geo.py 가 emd-geo/names.js 로 만든다).
+   치는 도중의 글자(오차 → 오창읍)와 초성(ㅇㅊ)도 찾게 한글을 자모로 풀어 비교한다 */
+(function(){
+  var NAMES = {"괴산":[["괴산읍","괴산군","43760250"],["감물면","괴산군","43760310"],["장연면","괴산군","43760320"],["연풍면","괴산군","43760330"],["칠성면","괴산군","43760340"],["문광면","괴산군","43760350"],["청천면","괴산군","43760360"],["청안면","괴산군","43760370"],["사리면","괴산군","43760390"],["소수면","괴산군","43760400"],["불정면","괴산군","43760410"]],"단양":[["단양읍","단양군","43800250"],["매포읍","단양군","43800253"],["대강면","단양군","43800310"],["가곡면","단양군","43800320"],["영춘면","단양군","43800330"],["어상천면","단양군","43800340"],["적성면","단양군","43800350"],["단성면","단양군","43800360"]],"보은":[["보은읍","보은군","43720250"],["속리산면","보은군","43720315"],["장안면","보은군","43720325"],["마로면","보은군","43720330"],["탄부면","보은군","43720340"],["삼승면","보은군","43720350"],["수한면","보은군","43720360"],["회남면","보은군","43720370"],["회인면","보은군","43720385"],["내북면","보은군","43720390"],["산외면","보은군","43720400"]],"영동":[["영동읍","영동군","43740250"],["용산면","영동군","43740310"],["황간면","영동군","43740320"],["추풍령면","영동군","43740335"],["매곡면","영동군","43740340"],["상촌면","영동군","43740350"],["양강면","영동군","43740360"],["용화면","영동군","43740370"],["학산면","영동군","43740380"],["양산면","영동군","43740390"],["심천면","영동군","43740400"]],"옥천":[["옥천읍","옥천군","43730250"],["동이면","옥천군","43730310"],["안남면","옥천군","43730320"],["안내면","옥천군","43730330"],["청성면","옥천군","43730340"],["청산면","옥천군","43730350"],["이원면","옥천군","43730360"],["군서면","옥천군","43730370"],["군북면","옥천군","43730380"]],"음성":[["음성읍","음성군","43770250"],["금왕읍","음성군","43770253"],["대소읍","음성군","43770256"],["소이면","음성군","43770310"],["원남면","음성군","43770320"],["맹동면","음성군","43770330"],["삼성면","음성군","43770350"],["생극면","음성군","43770360"],["감곡면","음성군","43770370"]],"제천":[["의림동","제천시","43150101"],["서부동","제천시","43150102"],["동현동","제천시","43150103"],["남천동","제천시","43150104"],["교동","제천시","43150105"],["중앙로1가","제천시","43150106"],["중앙로2가","제천시","43150107"],["명동","제천시","43150108"],["화산동","제천시","43150109"],["영천동","제천시","43150110"],["하소동","제천시","43150111"],["신월동","제천시","43150112"],["청전동","제천시","43150113"],["모산동","제천시","43150114"],["고암동","제천시","43150115"],["장락동","제천시","43150116"],["흑석동","제천시","43150117"],["두학동","제천시","43150118"],["고명동","제천시","43150119"],["신백동","제천시","43150120"],["강제동","제천시","43150121"],["명지동","제천시","43150122"],["산곡동","제천시","43150123"],["왕암동","제천시","43150124"],["천남동","제천시","43150125"],["신동","제천시","43150126"],["자작동","제천시","43150127"],["대랑동","제천시","43150128"],["봉양읍","제천시","43150250"],["금성면","제천시","43150310"],["청풍면","제천시","43150320"],["수산면","제천시","43150330"],["덕산면","제천시","43150340"],["한수면","제천시","43150350"],["백운면","제천시","43150360"],["송학면","제천시","43150380"]],"증평":[["증평읍","증평군","43745250"],["도안면","증평군","43745310"]],"진천":[["진천읍","진천군","43750250"],["덕산읍","진천군","43750253"],["초평면","진천군","43750320"],["문백면","진천군","43750330"],["백곡면","진천군","43750340"],["이월면","진천군","43750350"],["광혜원면","진천군","43750370"]],"청주동부":[["영동","상당구","43111101"],["북문로1가","상당구","43111102"],["북문로2가","상당구","43111103"],["북문로3가","상당구","43111104"],["남문로1가","상당구","43111105"],["남문로2가","상당구","43111106"],["문화동","상당구","43111107"],["서운동","상당구","43111108"],["서문동","상당구","43111109"],["남주동","상당구","43111110"],["석교동","상당구","43111111"],["수동","상당구","43111112"],["탑동","상당구","43111117"],["대성동","상당구","43111118"],["영운동","상당구","43111119"],["금천동","상당구","43111120"],["용담동","상당구","43111121"],["명암동","상당구","43111122"],["산성동","상당구","43111123"],["용암동","상당구","43111124"],["용정동","상당구","43111125"],["방서동","상당구","43111126"],["평촌동","상당구","43111127"],["지북동","상당구","43111128"],["운동동","상당구","43111129"],["월오동","상당구","43111130"],["낭성면","상당구","43111310"],["미원면","상당구","43111320"],["가덕면","상당구","43111330"],["남일면","상당구","43111340"],["문의면","상당구","43111350"],["우암동","청원구","43114101"],["내덕동","청원구","43114102"],["율량동","청원구","43114103"],["사천동","청원구","43114104"],["주성동","청원구","43114105"],["주중동","청원구","43114106"],["정상동","청원구","43114107"],["정하동","청원구","43114108"],["정북동","청원구","43114109"],["오동동","청원구","43114110"],["외남동","청원구","43114111"],["외평동","청원구","43114112"],["외하동","청원구","43114113"],["내수읍","청원구","43114250"],["오창읍","청원구","43114253"],["북이면","청원구","43114310"]],"청주서부":[["사직동","서원구","43112101"],["사창동","서원구","43112102"],["모충동","서원구","43112103"],["산남동","서원구","43112104"],["미평동","서원구","43112105"],["분평동","서원구","43112106"],["수곡동","서원구","43112107"],["성화동","서원구","43112108"],["개신동","서원구","43112109"],["죽림동","서원구","43112110"],["장성동","서원구","43112111"],["장암동","서원구","43112112"],["남이면","서원구","43112310"],["현도면","서원구","43112320"],["운천동","흥덕구","43113104"],["신봉동","흥덕구","43113105"],["가경동","흥덕구","43113113"],["복대동","흥덕구","43113114"],["봉명동","흥덕구","43113115"],["송정동","흥덕구","43113116"],["강서동","흥덕구","43113117"],["석곡동","흥덕구","43113118"],["휴암동","흥덕구","43113119"],["신전동","흥덕구","43113120"],["현암동","흥덕구","43113121"],["동막동","흥덕구","43113122"],["수의동","흥덕구","43113123"],["지동동","흥덕구","43113124"],["서촌동","흥덕구","43113125"],["신성동","흥덕구","43113126"],["평동","흥덕구","43113127"],["신대동","흥덕구","43113128"],["남촌동","흥덕구","43113129"],["내곡동","흥덕구","43113130"],["상신동","흥덕구","43113131"],["원평동","흥덕구","43113132"],["문암동","흥덕구","43113133"],["송절동","흥덕구","43113134"],["화계동","흥덕구","43113135"],["외북동","흥덕구","43113136"],["향정동","흥덕구","43113137"],["비하동","흥덕구","43113138"],["석소동","흥덕구","43113139"],["정봉동","흥덕구","43113140"],["신촌동","흥덕구","43113141"],["오송읍","흥덕구","43113250"],["강내면","흥덕구","43113310"],["옥산면","흥덕구","43113320"]],"충주":[["성내동","충주시","43130101"],["성남동","충주시","43130102"],["성서동","충주시","43130103"],["충인동","충주시","43130104"],["교현동","충주시","43130105"],["용산동","충주시","43130106"],["호암동","충주시","43130107"],["직동","충주시","43130108"],["단월동","충주시","43130109"],["풍동","충주시","43130110"],["가주동","충주시","43130111"],["용관동","충주시","43130112"],["용두동","충주시","43130113"],["달천동","충주시","43130114"],["봉방동","충주시","43130115"],["칠금동","충주시","43130116"],["연수동","충주시","43130118"],["목행동","충주시","43130119"],["용탄동","충주시","43130120"],["종민동","충주시","43130121"],["안림동","충주시","43130122"],["목벌동","충주시","43130123"],["충의동","충주시","43130124"],["지현동","충주시","43130125"],["문화동","충주시","43130127"],["금릉동","충주시","43130128"],["주덕읍","충주시","43130250"],["살미면","충주시","43130310"],["수안보면","충주시","43130325"],["대소원면","충주시","43130335"],["신니면","충주시","43130350"],["노은면","충주시","43130360"],["앙성면","충주시","43130370"],["중앙탑면","충주시","43130385"],["금가면","충주시","43130390"],["동량면","충주시","43130400"],["산척면","충주시","43130410"],["엄정면","충주시","43130420"],["소태면","충주시","43130430"]]};
+  window.CB_PLACE_NAMES = NAMES;
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  var JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'];
+  var JONG = ['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  var CJ = { 'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ' };
+  function jamo(s){ var o = ''; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i) - 0xAC00;
+      o += (c >= 0 && c < 11172) ? CHO[Math.floor(c / 588)] + JUNG[Math.floor((c % 588) / 28)] + JONG[c % 28] : (CJ[s[i]] || s[i]); } return o; }
+  function cho(s){ var o = ''; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i) - 0xAC00; o += (c >= 0 && c < 11172) ? CHO[Math.floor(c / 588)] : s[i]; } return o; }
+  var LIST = null;
+  function build(){
+    if (LIST) return LIST;
+    var RC = window.REGION_CONF || {}, admin = RC.admin || {}, order = (RC.order || []).length ? RC.order : Object.keys(NAMES), gu = {};
+    LIST = order.map(function(o){ return { t:'o', n:o, o:o, sub:String(admin[o] || '') }; });   // 관서(행정 이름 보은군·청주시로도 찾는다)
+    Object.keys(NAMES).forEach(function(o){ (NAMES[o] || []).forEach(function(e){
+      if (/구$/.test(e[1]) && !gu[e[1]]) { gu[e[1]] = 1; LIST.push({ t:'g', n:e[1], o:o }); }   // 청주 구 — 구는 한 관서 안에 있다
+      LIST.push({ t:'e', n:e[0], g:e[1], o:o, c:e[2] }); }); });
+    LIST.forEach(function(x){ x.j = jamo(x.n); x.ch = cho(x.n); x.sj = x.sub ? jamo(x.sub) : ''; });
+    return LIST;
+  }
+  /* q 로 찾기 — 같은 이름(읍·면·동·구 꼬리 빼고도) > 앞부분 > 가운데 > 치는 중·초성. 같으면 관서 > 구 > 읍·면·동, opt.pref 관서 먼저, 짧은 이름 먼저 */
+  window.cbPlaceSearch = function(q, opt){
+    q = String(q || '').replace(/\s+/g, ''); if (!q) return [];
+    var L = build(), qj = jamo(q), qc = /^[ㄱ-ㅎ]+$/.test(q), pref = opt && opt.pref, out = [];
+    L.forEach(function(x){ var s = -1;
+      if (x.n === q || x.n.replace(/(읍|면|동|구)$/, '') === q) s = 0;
+      else if (x.n.indexOf(q) === 0) s = 1;
+      else if (x.n.indexOf(q) > 0 || (x.sub && x.sub.indexOf(q) >= 0)) s = 2;
+      else if (qc) { if (x.ch.indexOf(q) === 0) s = 3; else if (x.ch.indexOf(q) > 0) s = 4; }   // 초성만 치면 초성끼리만(받침+첫소리가 섞여 맞는 것을 뺀다)
+      else if (x.j.indexOf(qj) === 0 || (x.sj && x.sj.indexOf(qj) === 0)) s = 3;
+      else if (x.j.indexOf(qj) > 0) s = 4;
+      if (s >= 0) out.push({ x:x, s:s }); });
+    var TR = { o:0, g:1, e:2 };
+    out.sort(function(a, b){ return a.s - b.s || TR[a.x.t] - TR[b.x.t] || (pref ? (b.x.o === pref) - (a.x.o === pref) : 0) || a.x.n.length - b.x.n.length || a.x.n.localeCompare(b.x.n, 'ko'); });
+    return out.slice(0, (opt && opt.max) || 12).map(function(r){ return r.x; });
+  };
+  /* 이름 안 찾은 글자 — 앞·찾은 글자·뒤(그대로 들어 있을 때만 칠한다) */
+  window.cbPlaceHL = function(n, q){ q = String(q || '').replace(/\s+/g, ''); var i = q ? n.indexOf(q) : -1;
+    return i < 0 ? { a:n, m:'', z:'' } : { a:n.slice(0, i), m:n.slice(i, i + q.length), z:n.slice(i + q.length) }; };
+  /* 결과 줄 오른쪽 설명 — stationOnly(재해: 관서 단위 화면)면 '… 관서로' */
+  window.cbPlaceCtx = function(x, stationOnly){
+    if (x.t === 'o') return '관서' + (x.sub ? ' · ' + x.sub : '');
+    if (x.t === 'g') return x.o + ' 관서';
+    return x.g + ' · ' + x.o + (stationOnly ? ' 관서로' : ''); };
+  /* 내 위치 → 관서(관서 바깥선 emd-geo/index.js 안이면 그 관서, 선 사이 틈이면 1km 안 가장 가까운 관서). 위치는 이 브라우저 안에서만 쓴다 */
+  function inRing(lat, lon, r){ var c = false; for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+      var yi = r[i][0], xi = r[i][1], yj = r[j][0], xj = r[j][1];
+      if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; }
+  window.cbLocStation = function(done, fail){
+    fail = fail || function(){};
+    if (!navigator.geolocation) return fail('이 브라우저는 위치 정보를 지원하지 않습니다');
+    if (window.isSecureContext === false) return fail('위치는 https 주소로 열었을 때만 쓸 수 있습니다');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      function go(){ var idx = window.EMDIDX || {}, ks = Object.keys(idx), hit = null, best = null, bd = 0.01;
+        ks.forEach(function(k){ if (!hit && idx[k].some(function(r){ return inRing(lat, lon, r); })) hit = k; });
+        if (!hit) ks.forEach(function(k){ idx[k].forEach(function(r){ r.forEach(function(p){ var d = Math.hypot(p[0] - lat, p[1] - lon); if (d < bd) { bd = d; best = k; } }); }); });
+        if (hit || best) done(hit || best); else fail('지금 위치가 충청북도 밖입니다'); }
+      if (window.EMDIDX) return go();
+      var s = document.createElement('script'); s.src = 'emd-geo/index.js'; s.onload = go; s.onerror = function(){ fail('위치 자료를 받지 못했습니다'); }; document.head.appendChild(s);
+    }, function(err){ fail(err && err.code === 1 ? '위치 사용이 허용되지 않았습니다(브라우저 설정에서 허용해 주세요)' : '위치를 찾지 못했습니다'); },
+    { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
+  };
+  /* 짧은 안내(화면 위 가운데, 5초) */
+  window.cbPlaceMsg = function(t){ var el = document.getElementById('cbPlaceMsg');
+    if (!el) { el = document.createElement('div'); el.id = 'cbPlaceMsg'; el.className = 'cbpm'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 5000); };
+})();</script>
+<script>/* (2026-12-26) — 윗줄 펼침 메뉴: 하나 고르면 마우스가 아직 위에 있어도 닫는다(벗어나면 다시 평소대로) */
+document.addEventListener('click', function(e){ var i = e.target.closest && e.target.closest('.ndp .ndi'); if (!i) return; var dd = i.closest('.ndd'); if (!dd) return;
+  dd.classList.add('shut'); try { i.blur(); } catch(_){}
+  var off = function(){ dd.classList.remove('shut'); dd.removeEventListener('mouseleave', off); }; dd.addEventListener('mouseleave', off);
+  setTimeout(function(){ if (!dd.matches(':hover')) off(); }, 400); });
 </script>
 </body>

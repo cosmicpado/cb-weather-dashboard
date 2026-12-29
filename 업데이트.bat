@@ -72,7 +72,12 @@ if defined OLD (
   %G% diff --quiet %OLD% %NEW% -- tools/caddy/Caddyfile 2> nul
   if errorlevel 1 set "CADDY=1"
 )
-if "%CADDY%"=="1" (echo  [3/5] 서버를 잠깐 멈춥니다 - HTTPS 설정이 바뀌어 Caddy 도 같이 다시 켭니다) else (echo  [3/5] 서버를 잠깐 멈춥니다 - HTTPS 는 바뀐 게 없어 그대로 둡니다)
+rem 작업 스케줄러로 돌면(https자동실행-설치.bat) Caddy 가 --watch 로 바뀐 Caddyfile 을 스스로 다시 읽으므로 끄지 않는다
+rem   (SYSTEM 계정 Caddy 는 관리자 권한 없이는 끌 수도 없다)
+set "CADDY_TASK=0"
+schtasks /query /tn cbweather-caddy > nul 2> nul && set "CADDY_TASK=1"
+if "%CADDY_TASK%"=="1" set "CADDY=0"
+if "%CADDY_TASK%"=="1" (echo  [3/5] 서버를 잠깐 멈춥니다 - HTTPS 는 자동 실행 중이라 그대로 둡니다^(설정이 바뀌면 스스로 다시 읽음^)) else if "%CADDY%"=="1" (echo  [3/5] 서버를 잠깐 멈춥니다 - HTTPS 설정이 바뀌어 Caddy 도 같이 다시 켭니다) else (echo  [3/5] 서버를 잠깐 멈춥니다 - HTTPS 는 바뀐 게 없어 그대로 둡니다)
 if defined CB_UPDATE_TEST goto :stopped
 rem HTTPS 창(https켜기.bat)까지 닫아야 Caddy 가 멈춘 빈 창이 남지 않는다
 if "%CADDY%"=="1" (

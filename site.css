@@ -1,0 +1,198 @@
+/* 세 화면(종합·재해·상황실) 공용 — 새 색상표(2026-12-26 시안 A)와 화면 조각(볼 곳 고르기·이름 검색·펼침 메뉴·재대본 창 등).
+   2026-12-27 시험 페이지(…-시험.html · 시험-색.css)에서 옮겼다. 각 화면 <head> 맨 끝에 링크해 화면 자체 스타일보다 뒤에 온다.
+   뜻 색 5가지(초록 평상·가능 · 파랑 기본·예비 · 노랑 1단계 · 주황 주의보 · 빨강 경보) × 진한·옅은·테두리 + 바탕·글자.
+   …Fill(그림용)은 진한 색과 같게 — 초록은 '가능' 이름표의 진한 초록 하나. …S 는 판정 이름표 바탕(두 화면 같은 색 + 흰 글자)
+   --cold1~3 = 기온 파랑 3단계(2026-12-27 사용자 결정) — 크게 안 추우면 회색, −5℃ 이하 옅은 파랑 · −12℃ 이하 중간 · −15℃ 이하 가장 진한 파랑.
+   재해 막대·점·이름표에 쓴다(상황실은 같은 차례를 화면 코드의 --cCold1~3 로). 어두운 화면은 글자로도 읽히게 밝은 쪽으로 옮겼다 */
+:root:root{
+  --bg:#e9edf3;--card:#fff;--soft:#f3f5f8;--track:#e6eaf0;--line:#e5e9f0;--border2:#d5dce6;
+  --ink:#101828;--ink2:#475467;--ink3:#667085;--ink4:#98a2b3;--brand:#1d4ed8;
+  --ok:#1e7a3c;--okbg:#e8f5ec;--okBd:#b9dfc6;--okFill:#1e7a3c;
+  --blue:#1d4ed8;--bluebg:#eef3ff;--blueBd:#c7d7fb;--blueFill:#1d4ed8;
+  --amb:#a16207;--ambbg:#fdf6e3;--ambBd:#f1d58a;--ambFill:#a16207;
+  --warn:#c2410c;--warnbg:#fff1e6;--warnBd:#fbd2ad;--warnFill:#c2410c;
+  --sev:#b42318;--sevbg:#fdeeed;--sevBd:#f5c6c3;--sevFill:#b42318;
+  --mapPre:#c7d7fb;--mapAdv:#fbd2ad;--mapWrn:#f5c6c3;
+  --onFill:#fff;--sevOn:#fff;--tagOn:#fff;
+  --okS:#1e7a3c;--blueS:#1d4ed8;--ambS:#a16207;--warnS:#c2410c;--sevS:#b42318;
+  --cold1:#93c5fd;--cold2:#3b82f6;--cold3:#1d4ed8;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.07);
+}
+:root:root[data-theme="dark"]{
+  --bg:#070b14;--card:#0f1726;--soft:#152034;--track:#1d2940;--line:#1f2a40;--border2:#2a3650;
+  --ink:#e9eef9;--ink2:#a7b4cc;--ink3:#8391ab;--ink4:#5f6b84;--brand:#60a5fa;
+  --ok:#53c67b;--okbg:rgba(83,198,123,.13);--okBd:rgba(83,198,123,.38);--okFill:#53c67b;
+  --blue:#60a5fa;--bluebg:rgba(96,165,250,.14);--blueBd:rgba(96,165,250,.40);--blueFill:#60a5fa;
+  --amb:#fbbf24;--ambbg:rgba(251,191,36,.12);--ambBd:rgba(251,191,36,.36);--ambFill:#fbbf24;
+  --warn:#fb923c;--warnbg:rgba(251,146,60,.14);--warnBd:rgba(251,146,60,.40);--warnFill:#fb923c;
+  --sev:#f87171;--sevbg:rgba(248,113,113,.14);--sevBd:rgba(248,113,113,.40);--sevFill:#f87171;
+  --mapPre:#23395f;--mapAdv:#5a3a2a;--mapWrn:#5f2a36;
+  --onFill:#0b1220;--sevOn:#0b1220;--tagOn:#0b1220;
+  --okS:#1e7a3c;--blueS:#1d4ed8;--ambS:#a16207;--warnS:#c2410c;--sevS:#b42318;
+  --cold1:#93c5fd;--cold2:#60a5fa;--cold3:#2563eb;
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 10px 28px rgba(0,0,0,.45);
+}
+/* 윗줄(ui.css) — 회색 묶음 대신 흰 카드 + 그림자. 고른 범위 '충북 전체'는 진한 파랑, 고른 화면은 옅은 파랑 */
+.seg,.pgs{background:var(--card);border-color:transparent;box-shadow:var(--shadow)}
+.pgs a.on{background:var(--bluebg);color:var(--brand);box-shadow:none}
+.scope .home.on{background:var(--blueS);color:#fff;box-shadow:none}
+.scope .sel.on{background:var(--bluebg);color:var(--brand);box-shadow:none}
+.ib{border-color:transparent;box-shadow:var(--shadow)}
+/* 시험 페이지 표시 */
+@media (max-width:820px){}
+/* ── 볼 곳 고르기 — 종합·재해 같은 한 묶음(2026-12-26 시험): '⌂ 충청북도 › 관서 선택 › 읍·면·동 선택 | 📍'(재해는 관서 단위라 두 칸).
+   칸마다 같은 글자 크기, 칸 폭을 미리 잡아 고를 때 화면이 덜 움직인다. 띠 위(종합 PC)는 옅은 회색 상자, 윗줄 안(휴대폰·재해)은 흰 상자 + 그림자 ── */
+.scope.seg{border:0;margin:0;gap:2px;align-items:center;border-radius:12px;padding:4px}
+.hd-bar .scope{background:var(--card)!important;box-shadow:var(--shadow)!important}
+/* ── 볼 곳 고르기(2026-12-26 시험) — '충청북도 › 관서 선택 › 읍·면·동 선택' 세 칸을 늘 같은 자리·같은 모양·같은 글자 크기로.
+   안 고른 칸은 회색 글자, 관서를 고르기 전 읍·면·동 칸은 흐리게(누를 수 없음). 칸 폭을 미리 잡아 두어 고를 때 화면이 덜 움직인다 ── */
+.scope .home,.scope .sel{height:40px!important;box-sizing:border-box;display:inline-flex!important;align-items:center;gap:8px;border-radius:9px;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font-size:16px!important;font-weight:700;white-space:nowrap;width:auto!important;min-width:0}
+.scope .home{padding:0 14px 0 12px!important;gap:6px}
+.scope .home .ic{width:17px;height:17px;color:var(--brand)}
+.scope .home.on{pointer-events:none;cursor:default}
+.scope .sel{padding:0 10px 0 14px!important}
+.scope .sel small{display:none}
+.scope .sel b{font-size:16px!important;font-weight:700!important;color:var(--ink);overflow:hidden;text-overflow:ellipsis;letter-spacing:0!important;min-width:0}
+.scope .sel.ph b{color:var(--ink4);font-weight:600!important}
+.scope .sel .car{width:14px;height:14px;padding:0;margin-left:auto;background:none;color:var(--ink3);flex:none}
+.scope .sel:disabled{opacity:.45;cursor:default}
+.scope .sel .sm{display:none}
+@media (hover:hover){.bscope .scope .home:hover,.bscope .scope .sel:not(:disabled):hover,.bscope .scope .locT:hover{background:var(--card)!important}}
+.scope .selw,.scope .emdw{position:relative;display:inline-flex;align-items:center;gap:4px;min-width:0}
+.scope .selw::before,.scope .emdw::before{content:'›';font-size:17px;font-weight:500;color:var(--ink4);line-height:1;margin-left:4px}
+.scope .selw>.sel{min-width:124px}
+.scope .emdw>.sel{min-width:150px;max-width:210px}
+.scope .locT{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;width:40px!important;height:40px!important;padding:0!important;background:transparent!important;color:var(--ink2)!important;border-radius:9px;margin-left:7px;position:relative;flex:none}
+.scope .locT::before{content:'';position:absolute;left:-5px;top:10px;bottom:10px;border-left:1px solid var(--border2)}   /* 내 위치는 경로가 아니라 고르는 방법 — 앞에 세로 선 */
+@media (hover:hover){.scope .locT:hover{color:var(--brand)!important}}
+.scope .locT .lt{display:none}
+.scope .locT .ic{width:17px;height:17px}
+@media (min-width:821px) and (max-width:1300px){.bscope .scope .home .hm-l{display:none}.bscope .scope .home{padding:0 11px!important}}   /* 좁은 PC — '충청북도' 글자는 빼고 ⌂ 만 */
+/* 관서·읍·면·동 목록 — 같은 모양(맨 위 '<위 단계> 전체' + 칸 나눈 이름들) */
+.pkl.pkg{right:auto;padding:8px;max-width:calc(100vw - 32px)}
+.selw>.pkl.pkg{width:330px}
+.pkl.emdl{width:460px}
+.pkg .en{margin:2px 8px 6px;font-size:12.5px;font-weight:500;color:var(--ink3)}
+.pkg button{padding:7px 10px}
+.pkg .ea{display:flex;align-items:baseline;gap:6px;font-weight:700}
+.pkg .ea small{font-size:12.5px;font-weight:500;color:var(--ink3)}
+.pkg .eh{margin:10px 10px 2px;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.pkg .eh small{font-size:12px;font-weight:600;color:var(--ink4)}
+.pkg .eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:4px}
+.emdl .eg{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
+.pkg .eg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.hd-bar .scope .home:not(.on):hover,.hd-bar .scope .sel:not(:disabled):hover,.hd-bar .scope .locT:hover{background:var(--soft)!important}}
+@media (min-width:821px){.hd-bar .scope{padding:3px}.hd-bar .scope .home,.hd-bar .scope .sel{height:34px!important}.hd-bar .scope .locT{width:34px!important;height:34px!important}.hd-bar .scope .locT::before{top:8px;bottom:8px}}   /* 윗줄 안(재해 PC) — 이름 줄 높이(40)에 맞춘다 */
+/* 목록 맨 위 이름 검색 칸 · 결과 줄(이름 + 어디인지) */
+.pks-w{position:relative;margin:0 0 6px}
+.pks-i{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--ink4);pointer-events:none}
+.pks{display:block;width:100%;box-sizing:border-box;height:38px;padding:0 10px 0 34px;border:1px solid var(--border2);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;outline:none}
+.pks:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--bluebg)}
+.pks::placeholder{color:var(--ink4)}
+.pk-res[hidden],.pk-def[hidden]{display:none!important}
+.pkg .sr{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left}
+.pkg .sr b{flex:none;font-weight:700;color:var(--ink)}
+.pkg .sr b mark{background:none;color:var(--brand)}
+.pkg .sr>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink3)}   /* 바로 아래 설명 칸만 — 재해 화면 틀은 글자마다 span 을 씌운다 */
+.pkg .sr.on{background:var(--bluebg)}
+.cbpm{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9700;max-width:calc(100vw - 32px);background:var(--ink);color:var(--card);padding:9px 14px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.cbpm.on{opacity:1}
+@media (max-width:820px){
+  .hd-bar .hd-name{display:none!important}   /* 휴대폰: 플랫폼 이름 줄을 빼고 로고 옆에 관서 고르기 — 한 줄이 준다. 자료 시각은 재대본 줄 끝으로 */
+  .hd-bar .scope{order:1!important;flex:1 1 0!important;min-width:0;height:44px!important;margin:0!important;position:relative;gap:0;padding:4px}
+  .hd-bar .hd-tools{order:2}
+  /* 휴대폰 — 같은 세 칸을 한 줄에: ⌂ 칸은 그림만 · 글자 14px · 관서 칸 폭 고정 · 읍·면·동 칸은 남는 폭. 목록은 윗줄 폭 그대로(칸 나눈 이름) */
+  .hd-bar .scope .home .hm-l{display:none!important}
+  .hd-bar .scope .home{width:36px!important;padding:0!important;justify-content:center;flex:none}
+  .hd-bar .scope .home,.hd-bar .scope .sel{height:36px!important;font-size:14px!important}
+  .hd-bar .scope .sel{padding:0 7px 0 10px!important;gap:4px}
+  .hd-bar .scope .sel b{font-size:14px!important}
+  .hd-bar .scope .sel .car{width:12px;height:12px}
+  .hd-bar .scope .sel .lg{display:none}.hd-bar .scope .sel .sm{display:inline}
+  .hd-bar .scope .selw::before,.hd-bar .scope .emdw::before{font-size:15px}
+  .hd-bar .scope .selw,.hd-bar .scope .emdw{position:static;gap:3px}
+  .hd-bar .scope .selw{flex:none}
+  .hd-bar .scope .selw>.sel{min-width:0;width:88px!important;flex:none}
+  .hd-bar .scope .emdw{flex:1 1 0}
+  .hd-bar .scope .emdw>.sel{min-width:0;max-width:none;width:100%!important}
+  .hd-bar .scope .locT{width:36px!important;height:36px!important;margin-left:6px;flex:none}
+  .hd-bar .scope .locT::before{left:-4px;top:9px;bottom:9px}
+  .hd-bar .scope .pkl{left:0;right:0;width:auto!important;max-width:none;top:calc(100% + 4px)}
+  .hd-bar .emdl .eg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.hd-slim .scope .selw::before,html.hd-slim .scope .emdw::before{display:none}   /* 접힌 윗줄(자료 시각이 붙는다) — 칸 사이 › 만 빼서 자리를 낸다 */
+}
+/* 윗줄 재대본 눈금 — 누르면 기준·현황 창(눈금 뒤 › 표시, 마우스를 올리면 이름표가 파랑) */
+.jmt .jgo{width:12px;height:12px;flex:none;color:var(--ink4);margin-left:-2px}
+@media (hover:hover){.jmt:hover .jgo,.jmt:hover .ml,.jmt:hover .ml2{color:var(--brand)}}
+/* 재대본 기준·현황 창 — 종합 다른 창(.mdl)과 같은 머리(제목 + × 단추) */
+.jp-bg{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:9600;display:flex;align-items:flex-start;justify-content:center;padding:calc(5vh + env(safe-area-inset-top,0px)) 16px calc(4vh + env(safe-area-inset-bottom,0px));overflow:auto}
+.jp{background:var(--card);color:var(--ink);border-radius:16px;max-width:640px;width:100%;box-shadow:0 30px 80px rgba(16,24,40,.35);font-family:inherit;text-align:left}
+.jp-h{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.jp-h h3{flex:1;min-width:0;margin:0;font-size:17px;font-weight:700}
+.jp-x{border:0;background:var(--soft);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer;flex:none;font-family:inherit}
+.jp-b{padding:16px}
+.jp-now{border-radius:12px;padding:14px 16px 12px;background:var(--soft)}
+.jp-now.gr{background:var(--okbg)}.jp-now.bl{background:var(--bluebg)}.jp-now.am{background:var(--ambbg)}.jp-now.or{background:var(--warnbg)}.jp-now.rd{background:var(--sevbg)}
+.jp-st{display:flex;align-items:baseline;gap:10px}
+.jp-lb{font-size:13px;font-weight:700;color:var(--ink3)}
+.jp-st b{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.jp-st b small{font-size:16px;font-weight:700;margin-left:2px}
+.jp-now.gr .jp-st b{color:var(--ok)}.jp-now.bl .jp-st b{color:var(--blue)}.jp-now.am .jp-st b{color:var(--amb)}.jp-now.or .jp-st b{color:var(--warn)}.jp-now.rd .jp-st b{color:var(--sev)}
+.jp-ts{margin-left:auto;font-size:13px;color:var(--ink3);white-space:nowrap}
+.jp-m{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 4px}
+.jp-m i{display:block;height:10px;border-radius:4px;background:var(--card);box-shadow:inset 0 0 0 1px var(--border2)}
+.jp-m i.gr{background:var(--okFill);box-shadow:none}.jp-m i.bl{background:var(--blueFill);box-shadow:none}.jp-m i.am{background:var(--ambFill);box-shadow:none}.jp-m i.or{background:var(--warnFill);box-shadow:none}.jp-m i.rd{background:var(--sevFill);box-shadow:none}
+.jp-ml{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12.5px;font-weight:600;color:var(--ink3);text-align:center}
+.jp-ml .on{font-weight:800;color:var(--ink)}
+.jp-rs{margin:10px 0 0;font-size:14.5px;font-weight:600;color:var(--ink2)}
+.jp-rv{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--sev)}
+.jp-sh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:20px 0 8px;font-size:15px;font-weight:700}
+.jp-sh small{font-size:12.5px;font-weight:500;color:var(--ink3)}
+.jp-tbl{border-top:1px solid var(--line)}
+.jp-r{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start;padding:10px 8px;border-bottom:1px solid var(--line)}
+.jp-r.cur.s0{background:var(--okbg)}.jp-r.cur.s1{background:var(--bluebg)}.jp-r.cur.s2{background:var(--ambbg)}.jp-r.cur.s3{background:var(--warnbg)}.jp-r.cur.s4{background:var(--sevbg)}
+.jp-k{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;line-height:22px}
+.jp-k i{width:10px;height:10px;border-radius:3px;flex:none}
+.jp-k i.gr{background:var(--okFill)}.jp-k i.bl{background:var(--blueFill)}.jp-k i.am{background:var(--ambFill)}.jp-k i.or{background:var(--warnFill)}.jp-k i.rd{background:var(--sevFill)}
+.jp-k b{font-size:14.5px;font-weight:800}
+.jp-k small{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.jp-tag{font-size:12px;font-weight:800;line-height:18px;padding:0 8px;border-radius:999px;color:#fff;background:var(--okS)}
+.jp-tag.bl{background:var(--blueS)}.jp-tag.am{background:var(--ambS)}.jp-tag.or{background:var(--warnS)}.jp-tag.rd{background:var(--sevS)}
+.jp-tag.gh{background:none;color:var(--ink3);box-shadow:inset 0 0 0 1px var(--border2)}
+.jp-c{display:flex;flex-direction:column;gap:6px;min-width:0}
+.jp-g{display:flex;align-items:flex-start;gap:4px 8px;font-size:14px;line-height:22px}   /* '또는'이 홀로 한 줄에 남지 않게 — 줄바꿈은 기준 칸 안에서 */
+.jp-g em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--ink4)}
+.jp-cd{display:inline-flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0}
+.jp-t{font-weight:600;color:var(--ink)}.jp-t small{font-size:13px;font-weight:500;color:var(--ink3)}
+.jp-v{font-size:12.5px;font-weight:700;line-height:20px;color:var(--ink3);background:var(--soft);border-radius:6px;padding:0 7px}
+.jp-r.cur .jp-v{background:var(--card)}
+.jp-cd.ok .jp-v::before{content:'✓ '}
+.jp-r.s1 .jp-cd.ok .jp-v{color:var(--blue)}.jp-r.s2 .jp-cd.ok .jp-v{color:var(--amb)}.jp-r.s3 .jp-cd.ok .jp-v{color:var(--warn)}.jp-r.s4 .jp-cd.ok .jp-v{color:var(--sev)}
+.jp-nt{margin:14px 0 0;padding:0 0 0 18px;font-size:12.5px;line-height:1.65;color:var(--ink3)}
+.jp-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink3)}   /* 창 맨 아래 — 위 가는 선은 단계 기준 줄 사이와 같은 선 */
+.jp-btn{flex:none;height:34px;padding:0 14px;border:0;border-radius:9px;background:var(--brand);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.jp-btn:hover{filter:brightness(1.08)}.jp-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:560px){.jp-bg{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 12px}.jp-r{grid-template-columns:minmax(0,1fr);gap:6px}.jp-st b{font-size:24px}.jp-b{padding:14px}}
+/* ── 윗줄 '재해별 집중 감시' 펼침 메뉴(2026-12-26, 카카오 홈페이지처럼 마우스를 올리면 아래로) — 종합·재해 같은 모양·같은 자리.
+   마우스: 올리고 0.08초 뒤 열림 · 벗어나고 0.15초 뒤 닫힘(메뉴로 내려가는 사이 닫히지 않게 위 10px 다리) · 키보드: 메뉴 칸에 오면 열림 · 터치: 재해 화면에서 누르면 열림.
+   칸 모양은 관서 목록(.pkl)과 같은 흰 칸. 칸마다 그 종류 지금 특보 이름표(고른 범위), 지금 보는 종류는 옅은 파랑. 휴대폰(아래 탭바)에는 없음 */
+.ndd{position:relative;display:inline-flex}
+.ndc{width:12px;height:12px;flex:none;margin-left:-2px;opacity:.55;transition:transform .15s}
+.ndd:hover .ndc,.ndd:focus-within .ndc{transform:rotate(180deg)}
+.ndp{position:absolute;top:100%;left:50%;z-index:1300;padding-top:10px;visibility:hidden;opacity:0;transform:translate(-50%,-6px);transition:opacity .14s ease .15s,transform .14s ease .15s,visibility 0s linear .29s}
+.ndd:hover .ndp,.ndd:focus-within .ndp{visibility:visible;opacity:1;transform:translate(-50%,0);transition:opacity .14s ease .08s,transform .14s ease .08s,visibility 0s linear .08s}
+.ndd.shut .ndp{visibility:hidden!important;opacity:0!important;transition:none!important}   /* 고르고 나면 마우스가 아직 위에 있어도 닫는다 */
+.ndl{display:flex;flex-direction:column;gap:2px;min-width:250px;padding:6px;box-sizing:border-box;background:var(--ui-card);border:1px solid var(--ui-line2);border-radius:12px;box-shadow:0 8px 26px -12px rgba(16,27,45,.25),0 2px 6px -3px rgba(16,27,45,.1)}
+.pgs .ndp .ndi{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:44px;box-sizing:border-box;padding:0 12px;border:0;border-radius:8px;background:transparent;box-shadow:none;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;text-align:left;cursor:pointer}
+.pgs .ndp .ndi .tn{display:inline-flex;align-items:center;gap:8px}
+.pgs .ndp .ndi .ic{display:none;width:18px;height:18px;flex:none;color:var(--ink3)}
+.pgs .ndp .ndi[data-k=rain] .mi-rain,.pgs .ndp .ndi[data-k=snow] .mi-snow,.pgs .ndp .ndi[data-k=heat] .mi-heat,.pgs .ndp .ndi[data-k=fire] .mi-fire{display:block}
+.pgs .ndp .ndi:hover{background:var(--ui-hover)}
+.pgs .ndp .ndi.cur{background:color-mix(in srgb,var(--brand) 10%,var(--ui-card));color:var(--brand);font-weight:700;cursor:default}
+.pgs .ndp .ndi.cur .ic{color:var(--brand)}
+.pgs .ndp .ndi:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.ndi .tb{flex:none;font-size:12.5px;font-weight:700;line-height:20px;padding:0 8px;border-radius:999px}
+.ndi .tb.z{display:none}
+.ndi .tb.cb{background:var(--bluebg);color:var(--blue)}.ndi .tb.cw{background:var(--warnbg);color:var(--warn)}.ndi .tb.cs{background:var(--sevbg);color:var(--sev)}
+.ndi.cur .tb.cb{background:var(--ui-card)}
+@media (max-width:820px){.ndd{display:contents}.ndp,.ndc{display:none!important}}

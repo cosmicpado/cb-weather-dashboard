@@ -177,7 +177,7 @@ details[open] summary{margin-bottom:8px}
   </div>
 
   <div class="cards">
-    <a class="card" href="#map"><b><i class="k" data-ic="grid"></i>종합 현황 <small>/ · /map</small></b><span>평소 보는 기본 화면</span></a>
+    <a class="card" href="#map"><b><i class="k" data-ic="grid"></i>종합 현황 <small>/, /map</small></b><span>평소 보는 기본 화면</span></a>
     <a class="card" href="#dis"><b><i class="k" data-ic="alert"></i>재해별 집중 감시 <small>/watch</small></b><span>재해별 관서 비교</span></a>
     <a class="card" href="#wall"><b><i class="k" data-ic="monitor"></i>실시간 상황판 <small>/wall</small></b><span>119종합상황실 벽면 화면</span></a>
   </div>
@@ -185,23 +185,26 @@ details[open] summary{margin-bottom:8px}
   <!-- ============ 종합 현황 ============ -->
   <h2 id="map"><i class="k" data-ic="grid"></i>종합 현황</h2>
   <ul>
-    <li>맨 위 <span class="kb"><i class="k" data-ic="grid"></i>종합</span> <span class="kb"><i class="k" data-ic="alert"></i>재해</span> <span class="kb"><i class="k" data-ic="monitor"></i>상황판</span> 단추로 화면을 바꿉니다.</li>
-    <li><b>관서 이름</b>을 눌러 관서를 고릅니다. 고른 관서는 이 기기에 기억됩니다.</li>
-    <li><span class="kb"><i class="k" data-ic="pin"></i>내 위치</span>로 지금 있는 관서·읍·면·동을 찾습니다. 휴대폰은 한 번 허용하면 열 때 자동으로 찾습니다.</li>
-    <li><b>관서 지도</b>에서 읍·면·동을 누르면 그 동 날씨가 나옵니다. 소방드론·한눈 요약 탭도 그 동 기준으로 바뀝니다.</li>
+    <li>맨 위 <span class="kb"><i class="k" data-ic="grid"></i>종합</span> <span class="kb"><i class="k" data-ic="alert"></i>재해</span> <span class="kb"><i class="k" data-ic="monitor"></i>상황판</span> 단추로 화면을 바꿉니다. PC에서 <b>재해</b>에 마우스를 올리면 재해 종류를 바로 고를 수 있습니다.</li>
+    <li>위 띠 왼쪽 <b>충청북도 › 관서 › 읍·면·동</b>에서 볼 곳을 고릅니다. 목록 맨 위 칸에 이름을 쳐서 찾을 수도 있습니다. 고른 곳은 이 기기에 기억됩니다.</li>
+    <li><span class="kb"><i class="k" data-ic="pin"></i>내 위치</span>로 지금 있는 관서와 읍·면·동을 찾습니다. 휴대폰은 처음 열 때 자동으로 찾을지 묻습니다.</li>
+    <li>맨 윗줄 <b>재대본 평상</b>과 눈금은 충북 재대본 비상단계입니다. 누르면 단계 기준과 지금 현황이 나옵니다.</li>
+    <li>위 띠 오른쪽 <b>특보 관서</b>는 특보가 걸린 관서 수입니다(12곳 중). 관서를 고르면 그 관서에 걸린 특보 수가 나옵니다. <b>재난문자</b>는 최근 6시간 건수이고, 위급, 긴급, 안전안내로 나눠 셉니다.</li>
+    <li>지도 색은 <b>특보 등급</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-blue">예비특보</span> 호우든 한파든 종류와 상관없이 같은 색입니다.</li>
+    <li><b>관서 지도</b>에서 읍·면·동을 누르면 그 동 날씨가 나옵니다. 소방드론과 한눈 요약 탭도 그 동 기준으로 바뀝니다.</li>
     <li>관서 지도 아래 <b>관할 실황</b>에서 AWS 관측소 구역별 날씨를 한눈에 봅니다.</li>
-    <li>지도 색은 <b>특보</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-caution">폭염·한파·건조 특보</span> 관서를 고르면 맨 위 띠도 같은 기준으로 바뀝니다.</li>
-    <li>특보·재난문자·기상 이미지 칸을 누르면 원문이나 큰 그림이 열립니다.</li>
+    <li>특보, 재난문자, 기상 이미지 칸을 누르면 원문이나 큰 그림이 열립니다.</li>
     <li><b>소방드론</b> 탭에서 관서별 비행 <span class="pill p-safe">가능</span> <span class="pill p-warn">주의</span> <span class="pill p-severe">제한</span>과 12시간 풍속 예보를 봅니다.</li>
-    <li>오른쪽 위 단추: <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span> <span class="kb">▶ 시연</span> <span class="kb"><i class="k" data-ic="bell"></i>알림 설정</span><br>휴대폰에서는 <span class="kb"><i class="k" data-ic="dots"></i></span>에 모여 있습니다.</li>
+    <li>오른쪽 위 단추: <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span> <span class="kb"><i class="k" data-ic="bell"></i>알림 설정</span><br>휴대폰에서는 <span class="kb"><i class="k" data-ic="dots"></i></span>에 모여 있습니다.</li>
   </ul>
 
   <!-- ============ 재해별 집중 감시 ============ -->
   <h2 id="dis"><i class="k" data-ic="alert"></i>재해별 집중 감시</h2>
   <ul>
-    <li><b>호우·태풍, 대설·한파, 건조·산불</b> 탭마다 관서를 강수량·적설·기온 순으로 보여 줍니다.</li>
+    <li><b>호우·태풍, 대설·한파, 건조·산불</b> 중 하나를 고르면 관서를 강수량, 적설, 기온, 실효습도 순으로 보여 줍니다. PC는 맨 위 <b>재해별 집중 감시</b>에 마우스를 올려 고르고, 휴대폰은 맨 위 탭에서 고릅니다.</li>
     <li>5~10월에는 대설·한파 자리에 <b>폭염·열대야</b>가 나옵니다. 관서를 체감온도 순으로 보여 줍니다.</li>
-    <li>탭을 고르지 않으면 지금 상황에 맞는 탭이 열립니다.</li>
+    <li>위 띠에는 지금 보는 종류의 특보(예: 대설·한파 특보)와 가장 심한 곳이 나옵니다.</li>
+    <li>고르지 않으면 지금 상황에 맞는 종류가 열립니다.</li>
     <li>순위의 관서를 누르면 그 관서 화면으로 바뀝니다.</li>
     <li>태풍이 진행 중이면 호우·태풍 탭 맨 위에 진로가 나옵니다.</li>
   </ul>
@@ -209,21 +212,23 @@ details[open] summary{margin-bottom:8px}
   <!-- ============ 실시간 상황판 ============ -->
   <h2 id="wall"><i class="k" data-ic="monitor"></i>실시간 상황판</h2>
   <ul>
-    <li>큰 화면에서 <b>F11</b>로 전체화면을 켭니다. 관서는 <b>14초마다</b> 바뀌며 <span class="kb">❚❚</span>로 멈춥니다.</li>
-    <li>기상특보 칸을 누르면 통보문이 열립니다. 레이더 칸의 <b>K</b>는 기상청 레이더, <b>W</b>는 윈디입니다.</li>
+    <li>큰 화면에서 <b>F11</b>로 전체화면을 켭니다. 관서는 <b>14초마다</b> 바뀌며 <span class="kb"><i class="k" data-ic="pause"></i></span>로 멈춥니다.</li>
+    <li>윗줄 숫자 칸은 <b>특보 관서</b>(특보가 걸린 관서 수)와 <b>재대본 특보</b>(호우·대설·태풍 특보가 난 시·군 수)가 7초마다 번갈아 나옵니다. 칸 아래 점이 지금 보기입니다. 하나도 없으면 특보 없음, 해당 없음으로 씁니다.</li>
+    <li>휴대폰은 맨 위에 특보 관서와 재대본 단계가 두 줄로 늘 나옵니다.</li>
+    <li>재대본 비상단계가 오르면 윗줄에 단계와 비상근무가 나옵니다.</li>
+    <li>기상특보 칸을 누르면 충북 특보 상세가 열립니다. 낙뢰도 여기서 관서별로 봅니다. 레이더 칸의 <b>K</b>는 기상청 레이더, <b>W</b>는 윈디입니다.</li>
     <li>시계는 서버 시각이라 PC 시계와 관계없이 정확합니다.</li>
-    <li>왼쪽 위 단추: <span class="kb"><i class="k" data-ic="back"></i>종합 현황</span> <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="edit"></i>배치 편집</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span></li>
+    <li>왼쪽 위 단추는 마우스를 움직이면 나타나고 3초 뒤 숨습니다(시연 중에는 늘 보임): <span class="kb"><i class="k" data-ic="back"></i>종합 현황</span> <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="edit"></i>배치 편집</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span></li>
   </ul>
 
 
   <!-- ============ 단계와 색 ============ -->
   <h2 id="rule">단계와 색</h2>
   <div class="tw"><table>
-    <tr><th style="width:150px">관서 상황단계</th><td><span class="pill p-safe">평상</span> 특보 없음<br>
-      <span class="pill p-caution">주의</span> 폭염·한파·건조·황사 특보(경보 포함)<br>
-      <span class="pill p-warn">경계</span> 호우·대설·강풍·태풍 등 <b>주의보</b><br>
-      <span class="pill p-severe">심각</span> 호우·대설·강풍·태풍 등 <b>경보</b></td></tr>
-    <tr><th>충북 재대본 비상단계</th><td>호우·대설·태풍 특보가 난 <b>시·군 수</b>로 정합니다. 폭염·한파·건조 특보는 넣지 않습니다.</td></tr>
+    <tr><th style="width:150px">특보 색</th><td><span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-blue">예비특보</span> 종류(호우, 한파, 폭염 등)와 상관없이 <b>등급</b>만 봅니다. 지도, 이름표, 숫자, 상황판 칸이 모두 같은 색입니다.<br>상황판이 붉게 깜빡이는 것은 호우, 대설, 강풍, 태풍 등의 <b>경보</b>일 때입니다. 폭염, 한파, 건조처럼 며칠 이어지는 특보는 경보여도 깜빡이지 않습니다.</td></tr>
+    <tr><th>특보 관서</th><td>특보가 걸린 관서 수입니다(충북 소방관서 12곳). 한 관서에 특보가 여럿이어도 가장 높은 하나로 셉니다. 종합, 재해, 상황판이 같은 수입니다.</td></tr>
+    <tr><th>충북 재대본 비상단계</th><td>호우·대설·태풍 특보가 난 <b>시·군 수</b>로 정합니다(청주는 하나). 폭염, 한파, 건조 특보는 넣지 않습니다.</td></tr>
+    <tr><th>결빙 위험</th><td><span class="pill p-severe">결빙</span> 0℃ 이하에 비나 눈이 온 뒤(앞 6시간 안) <span class="pill p-warn">서리·살얼음</span> 0℃ 이하에 습도 90% 이상</td></tr>
     <tr><th>하천</th><td><span class="pill p-safe">정상</span> <span class="pill p-caution">관심</span> 관심수위 이상 <span class="pill p-severe">경계</span> 경계수위 이상</td></tr>
   </table></div>
 
@@ -239,7 +244,8 @@ details[open] summary{margin-bottom:8px}
   <p>충북 재난안전대책본부 「기상특보 단계별 비상근무체계」 기준입니다. 시·군 단위로 셉니다(청주동부·서부는 '청주' 하나).</p>
   <ul>
     <li>준비~2단계는 특보로 자동 계산합니다.</li>
-    <li>3단계는 재대본이 발령했을 때만 표시합니다. 경보가 4개 시·군 이상이거나 도 전역이면 <b>'3단계 발령 검토'</b>를 함께 띄웁니다.</li>
+    <li>3단계는 재대본이 발령했을 때만 표시합니다. 경보가 4개 시·군 이상이거나 도 전역이면 <b>'3단계 발령 검토'</b> 알림을 띄웁니다. 이 알림은 이 플랫폼이 정한 참고 기준입니다.</li>
+    <li>재대본이 특보 기준과 다르게 발령하면 재대본 눈금을 눌러 창 맨 아래 <b>비상단계 직접 지정</b>으로 바꿉니다. 지정 번호가 필요하고, 모든 사용자 화면에 24시간 유지됩니다.</li>
     <li>주의보 1~2개 시·군은 단계에 넣지 않습니다.</li>
   </ul>
   </details>
@@ -298,7 +304,7 @@ details[open] summary{margin-bottom:8px}
   </details>
 
   <details id="demo"><summary>시연 모드</summary>
-  <p>교육·점검용 가상 상황을 화면에만 띄웁니다. 실제 자료에는 영향이 없습니다. 종합 현황은 맨 위 <span class="kb">▶ 시연</span>으로 켭니다.</p>
+  <p>교육·점검용 가상 상황을 화면에만 띄웁니다. 실제 자료에는 영향이 없습니다. PC에서 <b>/</b> 키를 누르고 <code>test</code>를 입력하면 맨 위에 <span class="kb">▶ 시연</span> 단추가 나옵니다.</p>
   <p>상황판 시연은 아래에서 바로 엽니다. 끌 때는 왼쪽 위 <span class="kb"><i class="k" data-ic="stop"></i>시연 중</span>을 누릅니다.<br>
      호우: <a href="상황실.html?demo=ready">준비</a>, <a href="상황실.html?demo=caution">1단계</a>, <a href="상황실.html?demo=warn">2단계</a>, <a href="상황실.html?demo=severe">3단계</a><br>
      계절·지진: <a href="상황실.html?demo=cold">한파·결빙</a>, <a href="상황실.html?demo=heat">폭염</a>, <a href="상황실.html?demo=dry">건조·산불</a>, <a href="상황실.html?demo=quake">지진</a></p>
@@ -309,6 +315,7 @@ details[open] summary{margin-bottom:8px}
   <h2 id="faq">자주 묻는 것</h2>
   <ul>
     <li><b>숫자가 <code>-</code>로 나와요</b><br>자료가 없다는 뜻입니다(0이 아님).</li>
+    <li><b>특보 관서는 12곳, 재대본 특보는 11곳 기준이에요</b><br>특보 관서는 소방관서 12곳으로 셉니다. 재대본 비상단계는 재대본 기준대로 시·군 11곳으로 세고, 청주동부와 청주서부는 '청주' 하나입니다.</li>
     <li><b>비가 안 오는데 일누적이 있어요</b><br>0시부터의 합계라 새벽에 그친 비도 포함됩니다.</li>
     <li><b>화면이 안 바뀌어요</b><br><b>F5</b>, 안 되면 <b>Ctrl+F5</b>를 눌러 주세요. 계속되면 소방정보통신팀으로 연락해 주세요.</li>
     <li><b>의견은 어떻게 보내나요?</b><br><span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span>로 보내면 익명으로 접수됩니다. 회신을 원하면 '처리 결과를 메일로 받기'를 체크해 주세요.</li>
@@ -338,6 +345,7 @@ details[open] summary{margin-bottom:8px}
     back:'<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
     edit:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
     stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+    pause:'<path d="M8.5 5.5v13M15.5 5.5v13"/>',   /* 상황판 관서 순환 멈춤 단추와 같은 그림 */
     book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
     pulse:'<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
     pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'
