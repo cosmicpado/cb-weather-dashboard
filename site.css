@@ -186,7 +186,7 @@
 .pgs .ndp .ndi{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:44px;box-sizing:border-box;padding:0 12px;border:0;border-radius:8px;background:transparent;box-shadow:none;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;text-align:left;cursor:pointer}
 .pgs .ndp .ndi .tn{display:inline-flex;align-items:center;gap:8px}
 .pgs .ndp .ndi .ic{display:none;width:18px;height:18px;flex:none;color:var(--ink3)}
-.pgs .ndp .ndi[data-k=rain] .mi-rain,.pgs .ndp .ndi[data-k=snow] .mi-snow,.pgs .ndp .ndi[data-k=fire] .mi-fire{display:block}
+.pgs .ndp .ndi[data-k=rain] .mi-rain,.pgs .ndp .ndi[data-k=snow] .mi-snow,.pgs .ndp .ndi[data-k=heat] .mi-heat,.pgs .ndp .ndi[data-k=fire] .mi-fire{display:block}
 .pgs .ndp .ndi:hover{background:var(--ui-hover)}
 .pgs .ndp .ndi.cur{background:color-mix(in srgb,var(--brand) 10%,var(--ui-card));color:var(--brand);font-weight:700;cursor:default}
 .pgs .ndp .ndi.cur .ic{color:var(--brand)}
