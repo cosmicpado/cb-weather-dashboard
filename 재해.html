@@ -348,9 +348,9 @@ window.cbDemoTimes = function(list){
       </div>
       <div style="display:flex; flex-direction:column; gap:0; border-top:1px solid var(--border);">
         <sc-for list="{{rankRows}}" as="r">
-          <div onClick="{{r.go}}" title="{{r.goTip}}" style="display:grid; grid-template-columns:70px 1fr 78px; align-items:center; gap:12px; height:34px; box-sizing:border-box; padding:0 8px; border-radius:0; background:{{r.rowBg}}; border:0; border-bottom:1px solid var(--border); cursor:pointer;" style-hover="filter:brightness(.97)">
-            <div style="display:flex; align-items:center; gap:5px;">
-              <span style="font-size:13.5px; font-weight:{{r.nameW}}; color:{{r.nameColor}};">{{r.name}}</span>
+          <div onClick="{{r.go}}" title="{{r.goTip}}" style="display:grid; grid-template-columns:{{r.cols}}; align-items:center; gap:12px; height:34px; box-sizing:border-box; padding:0 8px; border-radius:0; background:{{r.rowBg}}; border:0; border-bottom:1px solid var(--border); cursor:pointer;" style-hover="filter:brightness(.97)">
+            <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+              <span style="font-size:13.5px; font-weight:{{r.nameW}}; color:{{r.nameColor}}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{r.name}}</span><span style="font-size:13.5px; color:var(--ink3); white-space:nowrap; flex:none;">{{r.more}}</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; min-width:0;">
               <div style="flex:1; height:9px; border-radius:6px; background:{{r.trackBg}}; overflow:hidden; min-width:0;">
@@ -362,6 +362,9 @@ window.cbDemoTimes = function(list){
               <span style="font-size:15px; font-weight:700; color:{{r.valColor}}; font-variant-numeric:tabular-nums;">{{r.valTxt}}</span>
             </div>
           </div>
+          <sc-if value="{{r.open}}">
+            <div style="padding:8px 8px 10px; border-bottom:1px solid var(--border); background:var(--surface2); font-size:13.5px; color:var(--ink2); line-height:1.7; word-break:keep-all;">{{r.allTxt}}</div>
+          </sc-if>
         </sc-for>
       </div>
       <sc-if value="{{rankEmpty}}">
@@ -527,7 +530,7 @@ class Component extends DCLogic {
       rankTab: null,
       snowTab: null,
       // 순위 보기 — 'office' 관서별 · 'emd' 읍·면·동별(관서를 골랐을 때). 이 기기에 기억
-      rankBy: (function(){ try{ return localStorage.getItem('cbRankBy')==='emd' ? 'emd' : 'office'; }catch(e){ return 'office'; } })(), emd:null, emdWx:null, emdTab:null,
+      rankBy: (function(){ try{ return localStorage.getItem('cbRankBy')==='emd' ? 'emd' : 'office'; }catch(e){ return 'office'; } })(), emd:null, emdWx:null, emdTab:null, emdOpen:null,
       fireTab: null,
       // 탭 — 주소 ?mode=rain|snow|heat|fire 가 있으면 그것, 없으면 null = 자동
       mode: (function(){ try{ var m=new URLSearchParams(location.search).get('mode'); return (m==='rain'||m==='snow'||m==='heat'||m==='fire') ? m : null; }catch(e){ return null; } })(),
@@ -552,7 +555,7 @@ class Component extends DCLogic {
   /* 순위 그래프에서 관서를 누르면 그 관서 화면으로 바꾸고 맨 위(그 관서 정보)로 올린다 */
   goStation(name){ if(!name) return; this.setMyStation(name); try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }
   withGo(rows){ const nos=(rows||[]).some(r=>r.subS) ? '' : 'nos';   // 휴대폰: 단계 이름이 하나도 없는 그래프는 설명 칸을 빼고 막대를 길게
-    return (rows||[]).map(r=>Object.assign({}, r, { rsCls:nos, go:r.go||(()=>this.goStation(r.name)), goTip:r.goTip||'누르면 이 관서 화면으로', barL:r.barL||'0%', trackBg:r.trackBg||'var(--surface3)', subS:r.subS||'', subSColor:r.subSColor||'var(--ink3)' })); }
+    return (rows||[]).map(r=>Object.assign({}, r, { rsCls:nos, go:r.go||(()=>this.goStation(r.name)), goTip:r.goTip||'누르면 이 관서 화면으로', cols:r.cols||'70px 1fr 78px', more:r.more||'', open:!!r.open, allTxt:r.allTxt||'', barL:r.barL||'0%', trackBg:r.trackBg||'var(--surface3)', subS:r.subS||'', subSColor:r.subSColor||'var(--ink3)' })); }
   /* (2026-12-26) — 관서 목록 맨 위 이름 검색(종합과 같은 칸 · cbPlaceSearch). PC 는 목록을 열면 바로 입력 칸에. ↑↓ · Enter · Esc */
   toggleStationPicker(){ const open = !this.state.stationPickerOpen; this.setState({stationPickerOpen:open, pkQ:'', pkAct:0});
     if (open && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(()=>{ const i = [].slice.call(document.querySelectorAll('.jpk .pks')).filter(x=>x.offsetParent)[0]; if (i) { try { i.focus({preventScroll:true}); } catch(e){ i.focus(); } } }, 30); }   // 묶음이 두 벌(PC 띠 · 휴대폰 윗줄) — 보이는 칸에
@@ -2045,7 +2048,7 @@ class Component extends DCLogic {
   /* 관서 안 읍·면·동(emd-geo/<관서>.js)을 같은 막대로 비교한다. 값은 종합 관서 지도의 동 팝업과 같은 계산(emd-wx.js):
      실측(강수·습도·바람) = 동 안 AWS, 없으면 가장 가까운 AWS · 예보(기온·체감) = 기상청 동네예보 5km 칸의 앞으로 12시간.
      AWS 33곳·예보 칸 121개를 동 238곳이 나눠 쓰므로 이웃 동끼리 값이 같은 경우가 많다 — 같은 출처·같은 값인 동은 한 줄로 묶고
-     ('○○동 외 N곳', 마우스를 올리면 동 이름 전부) 줄마다 출처를 적는다.
+     (줄에 앞의 동 세 곳까지 + '외 N곳', 줄을 누르면 아래로 펼쳐 동 이름 전부) 줄마다 출처를 적는다.
      적설은 동네예보 칸 자료에 없어 관서별에서만 본다. 시연 중에는 가짜 관서 값과 맞지 않아 보여 주지 않는다. */
   ensureEmd(name){
     if(!window.cbEmd || this._emdFor===name) return;
@@ -2084,14 +2087,17 @@ class Component extends DCLogic {
     const groups = [], gi = {};
     rows.forEach(r=>{ const k = src(r)+'|'+r.v; if(gi[k]==null){ gi[k]=groups.length; groups.push(Object.assign({}, r, {names:[r.e.n]})); } else groups[gi[k]].names.push(r.e.n); });
     const rankRows = groups.map(r=>{
-      const v=r.v, lv=lvOf(v), more=r.names.length-1;
+      const v=r.v, lv=lvOf(v), key=K[0]+'|'+src(r)+'|'+v, open=(st.emdOpen===key);
       const pct = v===null || hi===null ? 0 : fromZero ? (hi>0 ? Math.max(v>0?3:0, Math.round(v/hi*100)) : 0)
         : K[5] ? Math.max(3, Math.round((hi+3-v)/Math.max(1, hi+3-lo)*100)) : Math.max(3, Math.round((v-lo+3)/Math.max(1, hi-lo+3)*100));
-      return { name:r.e.n, valTxt:fmt(v), valColor:(v===null ? 'var(--ink3)' : 'var(--ink)'), barW:pct+'%', barL:'0%',
+      return { valTxt:fmt(v), valColor:(v===null ? 'var(--ink3)' : 'var(--ink)'), barW:pct+'%', barL:'0%',
         barColor:(v===null ? 'var(--border2)' : (lv.k ? this.fill(lv.c) : 'var(--ink3)')), trackBg:'',
-        sub:(more ? '외 '+more+'곳 · ' : '')+src(r), subS:(lv.k>=2 ? lv.t : ''), subSColor:(lv.k ? this.ink(lv.c) : 'var(--ink3)'),
-        rowBg:'transparent', nameW:700, nameColor:'var(--ink)',
-        go:()=>{}, goTip:r.names.join(', ')+' · '+src(r)+(K[4] ? ' 실측' : ' · 앞으로 12시간') };
+        sub:src(r), subS:(lv.k>=2 ? lv.t : ''), subSColor:(lv.k ? this.ink(lv.c) : 'var(--ink3)'),
+        rowBg:(open ? 'var(--surface2)' : 'transparent'), nameW:700, nameColor:'var(--ink)',
+        name:r.names.slice(0,3).join('·'), more:(r.names.length>3 ? ' 외 '+(r.names.length-3)+'곳' : ''),
+        cols:'minmax(0,300px) minmax(80px,1fr) 78px', open, allTxt:r.names.join(' · ')+' — '+src(r)+(K[4] ? ' 실측' : ' · 앞으로 12시간'),
+        go:(r.names.length>3 ? ()=>this.setState({emdOpen:(open ? null : key)}) : ()=>{}),
+        goTip:(r.names.length>3 ? (open ? '누르면 접습니다' : '누르면 동 이름을 모두 봅니다') : r.names.join(', ')+' · '+src(r)) };
     });
     return {
       rankByTxt:'읍·면·동별', rankTitle:K[2],
@@ -2099,7 +2105,7 @@ class Component extends DCLogic {
       rankTip: (K[4] ? '종합 관서 지도의 동 날씨와 같은 값입니다. 동 안에 AWS 가 없으면 가장 가까운 AWS 값을 씁니다.' : '기상청 동네예보의 5km 칸 값입니다. 같은 칸에 든 동은 값이 같습니다.')+' 실측 AWS 는 33곳뿐이라 이웃 동끼리 값이 같은 경우가 많습니다.',
       rankTabs: KS.map(k=>({ label:k[1], bg:(K===k?'var(--brand)':'var(--surface)'), fg:(K===k?'#fff':'var(--ink2)'), bd:(K===k?'var(--brand)':'var(--border2)'), pick:()=>this.setState({emdTab:k[0]}) })),
       rankRows: this.withGo(rankRows), rankChart:null, rankEmpty: !rankRows.length, rankEmptyTxt:'읍·면·동 자료가 없습니다.',
-      rankLegend: this.rankLegend([], (mode==='snow' ? '적설은 동별 예보가 없어 관서별에서만 봅니다 · ' : '') + '같은 AWS·같은 예보 칸이라 값이 같은 동은 한 줄로 묶었습니다 · 마우스를 올리면 동 이름 전부')
+      rankLegend: this.rankLegend([], (mode==='snow' ? '적설은 동별 예보가 없어 관서별에서만 봅니다 · ' : '') + '같은 AWS·같은 예보 칸이라 값이 같은 동은 한 줄로 묶었습니다 · 줄을 누르면 동 이름을 모두 봅니다')
     };
   }
 
