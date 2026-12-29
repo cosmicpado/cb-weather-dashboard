@@ -2095,7 +2095,7 @@ class Component extends DCLogic {
         sub:src(r), subS:(lv.k>=2 ? lv.t : ''), subSColor:(lv.k ? this.ink(lv.c) : 'var(--ink3)'),
         rowBg:(open ? 'var(--surface2)' : 'transparent'), nameW:700, nameColor:'var(--ink)',
         name:r.names.slice(0,3).join('·'), more:(r.names.length>3 ? ' 외 '+(r.names.length-3)+'곳' : ''),
-        cols:'minmax(0,300px) minmax(80px,1fr) 78px', open, allTxt:r.names.join(' · ')+' — '+src(r)+(K[4] ? ' 실측' : ' · 앞으로 12시간'),
+        cols:'minmax(0,300px) minmax(80px,1fr) 78px', open, allTxt:r.names.join(' · '),
         go:(r.names.length>3 ? ()=>this.setState({emdOpen:(open ? null : key)}) : ()=>{}),
         goTip:(r.names.length>3 ? (open ? '누르면 접습니다' : '누르면 동 이름을 모두 봅니다') : r.names.join(', ')+' · '+src(r)) };
     });
