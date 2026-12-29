@@ -487,7 +487,7 @@ class Component extends DCLogic {
   demoTimes(c){ if(c && !c.__dt){ try{ window.cbDemoTimes((c.warnings||[]).concat(c.messages||[])); }catch(e){} c.__dt=1; } return c; }
 
   /* ── 탭(호우·태풍 / 대설·한파 또는 폭염·열대야 / 건조·산불) ─────────────────
-     두 번째 탭은 철 따라 바뀐다: 6~9월 폭염·열대야, 그 밖엔 대설·한파(slot2).
+     두 번째 탭은 철 따라 바뀐다: 5~10월 폭염·열대야, 그 밖엔 대설·한파(slot2).
      직원이 고르지 않았으면 자동: ① 발효 중인 특보 ② 24시간 안 눈 예보 ③ 지금 내리는 비 ④ 이 PC에서 마지막으로 고른 탭 ⑤ 계절.
      특보가 둘 이상 겹치면 호우·태풍 → 대설·한파 → 건조 순(인명 피해가 빠른 쪽 먼저).
      강풍은 어느 탭에나 같이 붙는 특보라 자동 선택에 쓰지 않는다.
@@ -505,13 +505,13 @@ class Component extends DCLogic {
     const m=new Date().getMonth()+1;
     return (m>=3 && m<=5) ? 'fire' : (m>=6 && m<=10) ? 'rain' : 'snow';
   }
-  /* 두 번째 탭 자리 — 대설·한파특보가 있으면 대설·한파, 폭염특보가 있으면 폭염·열대야, 없으면 6~9월 폭염·열대야 */
+  /* 두 번째 탭 자리 — 대설·한파특보가 있으면 대설·한파, 폭염특보가 있으면 폭염·열대야, 없으면 5~10월 폭염·열대야 */
   slot2(b){
     const w=(this.scoped(b||{}).warnings||[]).map(x=>String(x.type||'')).join(' ');
     if(/대설|한파/.test(w)) return 'snow';
     if(/폭염/.test(w)) return 'heat';
     const m=new Date().getMonth()+1;
-    return (m>=6 && m<=9) ? 'heat' : 'snow';
+    return (m>=5 && m<=10) ? 'heat' : 'snow';
   }
   curMode(b){ const d=b || this.getData(), m=this.state.mode || this.autoMode(d); return (m==='snow' || m==='heat') ? this.slot2(d) : m; }
   setMode(m){ try{ localStorage.setItem('cbBoardMode', m); }catch(e){} this.setState({mode:m}); }
@@ -1870,7 +1870,7 @@ class Component extends DCLogic {
       }));
   }
 
-  // ════════════════ 폭염·열대야 탭 (6~9월, 대설·한파 자리) ════════════════
+  // ════════════════ 폭염·열대야 탭 (5~10월, 대설·한파 자리) ════════════════
   /* 기준(기상청): 폭염주의보 = 일 최고 체감온도 33℃ 이상 2일 이상 지속 예상 · 경보 = 35℃ 이상.
      열대야 = 밤(18시~다음날 9시) 최저기온 25℃ 이상.
      특보는 '2일 이상 지속 예상'까지 보는 판단이라 여기서는 특보 이름 대신 기준 숫자만 표시한다. */
