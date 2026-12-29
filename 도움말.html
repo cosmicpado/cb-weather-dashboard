@@ -24,14 +24,6 @@ body{word-break:keep-all;overflow-wrap:break-word}
   --warn:#ce4701; --warnSoft:#ffece0; --severe:#a3161a; --severeSoft:#fbe3e3;
   --sh:0 1px 3px rgba(16,27,45,.06), 0 6px 18px -8px rgba(16,27,45,.14);
 }
-html[data-theme="dark"]{
-  --bg:#080d18; --surface:#111a2c; --surface2:#18233b;
-  --border:#26314c; --border2:#354364; --ink:#e9eef9; --ink2:#9fb0cf; --ink3:#6b7a99;
-  --brand:#60a5fa; --brandSoft:rgba(96,165,250,.14);
-  --safe:#34d399; --safeSoft:rgba(52,211,153,.13); --caution:#fbbf24; --cautionSoft:rgba(251,191,36,.13);
-  --warn:#fb923c; --warnSoft:rgba(251,146,60,.14); --severe:#ef4444; --severeSoft:rgba(239,68,68,.16);
-  --sh:0 1px 3px rgba(0,0,0,.4), 0 8px 22px -10px rgba(0,0,0,.6);
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);
@@ -161,7 +153,6 @@ details[open] summary{margin-bottom:8px}
   <h1 id="docTitle">공지사항·도움말</h1>
   <div class="sp">
     <button onclick="window.print()">인쇄</button>
-    <button id="themeBtn">어둡게</button>
   </div>
 </header>
 
@@ -202,7 +193,7 @@ details[open] summary{margin-bottom:8px}
     <li>지도 색은 <b>특보</b>입니다. <span class="pill p-severe">경보</span> <span class="pill p-warn">주의보</span> <span class="pill p-caution">폭염·한파·건조 특보</span> 관서를 고르면 맨 위 띠도 같은 기준으로 바뀝니다.</li>
     <li>특보·재난문자·기상 이미지 칸을 누르면 원문이나 큰 그림이 열립니다.</li>
     <li><b>소방드론</b> 탭에서 관서별 비행 <span class="pill p-safe">가능</span> <span class="pill p-warn">주의</span> <span class="pill p-severe">제한</span>과 12시간 풍속 예보를 봅니다.</li>
-    <li>오른쪽 위 단추: <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span> <span class="kb">▶ 시연</span> <span class="kb"><i class="k" data-ic="bell"></i>알림 설정</span> <span class="kb"><i class="k" data-ic="moon"></i>화면 색</span><br>휴대폰에서는 <span class="kb"><i class="k" data-ic="dots"></i></span>에 모여 있습니다.</li>
+    <li>오른쪽 위 단추: <span class="kb"><i class="k" data-ic="notice"></i>공지사항·도움말</span> <span class="kb"><i class="k" data-ic="chat"></i>의견 보내기</span> <span class="kb">▶ 시연</span> <span class="kb"><i class="k" data-ic="bell"></i>알림 설정</span><br>휴대폰에서는 <span class="kb"><i class="k" data-ic="dots"></i></span>에 모여 있습니다.</li>
   </ul>
 
   <!-- ============ 재해별 집중 감시 ============ -->
@@ -422,20 +413,6 @@ details[open] summary{margin-bottom:8px}
     for (var j = 0; j < cs.length; j++) cs[j].textContent = C.order.length;
   }
 
-  // 밝기 — 상황판과 같은 저장소(ggTheme)를 공유해 화면끼리 설정이 따라다닌다
-  var btn = document.getElementById('themeBtn');
-  function apply(t){
-    document.documentElement.setAttribute('data-theme', t);
-    if (btn) btn.innerHTML = (window.helpIc ? helpIc(t === 'dark' ? 'sun' : 'moon').replace('<svg', '<svg class="k" style="margin-right:5px"') : '') + (t === 'dark' ? '밝게' : '어둡게');
-  }
-  var saved = 'light';
-  try { saved = localStorage.getItem('ggTheme') || 'light'; } catch(e){}
-  apply(saved);
-  if (btn) btn.onclick = function(){
-    var next = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
-    try { localStorage.setItem('ggTheme', next); } catch(e){}
-    apply(next);
-  };
 })();
 /* 주소 끝(#demo 등)이 접힌 칸을 가리키면 펼친다 */
 (function(){ function op(){ var e=location.hash && document.getElementById(location.hash.slice(1)); if(e && e.tagName==='DETAILS'){ e.open=true; e.scrollIntoView(); } }

@@ -51,7 +51,7 @@ window.CB_KBD_SEL = '.ref,.chip,.cnt,.wi,.click,[data-g],[data-windy],[data-zi],
 <script>window.cbNotices && cbNotices.toast();   /* 안 본 공지가 있으면 오른쪽 아래 알림 카드 */</script>
 <script src="alerts.js"></script>
 <script src="alert-settings.js"></script>   <!-- 🔔 알림 설정 창(재해별 집중 감시와 같이 쓴다) -->
-<script>/* 화면 색 — 저장값(ggTheme, 재해별 집중 감시와 같이 쓴다). 그리기 전에 정해 깜빡이지 않게 */ try{ if(localStorage.getItem('ggTheme')==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}</script>
+<script>/* 화면은 밝게 하나 — 예전에 어둡게로 저장해 둔 값은 지운다(상황실은 따로 어둡게가 기본) */ try{ localStorage.removeItem('ggTheme'); }catch(e){}</script>
 <!-- React — 무결성 검사(SRI): 배포처 파일이 바뀌면 브라우저가 실행하지 않는다(support.js 와 같은 값) -->
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
@@ -68,9 +68,6 @@ window.CB_KBD_SEL = '.ref,.chip,.cnt,.wi,.click,[data-g],[data-windy],[data-zi],
   /* 지도·팝업 바탕 */
   --mapFill:#eef1f6;--mapSel:#dbe7ff;--lbl:#101828;--lbl2:#344054;--msg:#eef4ff;--me:#eef3ff;--over:rgba(255,255,255,.95)}
 /* 어두운 화면(☾) */
-:root[data-theme="dark"]{--tl:#FF9A3C;--nowc:var(--tl);--nowbg:rgba(255,122,47,.10);--wxs:#FFB020;--wxm:#B7C4FF;--pre:#94a3b8;--eqy:#F2D53C;
-  --surface:#111a2c;--surface2:#18233b;--surface3:#1e2a45;--border:#26314c;--safe:var(--ok);--caution:var(--amb);--severe:var(--sev);--severeSoft:rgba(239,68,68,.16);--brandSoft:rgba(75,139,245,.16);
-  --mapFill:#1a2540;--mapSel:#1e3a6b;--lbl:#e9eef9;--lbl2:#b6c3dc;--msg:rgba(96,165,250,.12);--me:rgba(75,139,245,.16);--over:rgba(17,26,44,.95)}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',system-ui,sans-serif;color:var(--ink);font-size:15px}
 a{color:inherit;text-decoration:none}
@@ -396,7 +393,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
         <button class="ib" id="fbBtn" type="button" title="의견 보내기 — 불편한 점·틀린 값·바라는 점을 개발 담당자에게 보냅니다" aria-label="의견 보내기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
         <span class="demo"><button id="demoBtn" type="button" title="가상 호우 상황으로 화면 동작 보기">▶ 시연</button></span>
         <button class="ib" id="alBtn" type="button" title="알림 설정 — 경보음·테두리 점멸·화면 알림" aria-label="알림 설정" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
-        <button class="ib" id="thBtn" type="button" title="화면 색 바꾸기" aria-label="화면 색"><svg class="ic i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/></svg></button><button class="ib hd-more" type="button" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" title="공지사항, 의견 보내기, 화면 색"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></span></nav>
+        <button class="ib hd-more" type="button" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" title="공지사항, 의견 보내기"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></span></nav>
   <div class="pageAlarm" id="pageAlarm" hidden></div>
   <div class="dbar" id="demoBar" hidden></div>
   </div>
@@ -1484,16 +1481,13 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 
   function render(){ if (!window.DASH) return; if (demo) demoD = makeDemo(demo); window.CB_DEMO_STAGE = demo==='severe' ? 4 : null; window.CB_DEMO_ON = !!demo;   /* 시연 중엔 새 판 자동 새로고침(version-check.js)을 미룬다 */   /* 시연 3단계 = 재대본 발령 가정(stage.js) */ renderTop(); renderBand(); renderMap(); renderFocus(); renderAlerts(); renderNow(); renderImg(); renderTabs(); renderDemo(); alarmTick(); }
 
-  /* ── 공지·의견·알림 설정·화면 색 — 저장값 ggMuted·ggNoBlink·cbAlert*·ggTheme */
+  /* ── 공지·의견·알림 설정 — 저장값 ggMuted·ggNoBlink·cbAlert* */
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   function off(k){ return lsGet(k)==='1'; }
   function utils(){
     var nd = $('ntDot'); if (nd) nd.hidden = !(window.cbNotices && window.cbNotices.unseen() > 0);
     $('fbBtn').onclick = function(){ if (window.cbFeedback) window.cbFeedback.open({ page:'종합 현황' }); };
-    var dark = document.documentElement.getAttribute('data-theme')==='dark';
-    $('thBtn').title = dark ? '밝은 화면으로' : '어두운 화면으로';   /* 그림(달·해)은 CSS 가 화면 색에 맞춰 바꾼다 */
-    $('thBtn').onclick = function(){ var d2 = document.documentElement.getAttribute('data-theme')!=='dark'; document.documentElement.setAttribute('data-theme', d2?'dark':'light'); lsSet('ggTheme', d2?'dark':'light'); utils(); };
     $('alBtn').onclick = function(e){ e.stopPropagation(); if (window.cbAlertSettings) cbAlertSettings.toggle(this, function(k){ if (k==='ggMuted' && !off('ggMuted')) audio(); alarmTick(); }); };
   }
   /* 위험할 때(재대본 3단계 · 관서 경보 · 관할 하천 경계) — 테두리 점멸 + 7초마다 경보음 */
@@ -1559,7 +1553,7 @@ html.no-demo .demo:not(:has(button.on)){display:none}   /* 'test' 명령으로 �
 <script>window.CB_PAGE = 'main';</script>
 <script src="cmd.js"></script>
 <script src="header.js"></script>
-<script src="more-menu.js"></script>   <!-- 휴대폰 ⋯ 메뉴(공지·의견·화면 색) -->   <!-- 휴대폰: 내리면 윗줄을 한 줄로 접는다 -->   <!-- '/' 명령 칸 · 시연 단추 숨김(재해별 집중 감시와 같이 쓴다) -->
+<script src="more-menu.js"></script>   <!-- 휴대폰 ⋯ 메뉴(공지·의견) -->   <!-- 휴대폰: 내리면 윗줄을 한 줄로 접는다 -->   <!-- '/' 명령 칸 · 시연 단추 숨김(재해별 집중 감시와 같이 쓴다) -->
 <script src="tour.js"></script>   <!-- 처음 화면 안내(한 번만) — 다시 보기는 '/' guide · ⋯ 메뉴 -->
 </body>
 </html>

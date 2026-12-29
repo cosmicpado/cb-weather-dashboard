@@ -1,6 +1,6 @@
-/* 휴대폰 ⋯ 메뉴(2026-11-20) — 휴대폰 윗줄 오른쪽 ⋯ 단추 하나에 공지사항·의견 보내기·화면 색을 모았다.
+/* 휴대폰 ⋯ 메뉴(2026-11-20) — 휴대폰 윗줄 오른쪽 ⋯ 단추 하나에 공지사항·의견 보내기(상황실은 화면 색도)를 모았다.
    종합 현황·재해별 집중 감시·실시간 상황판 공용. 새 기능이 아니라 화면에 이미 있는 것을 불러 쓴다:
-     공지사항 → 도움말.html#notice · 의견 보내기 → cbFeedback.open · 화면 색 → 그 화면의 화면 색 단추를 대신 누른다.
+     공지사항 → 도움말.html#notice · 의견 보내기 → cbFeedback.open · 화면 색(상황실만) → 상황실의 화면 색 단추를 대신 누른다.
    ⋯ 단추는 화면마다 .hd-more 로 둔다(React 가 다시 그려도 되게 문서 전체에서 누름을 받는다).
    화면이 다르면 window.cbMoreCfg = {page, themeBtn(), isDark()} 로 알려 준다(상황실). 새 공지가 있으면 ⋯ 에 빨간 점. */
 (function () {
@@ -9,8 +9,8 @@
     var c = window.cbMoreCfg || {};
     return {
       page: c.page || PAGES[window.CB_PAGE] || document.title,
-      themeBtn: c.themeBtn || function () { return document.querySelector('[aria-label="화면 색"]'); },
-      isDark: c.isDark || function () { return document.documentElement.getAttribute('data-theme') === 'dark'; },
+      themeBtn: c.themeBtn || null,   // 화면 색은 상황실만(종합·재해는 밝게 하나)
+      isDark: c.isDark || function () { return false; },
       extra: c.extra || function () { return []; }   // 화면만의 메뉴(상황실: 화면 켜 두기) — [{icon, text, fn}]
     };
   }
@@ -42,7 +42,7 @@
       (dark ? 'background:#151b26;color:#f2f5fa;border:1px solid #2a3446;' : 'background:#fff;color:#101828;border:1px solid #e4e8ef;');
     menu.appendChild(item('megaphone', '공지사항·도움말', unseen() > 0, function () { location.href = '도움말.html#notice'; }));
     menu.appendChild(item('chat', '의견 보내기', false, function () { if (window.cbFeedback) window.cbFeedback.open({ page: c.page }); }));
-    menu.appendChild(item(dark ? 'sun' : 'moon', dark ? '밝게 보기' : '어둡게 보기', false, function () { var t = c.themeBtn(); if (t) t.click(); }));
+    if (c.themeBtn) menu.appendChild(item(dark ? 'sun' : 'moon', dark ? '밝게 보기' : '어둡게 보기', false, function () { var t = c.themeBtn(); if (t) t.click(); }));
     c.extra().forEach(function (x) { menu.appendChild(item(x.icon, x.text, false, x.fn)); });
     if (window.cbTour && window.cbTour.has()) menu.appendChild(item('compass', '화면 안내 다시 보기', false, function () { window.cbTour.start(true); }));   // tour.js
     document.body.appendChild(menu);
