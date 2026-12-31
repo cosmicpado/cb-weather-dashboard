@@ -2307,7 +2307,14 @@ class Component extends DCLogic {
     tl.appendChild(el('span','font-size:'+F(20,1.7,40)+';font-weight:800;color:'+(x.lift?'var(--dim,#8391ab)':'var(--cRed,#f87171)')+';',x.title+(x.no?' ('+x.no+')':'')));
     tl.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8391ab);font-variant-numeric:tabular-nums;',x.issued+' 발표'));
     card.appendChild(tl);
-    if(x.imgArea){ var pics=el('div','display:flex;gap:'+F(10,.9,20)+';flex-wrap:wrap;');
+    /* 기상지청이 특보 뒤에 낸 기상정보의 한 장 그림(특보 현황 + 예상 분포도, stage.js cbWarnSheet) — 있으면 기상청 발효현황·발표구역 그림 대신. 못 읽으면 그 두 장 */
+    var sh=window.cbWarnSheet ? cbWarnSheet((window.WALL_RAW||{}).bulletins, list[idx]) : null, pics=null;
+    if(sh){ var sw=el('div','');
+      sw.appendChild(el('div','font-size:'+F(13,.95,22)+';font-weight:700;color:var(--dim,#8391ab);text-align:center;margin-bottom:4px;','기상정보 '+sh.no+' · '+sh.at+' 발표'));
+      var si=el('img','width:100%;display:block;border-radius:12px;background:#fff;'); si.alt='특보 현황 한 장 그림'; si.src=sh.img;
+      si.onerror=function(){ sw.remove(); if(pics) pics.style.display='flex'; };
+      sw.appendChild(si); card.appendChild(sw); }
+    if(x.imgArea){ pics=el('div','display:'+(sh?'none':'flex')+';gap:'+F(10,.9,20)+';flex-wrap:wrap;');
       [[x.imgArea,'특보 발표구역'],[x.imgNow,'특보 발효현황']].forEach(function(p){ var w=el('div','flex:1 1 300px;min-width:0;');
         w.appendChild(el('div','font-size:'+F(13,.95,22)+';font-weight:700;color:var(--dim,#8391ab);text-align:center;margin-bottom:4px;',p[1]));
         var im=el('img','width:100%;display:block;border-radius:12px;background:#fff;'); im.alt=p[1]; im.src=p[0]; im.onerror=function(){ w.remove(); };
