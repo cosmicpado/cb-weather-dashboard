@@ -350,7 +350,7 @@
         + '<a href="' + pdf.url + '" target="_blank" rel="noopener" style="' + BTN + '">PDF 원본 ↗</a></div>';
       var cb = box.querySelector('[data-copy]');
       if (cb) cb.onclick = function () {
-        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { cb.textContent = '복사됨 ✓ — 대화방에 붙여넣기'; },
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { cb.textContent = '복사됨 ✓'; },
           function () { cb.textContent = '복사 안 됨 — 이미지 저장을 쓰세요'; });
         setTimeout(function () { cb.textContent = '이미지 복사'; }, 4000);
       };
