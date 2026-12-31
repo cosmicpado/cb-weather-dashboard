@@ -1073,6 +1073,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
     var A = RC.admin || {};
     return String(area||'').split(/[,·\/()]/).some(function(p){ p = p.trim(); if (!p) return false;
       if (A[p]) return p === n;
+      if (window.cbWarnWide && cbWarnWide(p)) return true;   // '충청북도 전체'(stage.js cbWarnGroup)
       p = p.replace(/(동북부|서북부|동남부|서남부|북부|남부|동부|서부|중부|산지|평지)$/,'').replace(/(시|군)$/,'');
       return p && (p===WIDE || p==='충북' || /전역/.test(p) || p===n || p===sig(n)); });
   }
@@ -1318,7 +1319,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
         + '<p>'+esc(q.loc)+(q.near ? ' · '+esc(q.near)+'에서 약 '+q.dist_km+'km' : '')+'</p></div>'; }
     if (lg) h += '<div class="al lt"><b class="row">'+cbIcon('zap', lg.o.n10>0?'var(--amb)':'var(--ink3)')+'<span class="wt mx">낙뢰</span><span class="tx">'+lg.o.n+'회 · 최근 '+esc(lg.o.last||'')+'</span></b>'
         + '<p>'+(lg.where ? esc(lg.where.join('·'))+' 관서 ' : '')+(lg.L.radius_km||20)+'km 안 · 가장 가까운 곳 '+lg.o.near_km+'km'+(lg.o.n10>0 ? ' · 10분 안 '+lg.o.n10+'회' : '')+'</p></div>';
-    ws.forEach(function(w,i){ h += '<div class="al click" data-w="'+i+'"><b class="row">'+cbIcon(wIco(w.type), isBo(w)?'var(--sev)':'var(--warn)')+wTag(w)+'<span class="tx">'+esc(wTime(w))+' 발효 · '+areaHtml(w.area, me)+'</span></b></div>'; });
+    ws.forEach(function(w,i){ h += '<div class="al click" data-w="'+i+'"><b class="row">'+cbIcon(wIco(w.type), isBo(w)?'var(--sev)':'var(--warn)')+wTag(w)+'<span class="tx">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</span></b></div>'; });
     pre.forEach(function(g){ var its=(g.items||[]).filter(function(it){ return it.north || it.north_match; });
       h += '<div class="al pre"><b class="row">'+cbIcon('alert','var(--blue)')+'<span class="wt p">'+esc(/예비/.test(g.type||'') ? g.type : '예비 '+(g.type||''))+'</span><span class="tx">'+esc(window.cbWarnTime ? cbWarnTime((its[0]||{}).time) : ((its[0]||{}).time||''))+'</span></b><p>'+esc(its.map(function(it){ return String(it.area||'').split('(')[0].trim(); }).join(', '))+'</p></div>'; });
     if (!ws.length && !pre.length) h += '<div class="al none"><b class="row">'+cbIcon('check','var(--ok)')+'<span class="wt mx">기상특보</span><span class="tx">없음</span></b></div>';
@@ -1342,7 +1343,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
   function msgModal(m){ modal('재난문자 · '+(m.sender||m.region||''), '<div class="meta">'+esc(m.time||'')+' · '+esc(m.region||'')+'</div><div class="txt">'+esc(m.text||'')+'</div>'); }
   /* 특보 팝업 — 최신 특보 통보문(발표구역·발효현황 그림, 본문)이 있으면 같이 */
   function warnModal(w){
-    var bl = (D().bulletins||{}).warnings_full || [], b = bl[0] || null, h = '<div class="meta">'+esc(wTime(w))+' 발효 · '+areaHtml(w.area, me)+'</div>';
+    var bl = (D().bulletins||{}).warnings_full || [], b = bl[0] || null, h = '<div class="meta">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</div>';
     if (b) {
       var t = String(b.tmFc||''), ok = t.length>=12 && b.seq!=null, img = ok ? 'https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_'+t.slice(0,12)+'_'+stn()+'_'+b.seq : '';
       h += '<div class="meta"><b>'+esc(b.title||'특보 통보문')+'</b> '+esc(no(b.tmFc,b.seq))+'</div>';
@@ -2049,7 +2050,7 @@ document.addEventListener('click', function(e){ var i = e.target.closest && e.ta
       var names = [me.name, (RC.admin || {})[me.name]].filter(Boolean).map(base);   // 별칭(sigun)은 특보에 쓰지 않는다 — 청주서부의 날씨 자료 이름이 '청주동부'라 청주동부 특보가 걸렸다
       ws = ws.filter(function(w){ return String(w.area || '').split(/[,·\/()]/).some(function(p){ p = p.trim(); if (!p) return false;
         if ((RC.admin || {})[p]) return p === me.name;   // 관서 이름(청주동부·청주서부 — 특보 구역)이 그대로 오면 그 관서만
-        return p.indexOf('전역') >= 0 || (RC.wideNames || []).indexOf(p) >= 0 || names.indexOf(base(p)) >= 0; }); });
+        return p.indexOf('전역') >= 0 || (RC.wideNames || []).indexOf(p) >= 0 || (window.cbWarnWide && cbWarnWide(p)) || names.indexOf(base(p)) >= 0; }); });
     }
     var out = {};
     Object.keys(JRX).forEach(function(k){ var rx = JRX[k], w2 = ws.filter(function(w){ return rx.test(w.type || ''); }),

@@ -2437,7 +2437,7 @@ class Component extends DCLogic {
     if(this._wide) return all;
     return all.filter(w=>String(w.area||'').split(/[,·\/()]/).some(p=>{ p=p.trim(); if(!p) return false;
       if((RC.admin||{})[p]) return p===me.name;   // 관서 이름(청주동부·청주서부)이 그대로 오면 그 관서만
-      return p.indexOf('전역')>=0 || (RC.wideNames||[]).indexOf(p)>=0 || names.indexOf(base(p))>=0; }));
+      return p.indexOf('전역')>=0 || (RC.wideNames||[]).indexOf(p)>=0 || (window.cbWarnWide && cbWarnWide(p)) || names.indexOf(base(p))>=0; }));
   }
   fireGroupOf(d, s){
     const list=(d.fire||[]), nm=String(s.name||''), sg=String(s.sigun||nm);

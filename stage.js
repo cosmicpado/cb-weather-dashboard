@@ -234,11 +234,13 @@
   /* 특보 목록 정리(2026-12-25) — 종합 '특보 · 재난문자' 목록·상황실 특보 상세가 같이 쓴다.
      서버는 기상청 특보현황(시각만 '14:00')과 API 허브(발표 시각 '12/25 11:00')를 합치는데, '영동'·'영동군'처럼
      이름이 달라 같은 특보가 두 번 들어온다. 그래서
-       ① 지역 이름을 맞춘다('영동군'→'영동', '제천시'→'제천')
+       ① 지역 이름을 맞춘다('영동군'→'영동', '제천시'→'제천', 시도 전체 '충청북도'→관서 구역 전부)
        ② 발표 시각이 있는 허브 자료가 덮는 같은 특보(현황 쪽)는 뺀다
        ③ 같은 종류 경보가 걸린 지역의 주의보는 뺀다(한파주의보 → 한파경보로 올라간 곳)
        ④ 같은 특보·같은 시각은 한 줄로, 지역 이름은 이어 쓴다
-     돌려줌 = [{type, time, area, level}] — 경보 먼저, 그다음 들어온 차례 */
+       ⑤ 관서 구역이 모두 들었으면 지역은 '충청북도 전체' 한 마디로
+     돌려줌 = [{type, time, area, level}] — 경보 먼저, 그다음 들어온 차례.
+     area 의 '충청북도 전체'를 관서에 맞출 때는 cbWarnWide 로 시도 전체인지 본다. */
   window.cbWarnGroup = function (warnings) {
     function areasOf(w) { return areaNames(w.area); }
     function bo(w) { return String(w.type || '').indexOf('경보') >= 0 || w.level === 'severe'; }
@@ -261,7 +263,9 @@
       if (!o) { o = g[key] = { type: t, time: x.w.time || '', level: bo(x.w) ? 'severe' : (x.w.level || 'warning'), areas: [] }; order.push(key); }
       keep.forEach(function (a) { if (o.areas.indexOf(a) < 0) o.areas.push(a); });
     });
-    return order.map(function (k, i) { var o = g[k]; return { type: o.type, time: o.time, level: o.level, area: o.areas.join(', '), _i: i }; })
+    var zones = sigunZones();
+    function allIn(areas) { return zones.length > 0 && zones.every(function (z) { return areas.indexOf(z) >= 0; }); }
+    return order.map(function (k, i) { var o = g[k]; return { type: o.type, time: o.time, level: o.level, area: allIn(o.areas) ? wideAll() : o.areas.join(', '), _i: i }; })
       .sort(function (a, b) { return ((b.level === 'severe') - (a.level === 'severe')) || (a._i - b._i); });
   };
 
@@ -270,10 +274,20 @@
     var a = conf().admin || {};
     return Object.keys(a).filter(function (o) { return o !== sg && o.indexOf(sg) === 0 && String(a[o]).replace(/(시|군)$/, '') === sg; });
   }
+  /* 시도 전체 이름 — '충청북도'·'충북'(특보현황은 이렇게 통째로 쓴다). '충북남부' 같은 권역은 전체가 아니다 */
+  function wideFull() { var c = conf(); return [c.label || '충청북도', '충청북도', '충북']; }
+  function wideAll() { return (conf().label || '충청북도') + ' 전체'; }
+  function sigunZones() { var c = conf(); return (c.order || Object.keys(c.admin || {})).slice(); }   // 관서 = 특보 구역
+  /* 지역 조각 하나가 시도 전체인가 — '충청북도', '충청북도 전체', '충청북도(전체)' */
+  window.cbWarnWide = function (p) {
+    p = String(p || '').trim().replace(/\s*\(?전체\)?$/, '');
+    return wideFull().indexOf(p) >= 0;
+  };
   function areaNames(area) {
     var a = conf().admin || {}, out = [];
     String(area || '').split(/[,·\/]/).forEach(function (p) {
       p = p.trim(); if (!p) return;
+      if (window.cbWarnWide(p)) { sigunZones().forEach(function (q) { if (out.indexOf(q) < 0) out.push(q); }); return; }
       if (!a[p]) p = p.replace(/(시|군)$/, '');
       var sp = a[p] ? [] : splitOffices(p);
       (sp.length ? sp : [p]).forEach(function (q) { if (out.indexOf(q) < 0) out.push(q); });
@@ -293,6 +307,9 @@
     var rank = function (p) { var i = order.indexOf(p); return i < 0 ? 999 : i; };
     var names = areaNames(area).map(function (p, i) { return { p: p, i: i }; })
       .sort(function (x, y) { return (rank(x.p) - rank(y.p)) || (x.i - y.i); }).map(function (o) { return o.p; });
+    var zones = sigunZones();
+    if (zones.length && zones.every(function (z) { return names.indexOf(z) >= 0; }))   // 관서 구역 전부 → '충청북도 전체' 한 마디(시·군 수는 안 붙인다)
+      return { text: wideAll(), n: count(sigunsIn(area)), cnt: '', label: wideAll(), parts: [{ text: wideAll(), names: zones }] };
     var parts = [], bySg = {};
     names.forEach(function (p) {
       var sg = String(a[p] || '').replace(/(시|군)$/, '');
