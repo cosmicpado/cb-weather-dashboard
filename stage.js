@@ -270,12 +270,91 @@
   };
 
   /* 특보 통보문 한 장(PDF) — 기상지청이 통보문마다 내는 문서(발표구역·발효현황 지도 + 해당구역·발효시각·참고사항).
-     주소는 발표 시각·지청 번호·통보문 번호로 정해진다. 창 안에 PDF 를 그릴 수 있는 브라우저(PC)인지는 inline 으로 */
+     주소는 발표 시각·지청 번호·통보문 번호로 정해진다. inline = 창 안에 PDF 를 그릴 수 있는 브라우저(PC) */
   window.cbWarnPdf = function (b, stn) {
     var t = String((b || {}).tmFc || '').slice(0, 12);
     if (t.length < 12 || b.seq == null || b.seq === '') return null;
-    return { url: 'https://www.weather.go.kr/w/repositary/xml/wrn/pdf/KTKO50_' + t + '_' + (stn || 131) + '_' + b.seq + '.pdf',
+    var name = 'KTKO50_' + t + '_' + (stn || 131) + '_' + b.seq;
+    return { url: 'https://www.weather.go.kr/w/repositary/xml/wrn/pdf/' + name + '.pdf', name: name,
+             file: '특보통보문_제' + (+t.slice(4, 6)) + '-' + b.seq + '호_' + t.slice(4, 8) + '_' + t.slice(8, 12) + '.png',
              inline: navigator.pdfViewerEnabled === true };
+  };
+
+  /* 통보문 PDF → 이미지(2026-12-31) — 대화방에 올리려고 캡처하던 것을 바로 저장·복사하게.
+     기상청은 다른 주소에서 PDF 를 읽는 것을 막아 운영 서버가 대신 받는다(tools/live_local.py /api/wrnpdf).
+     PDF.js 로 그린 뒤 문서 가운데 빈 칸(참고사항과 맨 아래 안내 사이)을 줄여 한 화면에 다 들어오게 한다.
+     box 에 '불러오는 중' → 이미지 + [이미지 저장][이미지 복사]. 안 되면(서버 길 없음·PDF 아직 없음·PDF.js 못 받음) fallback(box) */
+  var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  function pdfjsLoad() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsLoad.p) return pdfjsLoad.p;
+    pdfjsLoad.p = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+      s.onload = function () { if (!window.pdfjsLib) return no(); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      s.onerror = function () { pdfjsLoad.p = null; no(); };
+      document.head.appendChild(s);
+    });
+    return pdfjsLoad.p;
+  }
+  function squeeze(cv) {   // 가운데 빈 줄 묶음(테두리 선만 지나는 줄)을 줄인다 — 위아래 여백도 같이
+    var w = cv.width, h = cv.height, px = cv.getContext('2d').getImageData(0, 0, w, h).data, x0 = Math.round(w * .07), x1 = Math.round(w * .93);
+    var ink = new Array(h);
+    for (var y = 0; y < h; y++) { var on = false;
+      for (var x = x0; x < x1; x += 2) { var i = (y * w + x) * 4; if (px[i] < 200 || px[i + 1] < 200 || px[i + 2] < 200) { on = true; break; } }
+      ink[y] = on; }
+    var keep = Math.round(h * .015), segs = [], y0 = null, run = 0, out = 0;
+    for (y = 0; y <= h; y++) {
+      if (y < h && !ink[y]) { run++; continue; }
+      // y = 글이 있는 줄(또는 끝). 그 앞 빈 줄 run 개 중 keep 개만 남긴다(맨 위·맨 아래는 keep 만큼 여백)
+      var a = y - run, keepN = Math.min(run, keep);
+      if (run) segs.push([a, a + keepN]);
+      if (y < h) segs.push([y, y + 1]);
+      run = 0;
+    }
+    var merged = []; segs.forEach(function (s) { var m = merged[merged.length - 1]; if (m && m[1] === s[0]) m[1] = s[1]; else merged.push(s.slice()); });
+    merged.forEach(function (s) { out += s[1] - s[0]; });
+    var o = document.createElement('canvas'); o.width = w; o.height = out; var g = o.getContext('2d'), at = 0;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, out);
+    merged.forEach(function (s) { var n = s[1] - s[0]; g.drawImage(cv, 0, s[0], w, n, 0, at, w, n); at += n; });
+    return o;
+  }
+  window.cbWarnPdfImage = function (pdf) {
+    if (!pdf) return Promise.reject();
+    return pdfjsLoad().then(function (lib) {
+      return lib.getDocument({ url: '/api/wrnpdf?f=' + encodeURIComponent(pdf.name), isEvalSupported: false }).promise;
+    }).then(function (doc) { return doc.getPage(1); }).then(function (page) {
+      var v0 = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: 1600 / v0.width });
+      var cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      return page.render({ canvasContext: g, viewport: v }).promise.then(function () { return squeeze(cv); });
+    }).then(function (cv) {
+      return new Promise(function (ok, no) { cv.toBlob(function (bl) { bl ? ok(bl) : no(); }, 'image/png'); });
+    });
+  };
+  window.cbWarnPdfFill = function (box, pdf, fallback, opt) {
+    opt = opt || {};
+    if (!box) return;
+    function fail() { box.innerHTML = ''; if (typeof fallback === 'function') fallback(box); else box.innerHTML = fallback || ''; }
+    if (!pdf) return fail();
+    box.innerHTML = '<div style="padding:28px 0;text-align:center;opacity:.7">통보문 불러오는 중…</div>';
+    var done = false, to = setTimeout(function () { if (!done) { done = true; fail(); } }, 15000);
+    window.cbWarnPdfImage(pdf).then(function (blob) {
+      if (done) return; done = true; clearTimeout(to);
+      if (!document.body.contains(box)) return;   // 그 사이 창을 닫았다
+      var u = URL.createObjectURL(blob);
+      var BTN = 'padding:8px 14px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:' + (opt.btnSize || '14px') + ';font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center';
+      box.innerHTML = '<img alt="특보 통보문" src="' + u + '" style="display:block;max-width:100%;max-height:' + (opt.maxH || '70vh') + ';margin:0 auto;background:#fff;border-radius:6px">'
+        + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'
+        + '<a download="' + pdf.file + '" href="' + u + '" style="' + BTN + '">이미지 저장</a>'
+        + (window.isSecureContext && navigator.clipboard && window.ClipboardItem ? '<button type="button" data-copy="1" style="' + BTN + '">이미지 복사</button>' : '')
+        + '<a href="' + pdf.url + '" target="_blank" rel="noopener" style="' + BTN + '">PDF 원본 ↗</a></div>';
+      var cb = box.querySelector('[data-copy]');
+      if (cb) cb.onclick = function () {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { cb.textContent = '복사됨 ✓ — 대화방에 붙여넣기'; },
+          function () { cb.textContent = '복사 안 됨 — 이미지 저장을 쓰세요'; });
+        setTimeout(function () { cb.textContent = '이미지 복사'; }, 4000);
+      };
+    }, function () { if (done) return; done = true; clearTimeout(to); fail(); });
   };
 
   /* 특보 지역 이름 목록 — '영동군'→'영동', 시·군 이름만 온 청주('청주')는 맡은 관서들('청주동부','청주서부')로. 중복 없이 */

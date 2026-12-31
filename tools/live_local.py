@@ -31,6 +31,37 @@ import feedback  # noqa: E402  — 의견 받기(/api/feedback)
 import access_log  # noqa: E402  — 접속 기록(.data/access) · 관리자 화면 접속 통계(/api/access)
 import cert_status  # noqa: E402  — HTTPS 인증서 만료 경고(/api/cert) · 관리자 화면 맨 위
 FILES = ['data.js', 'data-cctv.js']
+
+# 특보 통보문 한 장(PDF) — 기상청 사이트는 다른 주소의 화면이 PDF 를 읽어 가는 것(CORS)을 막아, 화면이 이미지로 그리려면
+# 이 서버가 대신 받아 같은 주소로 내준다. 받을 수 있는 것은 기상청 통보문 PDF 이름 꼴 하나뿐(아무 주소나 대신 받지 않게)
+import re as _re  # noqa: E402
+_WRN_PDF_RE = _re.compile(r'^KTKO50_\d{12}_\d{2,3}_\d{1,3}$')
+_WRN_PDF_CACHE = {}                            # 이름 → PDF 바이트(한 번 나온 통보문은 바뀌지 않는다) · 최근 30건만
+
+
+def wrn_pdf(name):
+    """기상청 특보 통보문 PDF 를 받아 돌려준다. 이름이 꼴에 안 맞거나 PDF 가 아직 없으면 None."""
+    if not _WRN_PDF_RE.match(name or ''):
+        return None
+    if name in _WRN_PDF_CACHE:
+        return _WRN_PDF_CACHE[name]
+    import requests
+    try:                                       # 사내망 HTTPS 검사(중간 인증서) — update_data.py 와 같게 Windows 인증서 저장소를 쓴다
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
+    url = f'https://www.weather.go.kr/w/repositary/xml/wrn/pdf/{name}.pdf'
+    try:
+        r = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=15)
+    except Exception:
+        return None
+    if r.status_code != 200 or not r.content.startswith(b'%PDF') or len(r.content) > 5_000_000:
+        return None                            # 없으면 기상청은 200 + 안내 화면(HTML)을 준다 → 저장하지 않고 다음에 다시
+    if len(_WRN_PDF_CACHE) >= 30:
+        _WRN_PDF_CACHE.pop(next(iter(_WRN_PDF_CACHE)))
+    _WRN_PDF_CACHE[name] = r.content
+    return r.content
 SERVE_EXT = {'.html', '.js', '.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2'}
 # Cloudflare _headers 와 같게 둔다. CSP 를 스크립트 출처까지 조이지 않는 이유는 _headers 주석 참고.
 SECURITY_HEADERS = {
@@ -201,6 +232,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             return self._access_stats()
         if base == '/api/cert':
             return self._cert_status()
+        if base == '/api/wrnpdf':
+            return self._wrn_pdf()
         # 화면을 내줄 때는 세지 않고 방문자 번호 쿠키(cbv)만 준다. 세는 것은 화면이 3초 넘게 보인 뒤 보내는 /api/hit(access-hit.js)
         page = unquote(short_to_file(base)).rsplit('/', 1)[-1]
         if page in access_log.PAGES and self.headers.get('Sec-Fetch-Dest', 'document') in ('document', 'iframe'):
@@ -254,6 +287,23 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def _access_stats(self):
         """관리자 화면 '접속 통계' — 관리자(서버 PC 또는 관리자 키)만."""
         self._admin_json(access_log.stats)
+
+    def _wrn_pdf(self):
+        """특보 통보문 PDF 대신 받기 — /api/wrnpdf?f=KTKO50_202612311100_131_6 (화면이 이미지로 그려 저장·복사)"""
+        q = self.path.split('?', 1)[1] if '?' in self.path else ''
+        name = unquote(dict(x.split('=', 1) for x in q.split('&') if '=' in x).get('f', ''))
+        data = wrn_pdf(name)
+        if data is None:
+            self.send_response(404)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/pdf')
+        self.send_header('Cache-Control', 'public, max-age=86400')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def _cert_status(self):
         """관리자 화면 맨 위 'HTTPS 인증서' 줄 — 만료가 가까운데 갱신이 안 되고 있으면 경고(tools/cert_status.py)."""
