@@ -346,10 +346,16 @@
       box.innerHTML = '<img alt="특보 통보문" src="' + u + '" style="display:block;max-width:100%;max-height:' + (opt.maxH || '70vh') + ';margin:0 auto;background:#fff;border-radius:6px">'
         + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'
         + '<a download="' + pdf.file + '" href="' + u + '" style="' + BTN + '">이미지 저장</a>'
-        + (window.isSecureContext && navigator.clipboard && window.ClipboardItem ? '<button type="button" data-copy="1" style="' + BTN + '">이미지 복사</button>' : '')
+        + '<button type="button" data-copy="1" style="' + BTN + '">이미지 복사</button>'
         + '<a href="' + pdf.url + '" target="_blank" rel="noopener" style="' + BTN + '">PDF 원본 ↗</a></div>';
       var cb = box.querySelector('[data-copy]');
       if (cb) cb.onclick = function () {
+        // 브라우저는 https 주소(또는 이 PC 의 localhost)에서만 이미지를 클립보드에 넣게 한다 — http 로 열었으면 그림 오른쪽 클릭으로
+        if (!(window.isSecureContext && navigator.clipboard && window.ClipboardItem)) {
+          cb.textContent = '여기선 안 됨 — 그림을 오른쪽 클릭(휴대폰은 길게 누르기) → 이미지 복사';
+          setTimeout(function () { cb.textContent = '이미지 복사'; }, 5000);
+          return;
+        }
         navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { cb.textContent = '복사됨 ✓'; },
           function () { cb.textContent = '복사 안 됨 — 이미지 저장을 쓰세요'; });
         setTimeout(function () { cb.textContent = '이미지 복사'; }, 4000);
