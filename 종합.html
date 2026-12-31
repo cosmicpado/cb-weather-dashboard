@@ -1187,10 +1187,21 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
       var uu = String(d.updated||''), ut = new Date(uu.replace(' ', 'T')), late = isNaN(ut) ? 0 : Math.round((Date.now() - ut) / 60000);
       jm.innerHTML = '<span class="ml">충북 재대본</span><span class="ml2">재대본</span><b>'+esc((sg.big||'평상') + (rk >= 2 && sg.name ? ' ('+sg.name+')' : ''))+'</b><span class="mt-s">' + [0,1,2,3,4].map(function(k){ return '<i class="'+(k <= rk ? JC : '')+'"></i>'; }).join('') + '</span>' + JGO + (rk ? '<span class="rs">'+esc(sg.reason||'')+'</span>' : '') + '<span class="jts'+(late > 15 ? ' late' : '')+'">자료 '+esc(uu.slice(11,16))+(late > 15 ? ' · '+late+'분째 갱신 안 됨' : '')+'</span>'; }
     if (jl) { jl.hidden = !rk; jl.className = 'jline ' + JC; }   /* 6시간 — 재난문자는 서버(update_data.py MSG_HOURS)·상황실 모두 최근 6시간만 모은다. 예전 이름표 '24시간'은 틀렸다(2026-12-26) */
-    /* 현황 숫자 칸은 누르는 곳이 아니다(2026-12-27 사용자 요청 — 예전엔 관서를 보고 있을 때 누르면 충청북도 전체로 바뀌었다) */
+    /* 현황 숫자 칸 — 휴대폰에서는 누르면 아래 '특보 · 재난문자' 목록의 그 자리로 내려간다(특보 상자 → 목록 머리, 재난문자 상자 → 첫 재난문자).
+       PC 는 목록이 바로 옆에 보여 누르는 곳이 아니다(관서 바꾸기도 안 한다) */
     splitSub();
-    var cn = b.querySelector('.cnt');
+    var cn = b.querySelector('.cnt'), kbs = cn.querySelectorAll('.kb'), phone = window.matchMedia('(max-width:820px)').matches;
     cn.style.cursor = 'default'; cn.onclick = null;
+    [].forEach.call(kbs, function(k, i){
+      k.style.cursor = phone ? 'pointer' : '';
+      k.onclick = phone ? function(){ goAlerts(i === 1 ? 'msg' : 'warn'); } : null;
+    });
+  }
+  function goAlerts(which){   // 휴대폰 — 현황 숫자 칸을 누르면 목록 그 자리로(위에 붙은 윗줄 높이만큼 띄운다)
+    var c = $('alc'); if (!c) return;
+    var t = (which === 'msg' && c.querySelector('.al.msg')) || c, top = document.querySelector('.top');
+    var y = t.getBoundingClientRect().top + window.pageYOffset - (top ? top.getBoundingClientRect().height : 0) - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
   /* ── 지도 + 관서 표 ─────────────────────────────── */
@@ -1737,6 +1748,9 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
   }
   utils();
   render(); setInterval(reload, 60000); setTimeout(autoLocate, 0);
+  /* 휴대폰은 화면이 꺼지거나 다른 앱으로 가면 브라우저가 1분 타이머를 멈춘다 → 다시 보면 1분을 기다리지 않고 바로 새 자료를 받는다 */
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') reload(); });
+  window.addEventListener('pageshow', function(e){ if (e.persisted) reload(); });   // 뒤로 가기로 돌아온 화면(저장된 옛 화면)
   window.addEventListener('cbstage', render);   /* 재대본 단계 직접 지정이 바뀌면(stage.js) */
 })();
 </script>

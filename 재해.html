@@ -833,7 +833,7 @@ class Component extends DCLogic {
   // 60초마다 운영 data.js를 다시 읽어 자동 반영 (절대 URL — 상대경로로 바꾸면 브랜치 데이터에 고착)
   startUpdatePoll(){
     if(this._upd) return;
-    this._upd = setInterval(()=>{
+    const pull = ()=>{
       fetch('data.js', {cache:'no-cache'})   // 바뀌었을 때만 받는다 — 같으면 서버가 '변경 없음(304)'만 보낸다
         .then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.text(); })
         .then(txt=>{
@@ -845,7 +845,11 @@ class Component extends DCLogic {
             this.forceUpdate();
           }
         }).catch(()=>{});
-    }, 60000);
+    };
+    this._upd = setInterval(pull, 60000);
+    // 휴대폰은 화면이 꺼지거나 다른 앱으로 가면 타이머가 멈춘다 → 다시 보면 바로 받는다
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') pull(); });
+    window.addEventListener('pageshow', e=>{ if(e.persisted) pull(); });
   }
 
   // ── 강수 헬퍼 ────────────────────────────────────────────

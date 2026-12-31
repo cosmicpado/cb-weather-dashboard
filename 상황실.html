@@ -2899,6 +2899,7 @@ class Component extends DCLogic {
         try{ apply(JSON.parse(t.slice(i,j+1))); }catch(e){} }).catch(function(){});
   }
   setInterval(reload, 60000);   /* 1분마다 새 자료가 있는지 본다 — 종합·재해 화면과 같게(5분이면 새 자료가 최대 5분 늦게 보였다) */
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ reload(); loadRadar(); } });   /* 휴대폰 — 화면이 꺼졌다 켜지면 1분을 기다리지 않고 바로 */
   /* 처음 data.js 를 못 받으면(접속 순간 끊김 등) 실제 자료가 들어올 때까지 로딩 화면(loading-screen.js)으로
      화면 전체를 덮고 5초마다 다시 받는다 */
   (function(){
