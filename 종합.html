@@ -1359,14 +1359,10 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
       var t = String(b.tmFc||''), ok = t.length>=12 && b.seq!=null, img = ok ? 'https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_'+t.slice(0,12)+'_'+stn()+'_'+b.seq : '';
       h += '<div class="meta"><b>'+esc(b.title||'특보 통보문')+'</b> '+esc(no(b.tmFc,b.seq))+'</div>';
       /* 통보문 한 장 — 기상지청 PDF 를 이미지로 그려 한 화면에(저장·복사 단추, stage.js cbWarnPdfFill).
-         못 그리면 PC 는 PDF 를 창 안에 그대로, 휴대폰(창 안 PDF 를 못 그림)은 지도·글 */
+         PDF 가 없거나 못 그리면 예전 모양 — 기상청 발효현황·발표구역 지도 + 통보문 글 */
       var pdf = window.cbWarnPdf ? cbWarnPdf(b, stn()) : null, fb = '';
-      if (pdf && pdf.inline) fb = '<iframe src="'+esc(pdf.url)+'#toolbar=0&navpanes=0&view=FitH" title="특보 통보문" style="width:100%;height:72vh;border:0;border-radius:8px;background:#fff;display:block"></iframe>';
-      else {
-        if (img) fb += '<img src="'+img+'.png" alt="특보 발효현황"><img src="'+img+'a.png" alt="특보 발표구역">';
-        ['current','time','extra','summary','prelim','other'].forEach(function(k){ if (b[k]) fb += '<div class="txt" style="margin-bottom:8px">'+esc(b[k])+'</div>'; });
-        if (pdf) fb += '<div class="btns"><a class="btn" href="'+esc(pdf.url)+'" target="_blank" rel="noopener">통보문 PDF 보기 ↗</a></div>';
-      }
+      if (img) fb += '<img src="'+img+'.png" alt="특보 발효현황"><img src="'+img+'a.png" alt="특보 발표구역">';
+      ['current','time','extra','summary','prelim','other'].forEach(function(k){ if (b[k]) fb += '<div class="txt" style="margin-bottom:8px">'+esc(b[k])+'</div>'; });
       h += '<div id="wpdf"></div>';
       h += '<div class="btns"><a class="btn pri" href="'+esc(ok ? wrnLink('met', t, b.seq) : wrnLink('met'))+'" target="_blank" rel="noopener">날씨누리 통보문 원문 ↗</a></div>';
     } else h += '<div class="btns"><a class="btn pri" href="'+esc(wrnLink('met'))+'" target="_blank" rel="noopener">날씨누리 충북 특보 통보문 ↗</a></div>';

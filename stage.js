@@ -270,14 +270,13 @@
   };
 
   /* 특보 통보문 한 장(PDF) — 기상지청이 통보문마다 내는 문서(발표구역·발효현황 지도 + 해당구역·발효시각·참고사항).
-     주소는 발표 시각·지청 번호·통보문 번호로 정해진다. inline = 창 안에 PDF 를 그릴 수 있는 브라우저(PC) */
+     주소는 발표 시각·지청 번호·통보문 번호로 정해진다 */
   window.cbWarnPdf = function (b, stn) {
     var t = String((b || {}).tmFc || '').slice(0, 12);
     if (t.length < 12 || b.seq == null || b.seq === '') return null;
     var name = 'KTKO50_' + t + '_' + (stn || 131) + '_' + b.seq;
     return { url: 'https://www.weather.go.kr/w/repositary/xml/wrn/pdf/' + name + '.pdf', name: name,
-             file: '특보통보문_제' + (+t.slice(4, 6)) + '-' + b.seq + '호_' + t.slice(4, 8) + '_' + t.slice(8, 12) + '.png',
-             inline: navigator.pdfViewerEnabled === true };
+             file: '특보통보문_제' + (+t.slice(4, 6)) + '-' + b.seq + '호_' + t.slice(4, 8) + '_' + t.slice(8, 12) + '.png' };
   };
 
   /* 통보문 PDF → 이미지(2026-12-31) — 대화방에 올리려고 캡처하던 것을 바로 저장·복사하게.

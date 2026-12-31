@@ -2308,11 +2308,10 @@ class Component extends DCLogic {
     tl.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8391ab);font-variant-numeric:tabular-nums;',x.issued+' 발표'));
     card.appendChild(tl);
     /* 통보문 한 장 — 기상지청 PDF 를 이미지로 그려 한 화면에(저장·복사 단추, stage.js cbWarnPdfFill).
-       못 그리면 창 안에 PDF 를 그릴 수 있는 브라우저는 PDF 그대로, 아니면 기상청 지도 두 장 + 통보문 글 */
+       PDF 가 없거나 못 그리면 예전 모양 — 기상청 지도 두 장 + 통보문 글 */
     var pdf=window.cbWarnPdf ? cbWarnPdf(list[idx], stn) : null, wrap=el('div','');
     card.appendChild(wrap);
     function fallback(box){
-      if(pdf && pdf.inline){ var fr=el('iframe','width:100%;height:70vh;border:0;border-radius:12px;background:#fff;display:block;'); fr.title='특보 통보문'; fr.src=pdf.url+'#toolbar=0&navpanes=0&view=FitH'; box.appendChild(fr); return; }
       if(x.imgArea){ var pics=el('div','display:flex;gap:'+F(10,.9,20)+';flex-wrap:wrap;margin-bottom:'+F(10,.9,20)+';');
         [[x.imgArea,'특보 발표구역'],[x.imgNow,'특보 발효현황']].forEach(function(p){ var w=el('div','flex:1 1 300px;min-width:0;');
           w.appendChild(el('div','font-size:'+F(13,.95,22)+';font-weight:700;color:var(--dim,#8391ab);text-align:center;margin-bottom:4px;',p[1]));
@@ -2324,7 +2323,6 @@ class Component extends DCLogic {
         d.appendChild(el('div','font-size:'+F(16,1.25,30)+';font-weight:800;margin-bottom:4px;',sct[0]));
         d.appendChild(el('div','font-size:'+F(15,1.15,28)+';line-height:1.65;color:var(--fg,#e9eef9);opacity:.9;white-space:pre-wrap;',sct[1]));
         box.appendChild(d); });
-      if(pdf){ var pa=el('a','font-size:'+F(14,1,24)+';font-weight:700;color:var(--acc,#60a5fa);text-decoration:none;','통보문 PDF 보기 ↗'); pa.href=pdf.url; pa.target='_blank'; pa.rel='noopener'; box.appendChild(pa); }
     }
     var ft=el('div','display:flex;align-items:center;gap:14px;flex-wrap:wrap;');
     ft.appendChild(el('span','margin-left:auto;font-size:'+F(12,.85,20)+';color:var(--dim,#8391ab);','바깥을 누르거나 Esc · 3분 지나면 저절로 닫힙니다'));
