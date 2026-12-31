@@ -2307,25 +2307,23 @@ class Component extends DCLogic {
     tl.appendChild(el('span','font-size:'+F(20,1.7,40)+';font-weight:800;color:'+(x.lift?'var(--dim,#8391ab)':'var(--cRed,#f87171)')+';',x.title+(x.no?' ('+x.no+')':'')));
     tl.appendChild(el('span','margin-left:auto;font-size:'+F(14,1.05,26)+';color:var(--dim,#8391ab);font-variant-numeric:tabular-nums;',x.issued+' 발표'));
     card.appendChild(tl);
-    /* 기상지청이 특보 뒤에 낸 기상정보의 한 장 그림(특보 현황 + 예상 분포도, stage.js cbWarnSheet) — 있으면 기상청 발효현황·발표구역 그림 대신. 못 읽으면 그 두 장 */
-    var sh=window.cbWarnSheet ? cbWarnSheet((window.WALL_RAW||{}).bulletins, list[idx]) : null, pics=null;
-    if(sh){ var sw=el('div','');
-      sw.appendChild(el('div','font-size:'+F(13,.95,22)+';font-weight:700;color:var(--dim,#8391ab);text-align:center;margin-bottom:4px;','기상정보 '+sh.no+' · '+sh.at+' 발표'));
-      var si=el('img','width:100%;display:block;border-radius:12px;background:#fff;'); si.alt='특보 현황 한 장 그림'; si.src=sh.img;
-      si.onerror=function(){ sw.remove(); if(pics) pics.style.display='flex'; };
-      sw.appendChild(si); card.appendChild(sw); }
-    if(x.imgArea){ pics=el('div','display:'+(sh?'none':'flex')+';gap:'+F(10,.9,20)+';flex-wrap:wrap;');
+    /* 통보문 한 장(PDF, stage.js cbWarnPdf) — 창 안에 PDF 를 그릴 수 있으면 그것 하나로(지도·해당구역·발효시각이 다 들어 있다). 못 그리면 아래 지도·글 */
+    var pdf=window.cbWarnPdf ? cbWarnPdf(list[idx], stn) : null, inl=!!(pdf && pdf.inline);
+    if(inl){ var fr=el('iframe','width:100%;height:70vh;border:0;border-radius:12px;background:#fff;display:block;flex:none;'); fr.title='특보 통보문'; fr.src=pdf.url+'#toolbar=0&navpanes=0&view=FitH'; card.appendChild(fr); }
+    var pics=null;
+    if(x.imgArea && !inl){ pics=el('div','display:flex;gap:'+F(10,.9,20)+';flex-wrap:wrap;');
       [[x.imgArea,'특보 발표구역'],[x.imgNow,'특보 발효현황']].forEach(function(p){ var w=el('div','flex:1 1 300px;min-width:0;');
         w.appendChild(el('div','font-size:'+F(13,.95,22)+';font-weight:700;color:var(--dim,#8391ab);text-align:center;margin-bottom:4px;',p[1]));
         var im=el('img','width:100%;display:block;border-radius:12px;background:#fff;'); im.alt=p[1]; im.src=p[0]; im.onerror=function(){ w.remove(); };
         w.appendChild(im); pics.appendChild(w); });
       card.appendChild(pics); }
     [['1. 해당구역',x.area],['2. 발효시각',x.effect],['내용',x.content],['3. 참고사항',x.note],['특보 발효현황',x.now],['예비특보',x.prelim]].forEach(function(sct){
-      if(!sct[1]) return; var d=el('div','');
+      if(!sct[1] || inl) return;   /* PDF 에 이미 있는 글 */ var d=el('div','');
       d.appendChild(el('div','font-size:'+F(16,1.25,30)+';font-weight:800;margin-bottom:4px;',sct[0]));
       d.appendChild(el('div','font-size:'+F(15,1.15,28)+';line-height:1.65;color:var(--fg,#e9eef9);opacity:.9;white-space:pre-wrap;',sct[1]));
       card.appendChild(d); });
     var ft=el('div','display:flex;align-items:center;gap:14px;flex-wrap:wrap;');
+    if(pdf){ var pa=el('a','font-size:'+F(14,1,24)+';font-weight:700;color:var(--acc,#60a5fa);text-decoration:none;',inl?'통보문 PDF 새 창 ↗':'통보문 PDF 보기 ↗'); pa.href=pdf.url; pa.target='_blank'; pa.rel='noopener'; ft.appendChild(pa); }
     ft.appendChild(el('span','margin-left:auto;font-size:'+F(12,.85,20)+';color:var(--dim,#8391ab);','바깥을 누르거나 Esc · 3분 지나면 저절로 닫힙니다'));
     card.appendChild(ft);
     document.body.appendChild(box);

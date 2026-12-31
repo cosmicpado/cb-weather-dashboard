@@ -269,28 +269,13 @@
       .sort(function (a, b) { return ((b.level === 'severe') - (a.level === 'severe')) || (a._i - b._i); });
   };
 
-  /* 특보 한 장 그림(2026-12-31) — 기상지청은 특보를 내고 곧 '기상정보'를 내는데, 그 기상정보에 특보 현황 지도 + 예상 분포도를
-     한 장으로 묶은 그림(fax_rpt_…_1.png)이 붙는다. 특보 통보문 b 발표 뒤 3시간 안에 나온 기상정보 중 같은 특보 종류(한파 등)를
-     다룬 첫 건을 고른다. 없으면 null. 돌려줌 = { img, url, tmFc, seq } — 그림이 없을 수도 있어 화면은 못 읽으면 숨긴다 */
-  window.cbWarnSheet = function (bl, b) {
-    bl = bl || {}; if (!b) return null;
-    var t0 = String(b.tmFc || '').slice(0, 12), kind = (String(b.title || '') + ' ' + String(b.current || '')).match(/호우|대설|한파|폭염|강풍|풍랑|건조|황사|태풍/);
-    if (t0.length < 12 || !kind) return null;
-    function ms(t) { return Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10), +t.slice(10, 12)); }
-    var stn = bl.stn || 131, hit = null;
-    (bl.info_full || []).forEach(function (it) {
-      var t = String(it.tmFc || '').slice(0, 12); if (t.length < 12 || it.seq == null) return;
-      var d = ms(t) - ms(t0);
-      if (d < 0 || d > 3 * 3600e3 || String(it.text || '').indexOf(kind[0]) < 0) return;
-      if (!hit || t < hit.tmFc) hit = { tmFc: t, seq: it.seq };
-    });
-    if (!hit) return null;
-    var t = hit.tmFc;
-    hit.img = 'https://www.weather.go.kr/w/repositary/image/wrn_img/fax_rpt_' + t + '_' + stn + '_' + hit.seq + '_1.png';
-    hit.url = 'https://www.weather.go.kr/w/special-report/list.do?stn=' + stn + '&kind=inf&date=' + t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + '&reportId=inf:' + t + ':' + hit.seq;
-    hit.no = '제' + (+t.slice(4, 6)) + '-' + hit.seq + '호';
-    hit.at = t.slice(8, 10) + ':' + t.slice(10, 12);
-    return hit;
+  /* 특보 통보문 한 장(PDF) — 기상지청이 통보문마다 내는 문서(발표구역·발효현황 지도 + 해당구역·발효시각·참고사항).
+     주소는 발표 시각·지청 번호·통보문 번호로 정해진다. 창 안에 PDF 를 그릴 수 있는 브라우저(PC)인지는 inline 으로 */
+  window.cbWarnPdf = function (b, stn) {
+    var t = String((b || {}).tmFc || '').slice(0, 12);
+    if (t.length < 12 || b.seq == null || b.seq === '') return null;
+    return { url: 'https://www.weather.go.kr/w/repositary/xml/wrn/pdf/KTKO50_' + t + '_' + (stn || 131) + '_' + b.seq + '.pdf',
+             inline: navigator.pdfViewerEnabled === true };
   };
 
   /* 특보 지역 이름 목록 — '영동군'→'영동', 시·군 이름만 온 청주('청주')는 맡은 관서들('청주동부','청주서부')로. 중복 없이 */
