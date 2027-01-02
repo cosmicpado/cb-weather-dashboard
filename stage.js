@@ -274,6 +274,40 @@
      주소는 발표 시각·지청 번호·통보문 번호로 정해진다 */
   /* 누른 특보의 통보문 찾기 — 제목·해당구역에 그 특보가 '발표·변경'으로 나온 가장 최근 것.
      (다른 특보 통보문도 '특보 발효현황'에 그 특보가 적혀 있어 현황 글로는 찾지 않는다) 없으면 -1 */
+  /* 해제된 특보(2027-01-02) — 통보문(bulletins.warnings_full)의 '(1) 강풍주의보 해제 : 충청북도(영동)' 줄에서 찾아,
+     해제 뒤 hours 시간(기본 6) 동안만 돌려준다. 같은 특보가 같은 지역에 다시 걸려 있으면(warnings) 뺀다.
+     돌려줌 = [{type, area, time:'M/D HH:MM'(해제 시각), level, lifted:true, bk(통보문 차례)}] — 최근 해제 먼저.
+     화면은 회색으로만 보이고 특보 수·비상단계에는 넣지 않는다 */
+  function bullArea(s) {   // '충청북도(영동)' → '영동' · '충청북도' → 그대로 · '충청북도(청주서부 제외)' → 나머지 관서
+    s = String(s || '').trim(); var m = s.match(/^([^()]+)\((.+)\)$/);
+    if (!m) return s;
+    if (/제외/.test(m[2])) { var no = areaNames(m[2].replace(/제외/g, '')); return areaNames(m[1]).filter(function (z) { return no.indexOf(z) < 0; }).join(', '); }
+    return m[2];
+  }
+  function bullTime(txt, type, tmFc) {   // 발효시각 칸 '(1) 강풍주의보 해제 : 2027년 01월 01일 12시 00분' → Date. 없으면 통보문 시각
+    var m = null;
+    String(txt || '').split(/\r?\n/).some(function (L) { if (L.indexOf(type) >= 0 && L.indexOf('해제') >= 0) { m = L.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(\d{1,2})시\s*(\d{1,2})분/); return !!m; } });
+    if (m) return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+    var t = String(tmFc || ''); return t.length >= 12 ? new Date(+t.slice(0, 4), t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10), +t.slice(10, 12)) : null;
+  }
+  window.cbWarnLifted = function (bulletins, warnings, hours) {
+    var list = ((bulletins || {}).warnings_full) || [], now = Date.now(), lim = (hours || 6) * 36e5, out = [], seen = {};
+    var act = (warnings || []).map(function (w) { return { t: String(w.type || '').trim(), a: areaNames(w.area) }; });
+    list.forEach(function (b, bk) {
+      String((b && b.current) || '').split(/\r?\n/).forEach(function (L) {
+        var m = L.match(/^\s*(?:\(\d+\)\s*)?(\S+?(?:주의보|경보))\s*해제\s*:\s*(.+?)\s*$/); if (!m) return;
+        var type = m[1], d = bullTime(b.time, type, b.tmFc); if (!d || isNaN(d) || now - d > lim || d - now > 36e5) return;
+        var area = bullArea(m[2]), names = areaNames(area);
+        names = names.filter(function (z) { return !act.some(function (x) { return x.t === type && x.a.indexOf(z) >= 0; }); });
+        if (!names.length || seen[type + '|' + names.join(',')]) return; seen[type + '|' + names.join(',')] = 1;
+        var zs = sigunZones(), all = zs.length > 0 && zs.every(function (z) { return names.indexOf(z) >= 0; });
+        out.push({ type: type, area: all ? wideAll() : names.join(', '), lifted: true, bk: bk, _d: +d,
+                   level: type.indexOf('경보') >= 0 ? 'severe' : 'warning',
+                   time: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) });
+      });
+    });
+    return out.sort(function (x, y) { return y._d - x._d; });
+  };
   window.cbWarnFor = function (list, type) {
     var k = -1; type = String(type||'');
     (list||[]).some(function (b, i) { var t = String((b&&b.title)||''), c = String((b&&b.current)||'');
@@ -449,6 +483,7 @@
   /* 특보 발표·발효 시각 한 줄 — '12/31 11:00 발표 · 12/31 21:00 발효'. 발효 시각을 모르면 발표만, 같으면 '발표·발효' */
   window.cbWarnWhen = function (w) {
     var f = window.cbWarnTime(w && w.time), e = w && w.ef ? window.cbWarnTime(w.ef) : '';
+    if (w && w.lifted) return f ? f + ' 해제' : '해제';
     if (!f) return e ? e + ' 발효' : '';
     return !e ? f + ' 발표' : e === f ? f + ' 발표·발효' : f + ' 발표 · ' + e + ' 발효';
   };
