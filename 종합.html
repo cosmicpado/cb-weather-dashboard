@@ -568,7 +568,17 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
     ['caution','1단계','호우주의보 3개 시·군 — 재대본 비상 1단계(주의)','var(--ambS)'],['warn','2단계','호우경보 3개 시·군 — 재대본 비상 2단계(경계)','var(--warnS)'],
     ['severe','3단계','광역적 호우경보 — 재대본 비상 3단계(심각)','var(--sevS)'],
     ['quake2','지진 3건','11/17~18 실제 지진 — 경북 상주 3.7(충북 진도 Ⅲ, 주황) · 북한 길주 2.5 · 일본 니가타 5.0(충북 진도 Ⅱ 미만, 노랑 참고)','#c9a400']];
+  /* 시연 자료 — 시나리오(demoScene) 뒤 시각을 지금 기준으로 옮기고(stage.js cbDemoTimes) 그 특보에 맞는 통보문·해제된 특보를 만든다(cbDemoBulletins) */
+  var DEMO_LIFT = { caution:[{type:'건조주의보', area:'충주, 제천, 단양', ago:150}], warn:[{type:'강풍주의보', area:'보은, 옥천', ago:80}] };
   function makeDemo(stg){
+    var c = demoScene(stg);
+    if (stg !== 'quake2') {
+      if (window.cbDemoTimes) cbDemoTimes((c.warnings||[]).concat(c.messages||[]));
+      if (window.cbDemoBulletins) cbDemoBulletins(c, DEMO_LIFT[stg]||[]);
+    }
+    return c;
+  }
+  function demoScene(stg){
     var c = JSON.parse(JSON.stringify(window.DASH || {}));
     c.prelim = []; c.flood = []; c.typhoon = [];
     function bump(needle, val, tr){ var r = (c.rivers||[]).filter(function(x){ return String(x.name).indexOf(needle)>=0; })[0]; if (!r) return;
@@ -612,7 +622,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
       return c; }
     /* 3단계 심각 — 광역적 호우경보(7개 시·군) */
     c.warnings=[{ type:'호우경보', area:'청주동부, 청주서부, 증평, 진천, 괴산, 음성, 충주', level:'severe', time:'15:42' },
-                { type:'호우주의보', area:'보은, 옥천', level:'warning', time:'15:08' }, { type:'강풍주의보', area:'충청북도 전역', level:'warning', time:'14:30' }];
+                { type:'호우주의보', area:'보은, 옥천', level:'warning', time:'15:08' }, { type:'강풍주의보', area:'충청북도', level:'warning', time:'14:30', efAfter:60 }];
     rainy(['청주동부','청주서부','증평','진천','괴산','음성','충주'], 42, 66, 196); rainy(['보은','옥천'], 15, 29, 70);
     windy(ORDER, 15, DOWN);   /* 강풍주의보 전역 */
     bump('팔결교', 6.6, 0.44); bump('미호강교', 7.2, 0.38); bump('석남천', 3.1, 0.26); bump('반탄교', 2.3, 0.19); bump('목도교', 4.5, 0.21);

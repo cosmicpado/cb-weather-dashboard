@@ -308,6 +308,45 @@
     });
     return out.sort(function (x, y) { return y._d - x._d; });
   };
+  /* ── 시연 자료(종합·상황실 ▶ 시연) ──
+     cbDemoTimes(list) — 시나리오의 고정 시각(특보 15:42 · 문자 15:44 …)을 '지금' 기준으로 통째로 옮긴다. 간격은 그대로,
+       가장 늦은 시각이 지금 10분 전이 되게. 가장 늦은 시각 = 시계 한 바퀴에서 그다음 시각까지 간격이 가장 큰 것
+       (전날 밤 21:05 와 새벽 05:20~06:12 가 섞여도 06:12 를 고른다). 'HH:MM'으로 시작하는 time(과 특보의 ef)만 바꾼다. 재해 화면도 쓴다.
+     cbDemoBulletins(c, lifts) — 시연 특보에 맞는 가짜 통보문을 만든다. 실제 통보문이 남아 있으면 시연 호우경보를 눌러도
+       실제 한파주의보 통보문이 떴다. 특보 w.efAfter(분) 가 있으면 발효 시각 ef = 발표 + 그만큼(없으면 발표와 같은 시각).
+       lifts = [{type, area, ago(분)}] — 해제 통보문(해제 뒤 6시간 회색 줄, cbWarnLifted). 통보문 번호·PDF 는 없다(글만) */
+  window.cbDemoTimes = function (list) {
+    var re = /^(\d\d):(\d\d)/, p2 = function (n) { return (n < 10 ? '0' : '') + n; }, ms = [];
+    (list || []).forEach(function (o) { var m = re.exec(String((o && o.time) || '')); if (m) ms.push((+m[1]) * 60 + (+m[2])); });
+    if (!ms.length) return;
+    var u = ms.filter(function (v, i) { return ms.indexOf(v) === i; }).sort(function (a, b) { return a - b; }), anchor = u[u.length - 1], best = -1;
+    u.forEach(function (v, i) { var gap = (i + 1 < u.length ? u[i + 1] - v : u[0] + 1440 - v); if (gap > best) { best = gap; anchor = v; } });
+    var d = new Date(), sh = (d.getHours() * 60 + d.getMinutes() - 10) - anchor;
+    var mv = function (s) { var m = re.exec(s); if (!m) return s; var t = (((+m[1]) * 60 + (+m[2]) + sh) % 1440 + 1440) % 1440; return p2(Math.floor(t / 60)) + ':' + p2(t % 60) + s.slice(5); };
+    (list || []).forEach(function (o) { if (!o) return; o.time = mv(String(o.time || '')); if (o.ef) o.ef = mv(String(o.ef)); });
+  };
+  window.cbDemoBulletins = function (c, lifts) {
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; }, now = new Date();
+    var at = function (hm) { var m = /^(\d\d):(\d\d)/.exec(String(hm || '')); if (!m) return null;   // 'HH:MM' → 오늘(지금보다 늦으면 어제)
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2]); if (d - now > 36e5) d.setDate(d.getDate() - 1); return d; };
+    var md = function (d) { return p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+    var ko = function (d) { return d.getFullYear() + '년 ' + p2(d.getMonth() + 1) + '월 ' + p2(d.getDate()) + '일 ' + p2(d.getHours()) + '시 ' + p2(d.getMinutes()) + '분'; };
+    var zone = function (a) { return window.cbWarnWide(a) ? '충청북도' : '충청북도(' + a + ')'; };
+    var W = c.warnings || [], list = [];
+    W.forEach(function (w) { var d = at(w.time); if (!d) return;
+      var e = new Date(+d + (w.efAfter || 0) * 6e4); w.time = md(d); w.ef = md(e); delete w.efAfter; w._d = d; w._e = e; });
+    var summary = W.map(function (w) { return 'o ' + w.type + ' : ' + zone(w.area); }).join('\n') || 'o 없음';
+    W.forEach(function (w) { if (!w._d) return;
+      list.push({ title: w.type + ' 발표', current: '(1) ' + w.type + ' 발표 : ' + zone(w.area), time: '(1) ' + w.type + ' 발표 : ' + ko(w._e),
+                  extra: '', summary: summary, prelim: 'o 없음', other: 'o 시연 — 실제 통보문이 아닙니다', tmFc: '', seq: '', _d: +w._d });
+      delete w._d; delete w._e; });
+    (lifts || []).forEach(function (l) { var d = new Date(+now - (l.ago || 60) * 6e4);
+      list.push({ title: l.type + ' 해제', current: '(1) ' + l.type + ' 해제 : ' + zone(l.area), time: '(1) ' + l.type + ' 해제 : ' + ko(d),
+                  extra: '', summary: summary, prelim: 'o 없음', other: 'o 시연 — 실제 통보문이 아닙니다', tmFc: '', seq: '', _d: +d }); });
+    list.sort(function (a, b) { return b._d - a._d; }).forEach(function (b) { delete b._d; });
+    c.bulletins = Object.assign({}, c.bulletins || {}, { warnings_full: list });
+    return c;
+  };
   window.cbWarnFor = function (list, type) {
     var k = -1; type = String(type||'');
     (list||[]).some(function (b, i) { var t = String((b&&b.title)||''), c = String((b&&b.current)||'');

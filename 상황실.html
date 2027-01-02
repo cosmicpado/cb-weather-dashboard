@@ -2819,7 +2819,7 @@ class Component extends DCLogic {
       thunder({'청주동부':[9,3,4.2,2], '청주서부':[6,2,7.8,4], '증평':[4,0,11.5,17]});
     } else if(key==='severe'){
       c.warnings=[{type:'호우경보', area:'청주동부, 청주서부, 증평, 진천, 괴산, 음성, 충주', level:'severe', time:'15:42'},
-                  {type:'호우주의보', area:'보은, 옥천', level:'warning', time:'15:08'}, {type:'강풍주의보', area:'충청북도', level:'warning', time:'14:30'}];
+                  {type:'호우주의보', area:'보은, 옥천', level:'warning', time:'15:08'}, {type:'강풍주의보', area:'충청북도', level:'warning', time:'14:30', efAfter:60}];
       rain(['청주동부','청주서부','증평','진천','괴산','음성','충주'],42,196); rain(['보은','옥천'],15,70);
       /* 폭우 안전장치 시연 — 단양은 대표 관측소엔 비가 적지만 관할 영춘에 집중호우(침수·수난 카드에 지점 이름으로 뜬다) */
       (function(){ var m=(((window.REGION_CONF||{}).awsStations||{})['단양']||[]).filter(function(x){ return x.name==='영춘'; })[0], st=(c.aws['단양']||{}).stations;
@@ -2859,22 +2859,12 @@ class Component extends DCLogic {
     /* 시나리오 시각(특보 발효 15:42 · 문자 15:44 …)을 '지금' 기준으로 옮긴다(2026-11-16) — 고정 시각이면 오후 3시 전에 켤 때
        '15:42 발효'처럼 미래 시각이 떴다. 간격은 그대로, 가장 늦은 시각이 지금 10분 전이 되게. 지진은 이미 지금 기준이라 건너뛴다 */
     if(key!=='quake' && key!=='quake2') cbDemoTimes((c.warnings||[]).concat(c.messages||[]));
+    /* 시연 특보에 맞는 통보문(발표·발효 시각) + 해제된 특보(회색 줄) — stage.js cbDemoBulletins */
+    var LIFT={ caution:[{type:'건조주의보', area:'충주, 제천, 단양', ago:150}], warn:[{type:'강풍주의보', area:'보은, 옥천', ago:80}],
+               cold:[{type:'강풍주의보', area:'제천, 단양', ago:120}], heat:[{type:'폭염주의보', area:'단양', ago:200}] };
+    if(key!=='quake' && key!=='quake2' && window.cbDemoBulletins) cbDemoBulletins(c, LIFT[key]||[]);
     return c;
   }
-  /* 시연 시각을 '지금' 기준으로(2026-11-16) — 시나리오의 고정 시각(특보 15:42 발효 · 문자 15:44 …)은 오후 3시 전에 켜면 미래로 떴다.
-     시각들의 간격은 그대로 두고 '가장 늦은 시각'이 지금 10분 전이 되게 통째로 옮긴다. 가장 늦은 시각 = 시계 한 바퀴에서 그다음 시각까지
-     간격이 가장 큰 것(전날 밤 21:05 와 새벽 05:20~06:12 가 섞여도 06:12 를 고른다). 'HH:MM'으로 시작하는 time 만 바꾼다 */
-  function cbDemoTimes(list){
-    var re=/^(\d\d):(\d\d)/, p2=function(n){ return (n<10?'0':'')+n; };
-    var ms=[]; (list||[]).forEach(function(o){ var m=re.exec(String((o&&o.time)||'')); if(m) ms.push((+m[1])*60+(+m[2])); });
-    if(!ms.length) return;
-    var u=ms.filter(function(v,i){ return ms.indexOf(v)===i; }).sort(function(a,b){ return a-b; }), anchor=u[u.length-1], best=-1;
-    u.forEach(function(v,i){ var gap=(i+1<u.length ? u[i+1]-v : u[0]+1440-v); if(gap>best){ best=gap; anchor=v; } });
-    var d=new Date(), sh=(d.getHours()*60+d.getMinutes()-10)-anchor;
-    (list||[]).forEach(function(o){ var s=String((o&&o.time)||''), m=re.exec(s); if(!m) return;
-      var t=(((+m[1])*60+(+m[2])+sh)%1440+1440)%1440; o.time=p2(Math.floor(t/60))+':'+p2(t%60)+s.slice(5); });
-  }
-
   /* ▶ 계절 시연 — 계절 감시 칸은 기온·습도·특보에 따라 한파·결빙 / 폭염 / 건조·산불 셋 중 하나로 바뀐다(2026-11-10 추가).
      실제 시간별 예보의 시각은 그대로 두고 기온·체감·습도·날씨만 그 계절의 하루 곡선으로 바꾸고, 특보·재난문자·산불위험·순간풍속을 얹는다. */
   function season(c, key, msg){
@@ -2907,8 +2897,9 @@ class Component extends DCLogic {
       Object.keys(a.stations||{}).forEach(function(s){ var o=a.stations[s]; o.rn60=0; o.rn12h=0; o.rnday=0; o.ta=r1(cur.t); o.hm=cur.humid; o.ws10=cur.wind; o.wss=gust; });
       if(a.wind) a.wind.wss=gust+1.5; if(a.obs){ a.obs.ta=r1(cur.t); a.obs.hm=cur.humid; a.obs.ws10=cur.wind; } });
     if(key==='cold'){
-      c.warnings=[{type:'한파경보', area:'제천, 단양', level:'severe', time:'16:00'},
-                  {type:'한파주의보', area:join(rest(['제천','단양'])), level:'warning', time:'16:00'},
+      /* 한파는 낮에 발표 → 4시간 뒤 발효(실제 한파특보처럼), 그 뒤 재난문자. 대설은 방금 발표·발효 */
+      c.warnings=[{type:'한파경보', area:'제천, 단양', level:'severe', time:'12:00', efAfter:240},
+                  {type:'한파주의보', area:join(rest(['제천','단양'])), level:'warning', time:'12:00', efAfter:240},
                   {type:'대설주의보', area:'청주동부, 청주서부, 증평, 진천, 음성', level:'warning', time:'18:00'}];
       msg('충청북도','16:10','[충청북도] 한파경보·주의보 발효. 수도관 동파와 빙판길 낙상에 주의하고, 노약자는 외출을 자제해 주세요.','충청북도');
       msg('청주시','16:30','[청주시] 오늘 밤 눈이 내린 뒤 기온이 크게 떨어져 도로가 얼겠습니다. 출근길 감속 운행 바랍니다.','청주동부');
