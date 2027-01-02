@@ -4182,7 +4182,7 @@ def merge_apihub_warnings(d):
         if key in existing:
             continue
         existing.add(key)
-        add.append({'type': typ, 'area': area, 'time': w.get('tm_fc_disp') or '',
+        add.append({'type': typ, 'area': area, 'time': w.get('tm_fc_disp') or '', 'ef': w.get('tm_ef_disp') or '',   # time = 발표, ef = 발효
                     'level': 'severe' if w.get('lvl_name') == '경보' else 'warning'})
     if add:
         d['warnings'] = (d.get('warnings') or []) + add

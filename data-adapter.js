@@ -73,7 +73,8 @@
         type: w.type || w.title || w.name || '특보',
         area: w.area || w.region || w.regions || '',
         level: w.level || (String(w.type||'').indexOf('경보')>=0 ? 'severe' : 'warning'),
-        time: w.time || w.announced || w.eff_time || ''
+        time: w.time || w.announced || w.eff_time || '',   // 발표 시각
+        ef: w.ef || ''                                     // 발효 시각(API 허브 자료에만)
       };
     });
 

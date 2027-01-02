@@ -239,7 +239,7 @@
        ③ 같은 종류 경보가 걸린 지역의 주의보는 뺀다(한파주의보 → 한파경보로 올라간 곳)
        ④ 같은 특보·같은 시각은 한 줄로, 지역 이름은 이어 쓴다
        ⑤ 관서 구역이 모두 들었으면 지역은 '충청북도 전체' 한 마디로
-     돌려줌 = [{type, time, area, level}] — 경보 먼저, 그다음 들어온 차례.
+     돌려줌 = [{type, time(발표), ef(발효 — 허브 자료에만), area, level}] — 경보 먼저, 그다음 들어온 차례.
      area 의 '충청북도 전체'를 관서에 맞출 때는 cbWarnWide 로 시도 전체인지 본다. */
   window.cbWarnGroup = function (warnings) {
     function areasOf(w) { return areaNames(w.area); }
@@ -260,12 +260,13 @@
       });
       if (x.a.length && !keep.length) return;
       var key = t + '|' + (x.w.time || ''), o = g[key];
-      if (!o) { o = g[key] = { type: t, time: x.w.time || '', level: bo(x.w) ? 'severe' : (x.w.level || 'warning'), areas: [] }; order.push(key); }
+      if (!o) { o = g[key] = { type: t, time: x.w.time || '', ef: '', level: bo(x.w) ? 'severe' : (x.w.level || 'warning'), areas: [] }; order.push(key); }
+      if (!o.ef && x.w.ef) o.ef = x.w.ef;
       keep.forEach(function (a) { if (o.areas.indexOf(a) < 0) o.areas.push(a); });
     });
     var zones = sigunZones();
     function allIn(areas) { return zones.length > 0 && zones.every(function (z) { return areas.indexOf(z) >= 0; }); }
-    return order.map(function (k, i) { var o = g[k]; return { type: o.type, time: o.time, level: o.level, area: allIn(o.areas) ? wideAll() : o.areas.join(', '), _i: i }; })
+    return order.map(function (k, i) { var o = g[k]; return { type: o.type, time: o.time, ef: o.ef, level: o.level, area: allIn(o.areas) ? wideAll() : o.areas.join(', '), _i: i }; })
       .sort(function (a, b) { return ((b.level === 'severe') - (a.level === 'severe')) || (a._i - b._i); });
   };
 
@@ -444,6 +445,12 @@
     if (d.toDateString() === now.toDateString()) return hm;
     if (d.toDateString() === y.toDateString()) return '어제 ' + hm;
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  };
+  /* 특보 발표·발효 시각 한 줄 — '12/31 11:00 발표 · 12/31 21:00 발효'. 발효 시각을 모르면 발표만, 같으면 '발표·발효' */
+  window.cbWarnWhen = function (w) {
+    var f = window.cbWarnTime(w && w.time), e = w && w.ef ? window.cbWarnTime(w.ef) : '';
+    if (!f) return e ? e + ' 발효' : '';
+    return !e ? f + ' 발표' : e === f ? f + ' 발표·발효' : f + ' 발표 · ' + e + ' 발효';
   };
 
   /* ── 재대본 비상단계 직접 지정(2026-11-16) ── 서버(.data/stage.json)를 1분마다 읽는다. 24시간 지나면 서버·화면 모두 자동으로.

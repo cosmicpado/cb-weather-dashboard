@@ -1100,6 +1100,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
   function chronic(w){ return /폭염|한파|건조|황사|오존/.test(w.type); }
   function wColor(w){ return isBo(w) ? 'var(--sev)' : 'var(--warn)'; }
   function wTag(w){ return '<span class="wt '+(isBo(w)?'w':'a')+'">'+esc(w.type)+'</span>'; }   /* 특보 이름표 — 옅은 바탕 + 진한 글자(등급 색) */
+  function wWhen(w){ return window.cbWarnWhen ? cbWarnWhen(w) : wTime(w)+' 발표'; }   /* '발표 · 발효' 한 줄 */
   function wTime(w){ return window.cbWarnTime ? cbWarnTime(w.time) : String(w.time||''); }   /* 특보 시각 — 재난문자와 같은 표기(오늘 HH:MM · 어제 · M/D) */
   function wRank(w){ return chronic(w) ? 1 : isBo(w) ? 3 : 2; }   /* 여러 특보 중 먼저 보일 순서 */
   function tagSt(c){ var m={'var(--sev)':'var(--sevS)','var(--warn)':'var(--warnS)','var(--ok)':'var(--okS)','var(--amb)':'var(--ambS)','var(--blue)':'var(--blueS)'}; return 'background:'+(m[c]||c)+';color:#fff'; }   /* 이름표 — 글자용 색 바탕 + 흰 글자 */
@@ -1330,7 +1331,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
         + '<p>'+esc(q.loc)+(q.near ? ' · '+esc(q.near)+'에서 약 '+q.dist_km+'km' : '')+'</p></div>'; }
     if (lg) h += '<div class="al lt"><b class="row">'+cbIcon('zap', lg.o.n10>0?'var(--amb)':'var(--ink3)')+'<span class="wt mx">낙뢰</span><span class="tx">'+lg.o.n+'회 · 최근 '+esc(lg.o.last||'')+'</span></b>'
         + '<p>'+(lg.where ? esc(lg.where.join('·'))+' 관서 ' : '')+(lg.L.radius_km||20)+'km 안 · 가장 가까운 곳 '+lg.o.near_km+'km'+(lg.o.n10>0 ? ' · 10분 안 '+lg.o.n10+'회' : '')+'</p></div>';
-    ws.forEach(function(w,i){ h += '<div class="al click" data-w="'+i+'"><b class="row">'+cbIcon(wIco(w.type), isBo(w)?'var(--sev)':'var(--warn)')+wTag(w)+'<span class="tx">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</span></b></div>'; });
+    ws.forEach(function(w,i){ h += '<div class="al click" data-w="'+i+'"><b class="row">'+cbIcon(wIco(w.type), isBo(w)?'var(--sev)':'var(--warn)')+wTag(w)+'<span class="tx">'+esc(wWhen(w))+' · '+areaHtml(w.area, me)+'</span></b></div>'; });
     pre.forEach(function(g){ var its=(g.items||[]).filter(function(it){ return it.north || it.north_match; });
       h += '<div class="al pre"><b class="row">'+cbIcon('alert','var(--blue)')+'<span class="wt p">'+esc(/예비/.test(g.type||'') ? g.type : '예비 '+(g.type||''))+'</span><span class="tx">'+esc(window.cbWarnTime ? cbWarnTime((its[0]||{}).time) : ((its[0]||{}).time||''))+'</span></b><p>'+esc(its.map(function(it){ return String(it.area||'').split('(')[0].trim(); }).join(', '))+'</p></div>'; });
     if (!ws.length && !pre.length) h += '<div class="al none"><b class="row">'+cbIcon('check','var(--ok)')+'<span class="wt mx">기상특보</span><span class="tx">없음</span></b></div>';
@@ -1354,7 +1355,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
   function msgModal(m){ modal('재난문자 · '+(m.sender||m.region||''), '<div class="meta">'+esc(m.time||'')+' · '+esc(m.region||'')+'</div><div class="txt">'+esc(m.text||'')+'</div>'); }
   /* 특보 팝업 — 최신 특보 통보문(발표구역·발효현황 그림, 본문)이 있으면 같이 */
   function warnModal(w){
-    var bl = (D().bulletins||{}).warnings_full || [], bk = window.cbWarnFor ? cbWarnFor(bl, w.type) : -1, b = bl[bk>=0 ? bk : 0] || null, h = '<div class="meta">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</div>';
+    var bl = (D().bulletins||{}).warnings_full || [], bk = window.cbWarnFor ? cbWarnFor(bl, w.type) : -1, b = bl[bk>=0 ? bk : 0] || null, h = '<div class="meta">'+esc(wWhen(w))+' · '+areaHtml(w.area, me)+'</div>';
     if (b) {
       var t = String(b.tmFc||''), ok = t.length>=12 && b.seq!=null, img = ok ? 'https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_'+t.slice(0,12)+'_'+stn()+'_'+b.seq : '';
       h += '<div class="meta"><b>'+esc(b.title||'특보 통보문')+'</b> '+esc(no(b.tmFc,b.seq))+'</div>';
