@@ -2564,7 +2564,7 @@ class Component extends DCLogic {
       Object.keys(tgt).forEach(function(nm){
         var k=-1; P.some(function(o,i){ if(o.names.indexOf(nm)>=0){ k=i; return true; } });
         var own=k>=0 ? P[k].text : String((RC.admin||{})[nm]||nm).replace(/(시|군)$/,'');   /* '충청북도'처럼 시·군 이름이 없으면 이 관서 시·군 */
-        out[nm].push({type:w.type, area:at.text, time:(window.cbWarnTime ? cbWarnTime(w.time) : (w.time||''))   /* '발효'는 칸 제목(발효 N건)에 있어 줄 끝엔 시각만(2026-11-16) */,
+        out[nm].push({type:w.type, area:at.text, time:(w.ef && window.cbWarnTime ? cbWarnTime(w.ef)+' 발효' : (window.cbWarnTime ? cbWarnTime(w.time) : (w.time||'')))   /* 특보는 발표 때부터 보이되 시각은 발효 시각(모르면 발표 시각만) */,
           a1:(k>=0 ? tx(P.slice(0,k))+(k>0?', ':'') : at.text), a2:(k>=0 ? own : ''), a3:(k>=0 ? (k<P.length-1?', ':'')+tx(P.slice(k+1)) : ''),
           areaN:(at.cnt ? '\u00a0'+at.cnt : ''), own:own, rest:(at.n>=2 ? ' 등 '+at.n+'개 시·군' : ''),
           color:st.color,bg:st.bg,sev:st.sev}); });
