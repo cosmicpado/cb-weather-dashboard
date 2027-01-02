@@ -2222,7 +2222,7 @@ class Component extends DCLogic {
       /* 특보 줄을 누르면 그 특보의 통보문 창, 없으면 날씨누리 통보문 목록 */
       row.title='누르면 '+w.type+' 통보문(기상청 발효현황 그림·원문)';
       row.onclick=(function(t){ return function(){ var bl=raw.bulletins||{}, lst=(bl.warnings_full||[]).filter(function(b){ return b && (b.title||b.current); }), k=-1;
-        lst.some(function(b,i){ if(String(b.title||'').indexOf('해제')<0 && (String(b.title||'')+String(b.current||'')+String(b.summary||'')).indexOf(t)>=0){ k=i; return true; } });
+        k=window.cbWarnFor ? cbWarnFor(lst, t) : -1;
         if(k>=0) openBulletin(lst, k, bl.stn); else window.open('https://www.weather.go.kr/w/special-report/list.do?stn='+(bl.stn||131)+'&kind=met','_blank','noopener'); }; })(w.type);
       var top=el('div','display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;');
       top.appendChild(el('span','font-size:'+F(20,1.7,42)+';font-weight:800;color:'+col+';',w.type));

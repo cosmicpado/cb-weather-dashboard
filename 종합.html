@@ -1354,7 +1354,7 @@ u.me{font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px}   
   function msgModal(m){ modal('재난문자 · '+(m.sender||m.region||''), '<div class="meta">'+esc(m.time||'')+' · '+esc(m.region||'')+'</div><div class="txt">'+esc(m.text||'')+'</div>'); }
   /* 특보 팝업 — 최신 특보 통보문(발표구역·발효현황 그림, 본문)이 있으면 같이 */
   function warnModal(w){
-    var bl = (D().bulletins||{}).warnings_full || [], b = bl[0] || null, h = '<div class="meta">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</div>';
+    var bl = (D().bulletins||{}).warnings_full || [], bk = window.cbWarnFor ? cbWarnFor(bl, w.type) : -1, b = bl[bk>=0 ? bk : 0] || null, h = '<div class="meta">'+esc(wTime(w))+' 발표 · '+areaHtml(w.area, me)+'</div>';
     if (b) {
       var t = String(b.tmFc||''), ok = t.length>=12 && b.seq!=null, img = ok ? 'https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_'+t.slice(0,12)+'_'+stn()+'_'+b.seq : '';
       h += '<div class="meta"><b>'+esc(b.title||'특보 통보문')+'</b> '+esc(no(b.tmFc,b.seq))+'</div>';

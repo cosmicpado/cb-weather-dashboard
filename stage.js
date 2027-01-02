@@ -271,6 +271,14 @@
 
   /* 특보 통보문 한 장(PDF) — 기상지청이 통보문마다 내는 문서(발표구역·발효현황 지도 + 해당구역·발효시각·참고사항).
      주소는 발표 시각·지청 번호·통보문 번호로 정해진다 */
+  /* 누른 특보의 통보문 찾기 — 제목·해당구역에 그 특보가 '발표·변경'으로 나온 가장 최근 것.
+     (다른 특보 통보문도 '특보 발효현황'에 그 특보가 적혀 있어 현황 글로는 찾지 않는다) 없으면 -1 */
+  window.cbWarnFor = function (list, type) {
+    var k = -1; type = String(type||'');
+    (list||[]).some(function (b, i) { var t = String((b&&b.title)||''), c = String((b&&b.current)||'');
+      if (t.indexOf('해제') < 0 && (t + c).indexOf(type) >= 0) { k = i; return true; } });
+    return k;
+  };
   window.cbWarnPdf = function (b, stn) {
     var t = String((b || {}).tmFc || '').slice(0, 12);
     if (t.length < 12 || b.seq == null || b.seq === '') return null;
